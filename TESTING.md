@@ -1,3 +1,14 @@
+# Driver registration repair —2026-11-24 afternoon
+
+- Owner reported no Drivers section. Correct iPad location is Settings > General > Drivers; prior Privacy & Security instructions were wrong.
+- Discovered3's driver was bundled in a Mac-style directory iPad did not register. Build4 switched to Xcode's SystemExtensions location but was rejected for driver provisioning. Build5's mobile-profile naming alone did not fix rejection.
+- Build6 aligns the USB entitlement with the profile's vendor-only grant shape. Device/product/interface filtering remains Quad Cortex only. Correct mobile provisioning and SystemExtensions placement retained; Settings.bundle added.
+- Build6 successfully installs and launches. The OS app inventory and fresh private on-device diagnostics independently report build6, driverBundledtrue and idleTimerDisabledtrue. Local code-signing verification alone was insufficient for earlier attempts.
+- Built-artifact validation checks placement, one dext, settings bundle, mobile profile, iOS support, grant shape, strict device matching and signatures.11Python tests and three browser layouts pass.
+- Driver visibility/enablement confirmation and actual USB editing are still pending. Do not equate successful install with successful driver activation.
+
+---
+
 # Native direct-USB validation —2026-11-24
 
 - Native USBDriverKit driver compiles and Apple Development signs. Narrow USB entitlement is present; generated DriverKit development profile includes the M1 iPad Pro. No security bypass or distribution approval was required for this development build.

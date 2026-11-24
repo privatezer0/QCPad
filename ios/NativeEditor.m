@@ -15,7 +15,7 @@ static PyObject *usb_open(PyObject *self,PyObject *args){
 #else
  if(connection)return PyLong_FromLong(0);
  CFMutableDictionaryRef match=IOServiceNameMatching("CortexUSBDriver");io_service_t service=IOServiceGetMatchingService(kIOMainPortDefault,match);
- if(!service)return PyErr_Format(PyExc_OSError,"Enable CortexPad under Settings > Privacy & Security > Drivers, then connect Quad Cortex directly to this M-series iPad by USB.");
+ if(!service)return PyErr_Format(PyExc_OSError,"Enable CortexPad under Settings > General > Drivers, then connect Quad Cortex directly to this M-series iPad by USB.");
  kern_return_t status=IOServiceOpen(service,mach_task_self(),0,&connection);IOObjectRelease(service);
  if(status!=KERN_SUCCESS){connection=0;return PyErr_Format(PyExc_OSError,"CortexPad USB driver connection failed (0x%x). Check that the driver is enabled.",status);}return PyLong_FromLong(0);
 #endif

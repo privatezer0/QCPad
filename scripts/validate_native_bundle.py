@@ -1,0 +1,21 @@
+"""Validate actual iPad packaging, not just the existence of a signed dext."""
+import pathlib,sys,plistlib,subprocess
+app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
+expected=app/'SystemExtensions/CortexUSBDriver.dext'
+assert expected.is_dir(),'iPad driver must be in the shallow bundle SystemExtensions folder'
+assert not (app/'Library/SystemExtensions').exists(),'Mac-style driver directory is not an iPad registration path'
+assert len(list(app.rglob('CortexUSBDriver.dext')))==1,'Duplicate driver bundles can confuse registration'
+assert (app/'Settings.bundle/Root.plist').is_file(),'App settings should provide system driver access'
+d=plistlib.loads((expected/'Info.plist').read_bytes());assert d['CFBundleIdentifier']=='com.privatezero.cortexpad.usbdriver'
+assert (expected/'embedded.mobileprovision').is_file()
+assert (expected/'CortexUSBDriver').is_file()
+profile=plistlib.loads(subprocess.check_output(['/usr/bin/security','cms','-D','-i',str(expected/'embedded.mobileprovision')]))
+assert 'iOS' in profile.get('Platform',[]),'Driver profile must support iOS'
+signed=plistlib.loads(subprocess.check_output(['/usr/bin/codesign','--display','--entitlements',':-',str(expected)],stderr=subprocess.DEVNULL))
+allowed=profile['Entitlements']['com.apple.developer.driverkit.transport.usb']
+for requested in signed['com.apple.developer.driverkit.transport.usb']:
+ assert any(all(k in grant and (grant[k]=='*' or grant[k]==v) for k,v in requested.items()) for grant in allowed),'Driver USB entitlement must match the development profile grant shape'
+personality=d['IOKitPersonalities']['CortexUSBDriver']
+assert (personality['idVendor'],personality['idProduct'],personality['bInterfaceNumber'],personality['bInterfaceClass'])==(5418,34826,5,3),'Driver hardware matching must remain scoped to Quad Cortex HID'
+subprocess.run(['/usr/bin/codesign','--verify','--deep','--strict',str(app)],check=True)
+print('Validated iPad SystemExtensions placement, one signed driver, settings bundle and provisioning. Host build',info['CFBundleVersion'],'driver build',d['CFBundleVersion'])

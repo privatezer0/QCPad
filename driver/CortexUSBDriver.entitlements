@@ -7,8 +7,6 @@
 	<key>com.apple.developer.driverkit.transport.usb</key>
 	<array>
 		<dict>
-			<key>idProduct</key>
-			<integer>34826</integer>
 			<key>idVendor</key>
 			<integer>5418</integer>
 		</dict>

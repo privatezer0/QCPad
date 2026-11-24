@@ -1,16 +1,16 @@
 # CortexPad — direct USB iPad editor
 
-Development version **0.2.0 (3)**. Independent Quad Cortex editor inspired by Cortex Control. Connect the pedal directly to an **M-series iPad**; no Mac process or network bridge is used by the current iPad app.
+Development version **0.2.0 (6)**. Independent Quad Cortex editor inspired by Cortex Control. Connect the pedal directly to an **M-series iPad**; no Mac process or network bridge is used by the current iPad app.
 
 ## Current status
 
-The native USB driver and iPad app compile and are Apple Development signed. The driver profile includes the owner's M1 iPad Pro. The app is installed there; its embedded protocol engine starts successfully on iPadOS and reports the native USB transport. The app disables its idle timer while foreground so the screen stays awake during setup and testing.
+The native USB driver and iPad app compile and are Apple Development signed. The driver profile includes the owner's M1 iPad Pro. Build6 is accepted by the iPad installer with the driver in the correct SystemExtensions folder. The app is installed there; its embedded protocol engine starts successfully on iPadOS and reports the native USB transport. The app disables its idle timer while foreground so the screen stays awake during setup and testing.
 
 **Actual direct-USB communication and editing are still awaiting hardware qualification.** The owner must enable the driver and connect the pedal directly to the iPad. A compiled driver and a running local engine do not prove that USB reports or preset edits have reached the pedal. The earlier0.1 Mac-bridge tests are historical and are not direct-iPad acceptance evidence.
 
 ## Connect
 
-1. On the iPad, enable **CortexPad USB Editor** in Settings → Privacy & Security → Drivers. This driver is bundled with the app; no system security bypass is used.
+1. On the iPad, enable **CortexPad USB Editor** in Settings → General → Drivers. This driver is bundled with the app; no system security bypass is used.
 2. Connect Quad Cortex directly to the iPad with a USB data cable. A suitable USB-C hub is fine. The Mac is not part of this connection.
 3. Open CortexPad. The driver only matches Quad Cortex VID0x152A/PID0x880A, HID interface5; audio and MIDI interfaces are not claimed.
 4. The editor connects automatically. Use Connection settings → Direct USB editor if switching back from the separate MIDI-only mode. Confirm that the real preset name/grid appear before editing.
