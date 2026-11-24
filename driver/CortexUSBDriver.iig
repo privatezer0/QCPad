@@ -1,0 +1,16 @@
+#ifndef CortexUSBDriver_h
+#define CortexUSBDriver_h
+#include <DriverKit/IOService.iig>
+#include <USBDriverKit/IOUSBHostPipe.iig>
+class CortexUSBDriver: public IOService {
+public:
+ virtual bool init() override;
+ virtual void free() override;
+ virtual kern_return_t Start(IOService *provider) override;
+ virtual kern_return_t Stop(IOService *provider) override;
+ virtual kern_return_t NewUserClient(uint32_t type,IOUserClient **client) override;
+ virtual void Received(OSAction *action TARGET,IOReturn status,uint32_t actualByteCount,uint64_t completionTimestamp) TYPE(IOUSBHostPipe::CompleteAsyncIO);
+ kern_return_t WriteReport(const uint8_t *bytes,uint64_t length) LOCALONLY;
+ kern_return_t ReadReport(uint8_t *bytes,uint64_t *length) LOCALONLY;
+};
+#endif

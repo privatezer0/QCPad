@@ -1,7 +1,7 @@
 """Safety guards are exercised against a fake device; no hardware access."""
 import sys,pathlib,unittest,threading,types
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]));sys.path.insert(0,'third_party/pyquadcortex')
-from companion.service import Backend
+from companion.backend import Backend
 class SafetyTest(unittest.TestCase):
  def backend(self):
   b=Backend.__new__(Backend);b.lock=threading.RLock();b.snapshot={'connected':True};b.position=types.SimpleNamespace(folder_key='/synthetic/user',position=7,is_factory=False)

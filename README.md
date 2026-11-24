@@ -1,57 +1,56 @@
-# CortexPad
+# CortexPad — direct USB iPad editor
 
-An independent iPad controller inspired by the Quad Cortex desktop editor. Early development preview, version 0.1.0. Private repository; not an official Neural DSP product.
+Development version **0.2.0 (3)**. Independent Quad Cortex editor inspired by Cortex Control. Connect the pedal directly to an **M-series iPad**; no Mac process or network bridge is used by the current iPad app.
 
-## Important connection limit
+## Current status
 
-**Full editor access currently requires a Mac USB bridge.** Quad Cortex exposes its editor over USB HID. Ordinary iPad CoreMIDI cannot access that protocol. The direct iPad USB mode sends documented MIDI performance commands, not full model editing or preset readback. Apple’s iPad DriverKit route requires an M-series iPad, Apple-approved driver entitlements and user enablement. No such driver or entitlement is supplied here. This does not yet meet a computer-free, full USB editor goal.
+The native USB driver and iPad app compile and are Apple Development signed. The driver profile includes the owner's M1 iPad Pro. The app is installed there; its embedded protocol engine starts successfully on iPadOS and reports the native USB transport. The app disables its idle timer while foreground so the screen stays awake during setup and testing.
 
-References: [Apple DriverKit on iPad](https://developer.apple.com/documentation/driverkit/creating-drivers-for-ipados), [Quad Cortex manual](https://neuraldsp.com/manual/quad-cortex).
+**Actual direct-USB communication and editing are still awaiting hardware qualification.** The owner must enable the driver and connect the pedal directly to the iPad. A compiled driver and a running local engine do not prove that USB reports or preset edits have reached the pedal. The earlier0.1 Mac-bridge tests are historical and are not direct-iPad acceptance evidence.
 
-## Implemented
+## Connect
 
-- Landscape iPad grid with four rows of eight cells, desktop-style category/model browser, selected-model highlight, A–H scenes and lower parameter panel.
-- Live device model catalog and model parameters; current-preset/scene/parameter polling. No factory DSP or capture audio is bundled.
-- Model replacement, add/remove, long-press drag/move, bypass and footswitch assignment through the bridge.
-- Scrollable/searchable preset directory. Recall asks before discarding unsaved edits. Explicit save to the current slot or Save As to an empty slot. Occupied non-current slots are protected.
-- Existing Neural Capture library browsing and placement through the bridge.
-- Grid input/output routing, tempo, performance view and documented MIDI tuner/tap commands. Tuner pitch/needle data is unavailable and is not fabricated.
-- Direct USB MIDI: setlist/bank/program recall, scenes, A–H footswitch presses, tap and tuner on/off. The UI does not invent preset names, current scene or parameter acknowledgements in this mode.
-- TLS certificate pinning, per-install bridge token, iPad Keychain pairing, single serialized HID session, automatic USB reconnect and private live-preset backups before connection edits.
+1. On the iPad, enable **CortexPad USB Editor** in Settings → Privacy & Security → Drivers. This driver is bundled with the app; no system security bypass is used.
+2. Connect Quad Cortex directly to the iPad with a USB data cable. A suitable USB-C hub is fine. The Mac is not part of this connection.
+3. Open CortexPad. The driver only matches Quad Cortex VID0x152A/PID0x880A, HID interface5; audio and MIDI interfaces are not claimed.
+4. The editor connects automatically. Use Connection settings → Direct USB editor if switching back from the separate MIDI-only mode. Confirm that the real preset name/grid appear before editing.
+5. Start with a spare preset. Save As freshly checks that the chosen destination is empty. Existing non-current preset slots cannot be overwritten from Save As.
 
-## Run
+The full driver route requires an M-series iPad. A regular A-series iPad can use the separate documented USB MIDI performance mode, which cannot read or edit the full preset grid. No full editor compatibility is claimed for that hardware.
 
-1. Connect Quad Cortex to the Mac by a USB data cable. Quit Cortex Control: it owns the same HID interface exclusively.
-2. Open CortexPad Bridge. Keep the Mac and iPad on the same trusted LAN. The bridge reports the current preset when connected.
-3. In the bridge, copy iPad pairing details. In CortexPad, tap the device/connection heading, choose **Mac USB bridge**, paste and pair. The app pins the bridge certificate; no system certificate installation or browser security bypass is needed.
-4. Work on a spare preset first. Long-press an occupied block, then drag it onto a grid cell to move it. Select an empty cell and choose a model to add one.
-5. To use direct USB MIDI, connect the pedal to iPad, enable MIDI over USB on Quad Cortex, choose its detected MIDI port and the pedal’s MIDI channel. Use Directory for setlist/bank/slot recall and Gig View for scenes/stomps. Full grid controls are unavailable in this mode.
+Apple makes DriverKit entitlements available for **development**; distribution approval is a separate process. The current development profile has the required USB entitlement. No distribution entitlement request, App Store or TestFlight submission has been made. References: [Apple DriverKit development](https://developer.apple.com/videos/play/wwdc2022/110373/), [development profiles](https://developer.apple.com/help/account/provisioning-profiles/create-a-driverkit-development-provisioning-profile), [iPad driver support](https://developer.apple.com/documentation/driverkit/creating-drivers-for-ipados).
 
-The iPad host targets iPadOS 18+, regular iPad and iPad Pro, landscape only. The initial Mac companion package targets this Apple-silicon Mac; it is development signed, not notarized. This is not a TestFlight or App Store release.
+## Editing implementation
 
-## Missing / unqualified
+- Desktop-style four-row/eight-column grid, category/model browser, selected-model highlighting, lower parameter controls and scenesA–H.
+- Device catalog, numeric model controls, model replacement/add/remove, long-press movement, bypass and footswitch assignments.
+- Scrollable/searchable preset directory, recall, explicit current-slot save and protected empty-slot Save As.
+- Existing Neural Capture browsing/placement, grid routing, tempo and performance view.
+- A local private backup of the live preset is taken before the editor begins hardware edits.
+- Tuner on/off and tap use the pedal's documented USB MIDI commands. A live tuner pitch/needle feed is not implemented.
 
-No full standalone iPad USB HID transport. No cloud/account integration, firmware updates, plugin licensing, capture creation, IR/capture file import/export, complete global I/O/phantom-power/Global EQ, splitter/mixer or expression-controller editors, Undo/Redo, or full desktop parity. Model parameters without a verified numeric mapping are omitted rather than guessed; string cab/mic/IR selection controls are not yet implemented. Selecting a block on the physical pedal does not currently change iPad selection (actual model/value changes in the displayed grid are refreshed). MIDI-only commands cannot confirm physical pedal state. Direct iPad USB performance still needs a physical cable test; the connected pedal remained on the Mac during this session.
+The model and protocol operations reuse Stokes' MIT pyquadcortex engine **on the iPad**. The UI calls local native code; it does not call the legacy HTTP service. CorOS4.1.1 uses the upstream4.1 EXPERIMENTAL profile. Runtime editor access is restricted to4.1.1 pending other firmware qualification.
 
-CorOS 4.1.1 is used with the upstream 4.1 profile under **EXPERIMENTAL** support. Local checks do not promote upstream support status. Runtime editor access is restricted to QC firmware 4.1.1, the only firmware locally exercised. See [TESTING.md](TESTING.md).
+Desktop parity remains incomplete: no cloud/account/firmware/plugin licensing, capture creation/file transfer, complete global I/O/GlobalEQ/phantom-power, splitter/mixer/expression editors, Undo/Redo, string cab/mic selectors or pedal-selected-block following. MIDI-only has no editor readback. Unsupported operations are not simulated.
 
-## Develop
+## Build
 
-Keep caches/builds on the external SSD. Python 3.13, Xcode, Node and an existing Apple signing identity are required.
+Use the external SSD for source, caches and build output. Requires Xcode with DriverKit/iPad SDKs, Python3.13 and an existing Apple development account/certificate.
 
 ```sh
 python3 -m venv work/venv
 work/venv/bin/pip install -r requirements-build.txt
 npm ci
-work/venv/bin/python -m unittest discover -s tests -p '*_test.py'
-npm test
+work/venv/bin/python scripts/prepare_native_python.py
+CORTEXPAD_TEAM_ID=YOUR_TEAM python3 scripts/prepare_driver_project.py
 CORTEXPAD_TEAM_ID=YOUR_TEAM python3 scripts/prepare_project.py
 xcrun swift -module-cache-path work/module-cache scripts/Icon.swift build/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
-xcodebuild -project CortexPad.xcodeproj -scheme CortexPad -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData -allowProvisioningUpdates build
-scripts/package_bridge.sh
-APPLE_SIGNING_IDENTITY='Your existing Apple Development identity' work/venv/bin/python scripts/sign_bridge.py
+xcodebuild -project CortexUSBDriver.xcodeproj -scheme CortexUSBDriver -configuration Debug -derivedDataPath build/Driver -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
+xcodebuild -project CortexPad.xcodeproj -scheme CortexPad -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath build/Native -allowProvisioningUpdates build
+work/venv/bin/python -m unittest discover -s tests -p '*_test.py'
+npm test
 ```
 
-UI tests use installed Chrome (override `CORTEXPAD_CHROME`). Source tests never touch a pedal. Running the bridge requires connected hardware; it writes a private backup of the current live preset first. Runtime data is in `~/Library/Application Support/CortexPadBridge/`, excluded from Git. Do not share connection.json, bridge.key, backups or pairing details. Regenerate the pairing token/certificate together only with all clients explicitly re-paired.
+The preparation script downloads the fixed BeeWare Python3.13 iOS support build3.13-b18 and verifies SHA256 before extraction. The runtime, packages, signing profiles and binaries stay ignored under work/build; no installer or secret belongs in Git. App Store distribution will need the relevant Apple distribution capabilities, not just these development profiles.
 
-See [AI_HANDOFF.md](AI_HANDOFF.md), [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md) and [AGENTS.md](AGENTS.md).
+See [AI_HANDOFF.md](AI_HANDOFF.md), [TESTING.md](TESTING.md), [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md). [The earlier bridge preview](LEGACY_PREVIEW.md) is retained only as historical documentation.

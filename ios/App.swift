@@ -1,47 +1,18 @@
 import UIKit
 import WebKit
 import CoreMIDI
-import CryptoKit
 import Security
 
 struct Pairing: Codable {
- var mode = "bridge"
- var url = ""
- var token = ""
- var pin = ""
+ var mode = "usb"
  var midiDevice = ""
  var midiChannel = 1
  func validated() throws -> Pairing {
-  guard (1...16).contains(midiChannel) else { throw CPError("Choose MIDI channel 1–16.") }
-  guard mode == "bridge" || mode == "midi" else { throw CPError("Unknown connection mode.") }
-  if mode == "bridge" {
-   guard let u = URL(string:url), u.scheme == "https", u.host != nil, u.user == nil, u.password == nil, u.query == nil, u.fragment == nil, (u.path.isEmpty || u.path == "/"), token.count >= 32, pin.count == 64, pin.allSatisfy({$0.isHexDigit}) else { throw CPError("Paste the complete pairing details from CortexPad Bridge.") }
-  }
+  guard (1...16).contains(midiChannel), mode=="usb" || mode=="midi" else {throw CPError("Choose direct USB editor or USB MIDI and channel 1–16.")}
   return self
  }
 }
 struct CPError: LocalizedError {let text:String;init(_ text:String){self.text=text};var errorDescription:String?{text}}
-final class PinnedSession: NSObject, URLSessionDelegate, URLSessionTaskDelegate {
- let pairing: Pairing
- lazy var session:URLSession = {let c=URLSessionConfiguration.ephemeral;c.timeoutIntervalForRequest=40;c.requestCachePolicy = .reloadIgnoringLocalCacheData;return URLSession(configuration:c,delegate:self,delegateQueue:nil)}()
- init(_ pairing:Pairing){self.pairing=pairing}
- func urlSession(_ session:URLSession,didReceive challenge:URLAuthenticationChallenge,completionHandler:@escaping(URLSession.AuthChallengeDisposition,URLCredential?)->Void){
-  guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust, challenge.protectionSpace.host == URL(string:pairing.url)?.host, let trust=challenge.protectionSpace.serverTrust, let cert=SecTrustGetCertificateAtIndex(trust,0) else {completionHandler(.cancelAuthenticationChallenge,nil);return}
-  let pin=SHA256.hash(data:SecCertificateCopyData(cert) as Data).map{String(format:"%02x",$0)}.joined()
-  if pin == pairing.pin.lowercased(){completionHandler(.useCredential,URLCredential(trust:trust))}else{completionHandler(.cancelAuthenticationChallenge,nil)}
- }
- func urlSession(_ session:URLSession,task:URLSessionTask,willPerformHTTPRedirection response:HTTPURLResponse,newRequest request:URLRequest,completionHandler:@escaping(URLRequest?)->Void){completionHandler(nil)}
- func request(_ path:String,body:[String:Any]?=nil) async throws -> Any {
-  guard let u=URL(string:pairing.url.trimmingCharacters(in:CharacterSet(charactersIn:"/"))+"/"+path) else{throw CPError("Invalid bridge address.")}
-  var r=URLRequest(url:u);r.setValue(pairing.token,forHTTPHeaderField:"X-CortexPad-Token")
-  if let body{r.httpMethod="POST";r.setValue("application/json",forHTTPHeaderField:"Content-Type");r.httpBody=try JSONSerialization.data(withJSONObject:body)}
-  let (data,response)=try await session.data(for:r)
-  guard data.count<16_000_000 else{throw CPError("The bridge response is too large.")}
-  let value=try JSONSerialization.jsonObject(with:data)
-  guard (response as? HTTPURLResponse)?.statusCode == 200 else{throw CPError((value as? [String:Any])?["error"] as? String ?? "Bridge request failed.")}
-  return value
- }
-}
 final class MIDIController {
  var client=MIDIClientRef(),port=MIDIPortRef()
  init(){MIDIClientCreateWithBlock("CortexPad" as CFString,&client){_ in};MIDIOutputPortCreate(client,"CortexPad" as CFString,&port)}
@@ -69,20 +40,17 @@ final class MIDIController {
  }
 }
 final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDelegate,WKUIDelegate {
- var web:WKWebView!;var pairing:Pairing?;var bridge:PinnedSession?;let midi=MIDIController();var tunerActive=false
+ var web:WKWebView!;var pairing:Pairing?;let midi=MIDIController();var tunerActive=false
  override var supportedInterfaceOrientations:UIInterfaceOrientationMask{.landscape}
  override var prefersStatusBarHidden:Bool{true}
  override func viewDidLoad(){
-  super.viewDidLoad();view.backgroundColor = .black
+  super.viewDidLoad();UIApplication.shared.isIdleTimerDisabled=true;view.backgroundColor = .black
   let config=WKWebViewConfiguration();config.userContentController.add(self,name:"cortex");web=WKWebView(frame:.zero,configuration:config);web.navigationDelegate=self;web.uiDelegate=self;web.isOpaque=false;web.backgroundColor = .black;web.scrollView.isScrollEnabled=false;web.translatesAutoresizingMaskIntoConstraints=false;view.addSubview(web)
   NSLayoutConstraint.activate([web.leadingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.leadingAnchor),web.trailingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.trailingAnchor),web.topAnchor.constraint(equalTo:view.safeAreaLayoutGuide.topAnchor),web.bottomAnchor.constraint(equalTo:view.safeAreaLayoutGuide.bottomAnchor)])
   let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge",kSecReturnData as String:true]
   var item:CFTypeRef?;if SecItemCopyMatching(query as CFDictionary,&item)==errSecSuccess,let data=item as? Data {pairing=try? JSONDecoder().decode(Pairing.self,from:data).validated()}
-  #if DEBUG
-  let file=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("BridgePairing.json")
-  if let data=try? Data(contentsOf:file),let p=try? JSONDecoder().decode(Pairing.self,from:data).validated(){pairing=p;try? store(p);try? FileManager.default.removeItem(at:file)}
-  #endif
-  if let p=pairing,p.mode=="bridge"{bridge=PinnedSession(p)}
+
+
   NotificationCenter.default.addObserver(self,selector:#selector(background),name:UIApplication.didEnterBackgroundNotification,object:nil)
   let index=Bundle.main.url(forResource:"index",withExtension:"html",subdirectory:"web")!;web.loadFileURL(index,allowingReadAccessTo:index.deletingLastPathComponent())
  }
@@ -96,8 +64,8 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
     try await Task.sleep(nanoseconds:2_000_000_000)
     _=try await web.evaluateJavaScript("document.querySelector('.cell:not(:empty)')?.click()")
     try await Task.sleep(nanoseconds:500_000_000)
-    let result=try await web.callAsyncJavaScript("return {connected:window.CortexUI.state.connected,transport:window.CortexUI.state.transport,width:innerWidth,height:innerHeight,bodyWidth:document.body.scrollWidth,bodyHeight:document.body.scrollHeight,gridCells:document.querySelectorAll('.cell').length,selected:document.getElementById('model-name').textContent,knobs:document.querySelectorAll('#knobs .parameter').length,parametersBottom:document.getElementById('parameters').getBoundingClientRect().bottom,native:!!window.webkit.messageHandlers.cortex};",arguments:[:],in:nil,contentWorld:.page)
-    try JSONSerialization.data(withJSONObject:result,options:.prettyPrinted).write(to:folder.appendingPathComponent("layout.json"))
+    let result=try await web.callAsyncJavaScript("return {connected:window.CortexUI.state.connected,message:window.CortexUI.state.message,engine:window.CortexUI.state.engine,runtimePlatform:window.CortexUI.state.runtimePlatform,networkRequired:window.CortexUI.state.networkRequired,footer:document.getElementById('footer-status').textContent,transport:window.CortexUI.state.transport,width:innerWidth,height:innerHeight,bodyWidth:document.body.scrollWidth,bodyHeight:document.body.scrollHeight,gridCells:document.querySelectorAll('.cell').length,selected:document.getElementById('model-name').textContent,knobs:document.querySelectorAll('#knobs .parameter').length,parametersBottom:document.getElementById('parameters').getBoundingClientRect().bottom,native:!!window.webkit.messageHandlers.cortex};",arguments:[:],in:nil,contentWorld:.page)
+    var report=result as? [String:Any] ?? [:];report["appBuild"]=Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion");report["idleTimerDisabled"]=UIApplication.shared.isIdleTimerDisabled;report["driverBundled"]=FileManager.default.fileExists(atPath:Bundle.main.bundlePath+"/Library/SystemExtensions/CortexUSBDriver.dext/CortexUSBDriver");try JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent("layout.json"))
     let image=UIGraphicsImageRenderer(bounds:view.bounds).image{_ in view.drawHierarchy(in:view.bounds,afterScreenUpdates:true)};try image.pngData()?.write(to:folder.appendingPathComponent("grid.png"))
     _=try await web.evaluateJavaScript("document.getElementById('directory-tab').click()")
     try await Task.sleep(nanoseconds:200_000_000)
@@ -110,16 +78,34 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 
  func store(_ p:Pairing)throws{let data=try JSONEncoder().encode(p);let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge"];let status=SecItemUpdate(query as CFDictionary,[kSecValueData as String:data] as CFDictionary);if status==errSecItemNotFound{var add=query;add[kSecValueData as String]=data;add[kSecAttrAccessible as String]=kSecAttrAccessibleWhenUnlockedThisDeviceOnly;guard SecItemAdd(add as CFDictionary,nil)==errSecSuccess else{throw CPError("Could not save pairing securely.")}}else if status != errSecSuccess{throw CPError("Could not save pairing securely.")}}
  func midiState()->[String:Any]{["connected":pairing.map{midi.endpoint($0) != nil} ?? false,"transport":"midi","rows":[],"message":"USB MIDI sends performance commands. Presets, current scene and parameter values are not read back."]}
+ let nativeQueue=DispatchQueue(label:"CortexPad.NativeEditor",qos:.userInitiated,attributes:.concurrent)
+ func native(_ action:String,_ body:[String:Any]) async throws -> Any {
+  let json=String(data:try JSONSerialization.data(withJSONObject:body),encoding:.utf8) ?? "{}"
+  let bundle=Bundle.main.resourcePath!;let data=FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("CortexPad").path
+  try FileManager.default.createDirectory(atPath:data,withIntermediateDirectories:true)
+  return try await withCheckedThrowingContinuation { continuation in
+   nativeQueue.async {
+    let result=action.withCString { a in json.withCString { p in bundle.withCString { b in data.withCString { d in CPNativeJSON(a,p,b,d) } } } }
+    guard let result else{continuation.resume(throwing:CPError("Native USB editor did not return a result."));return}
+    defer{CPFree(result)}
+    do{let value=try JSONSerialization.jsonObject(with:Data(String(cString:result).utf8));if let e=(value as? [String:Any])?["error"] as? String{throw CPError(e)};continuation.resume(returning:value)}catch{continuation.resume(throwing:error)}
+   }
+  }
+ }
  func handle(_ action:String,_ body:[String:Any]) async throws -> Any {
   switch action {
-  case "configuration":return ["paired":pairing != nil,"mode":pairing?.mode ?? "bridge","midiChannel":pairing?.midiChannel ?? 1,"midiDevices":midi.destinations().map{["id":$0.0,"name":$0.1]}] as [String:Any]
-  case "configure":let data=try JSONSerialization.data(withJSONObject:body);let mode=body["mode"] as? String ?? "bridge";let p:Pairing
-   if mode=="midi"{p=Pairing(mode:mode,midiDevice:body["midiDevice"] as? String ?? "",midiChannel:body["midiChannel"] as? Int ?? 1)}else{p=try JSONDecoder().decode(Pairing.self,from:try JSONSerialization.data(withJSONObject:["mode":mode,"url":body["url"] ?? "","token":body["token"] ?? "","pin":body["pin"] ?? "","midiDevice":"","midiChannel":1]))};_ = data
-   _=try p.validated();if p.mode=="bridge"{let candidate=PinnedSession(p);_ = try await candidate.request("state");bridge=candidate}else{guard midi.endpoint(p) != nil else{throw CPError("The selected Quad Cortex USB MIDI port is unavailable.")};bridge=nil};try store(p);pairing=p;return ["ok":true]
-  case "state":if pairing?.mode=="midi"{return midiState()};guard let bridge else{return ["connected":false,"rows":[],"message":"Pair CortexPad Bridge or connect Quad Cortex by USB MIDI."]};return try await bridge.request("state")
-  case "catalog","captures":guard let bridge else{return []};return try await bridge.request(action)
+  case "configuration":return ["paired":true,"mode":pairing?.mode == "midi" ? "midi":"usb","midiChannel":pairing?.midiChannel ?? 1,"midiDevices":midi.destinations().map{["id":$0.0,"name":$0.1]}] as [String:Any]
+  case "driverSettings":await UIApplication.shared.open(URL(string:UIApplication.openSettingsURLString)!);return ["ok":true]
+  case "configure":
+   let mode=body["mode"] as? String ?? "usb"
+   guard mode=="usb" || mode=="midi" else{throw CPError("Choose the direct USB editor or USB MIDI performance controls.")}
+   let p=Pairing(mode:mode,midiDevice:body["midiDevice"] as? String ?? "",midiChannel:body["midiChannel"] as? Int ?? 1)
+   if mode=="midi"{guard midi.endpoint(p) != nil else{throw CPError("Connect Quad Cortex directly by USB and enable MIDI over USB.")}}
+   try store(p);pairing=p;return ["ok":true]
+  case "state":if pairing?.mode=="midi"{return midiState()};return try await native(action,body)
+  case "catalog","captures":if pairing?.mode=="midi"{return []};return try await native(action,body)
   case "command":
-   let result:Any;if pairing?.mode=="midi",let p=pairing{try midi.command(body,pairing:p);result=midiState()}else{guard let bridge else{throw CPError("Connect Quad Cortex first.")};result=try await bridge.request("command",body:body)}
+   let result:Any;if pairing?.mode=="midi",let p=pairing{try midi.command(body,pairing:p);result=midiState()}else{result=try await native(action,body)}
    if body["action"] as? String == "tuner"{tunerActive=body["shown"] as? Bool ?? false};return result
   default:throw CPError("Unsupported request.")
   }

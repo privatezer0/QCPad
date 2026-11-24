@@ -7,3 +7,7 @@ The essential USB protocol work is **Stokes’ [pyquadcortex](https://github.com
 Cortex Control’s installed desktop interface was the visual/interaction reference. CortexPad’s UI and SVG icons were written independently; official images, logos, DSP binaries, factory presets and capture audio are not redistributed.
 
 Runtime/build dependencies include Python (PSF license), hidapi/Python hidapi (their included license terms), protobuf (BSD-3-Clause), typing_extensions (PSF), PyInstaller (GPL with bootloader exception) and Playwright (Apache-2.0). Package-provided copyright and license files must remain in distributed bundles. UIKit, WebKit, CoreMIDI, Security and CryptoKit are Apple system frameworks supplied by the OS.
+
+The native driver/user-client integration was informed by Apple's [Communicating between a DriverKit extension and a client app](https://developer.apple.com/documentation/driverkit/communicating-between-a-driverkit-extension-and-a-client-app) sample and public USBDriverKit headers. The sample's MIT-style license is retained at third_party/AppleDriverSample-LICENSE.txt.
+
+The on-device runtime uses [BeeWare Python-Apple-support](https://github.com/beeware/Python-Apple-support), fixed build3.13-b18 (CPython3.13.18), and CPython's public embedding API. Thank you to the BeeWare and Python contributors. The Python license and package-provided notices are copied into the app's engine/Licenses directory; the standard library's own notices remain bundled. Runtime binaries are downloaded for builds, not committed to this source repository.

@@ -1,3 +1,14 @@
+# Native direct-USB validation —2026-11-24
+
+- Native USBDriverKit driver compiles and Apple Development signs. Narrow USB entitlement is present; generated DriverKit development profile includes the M1 iPad Pro. No security bypass or distribution approval was required for this development build.
+- iPad host compiles, has communicates-with-drivers entitlement and embeds the signed extension plus all signed runtime frameworks. Strict/deep signature verification passes.
+- Physical Pro install/launch succeeds. On-device diagnostic reports1366×999 landscape safe area,32cells, USB transport, local protocol engine startup and idleTimerDisabled=true. Driver bundle is present. Actual driver availability is still waiting for owner enablement/cable connection, not a successful USB session.
+- Native regular-iPad simulator build starts its local runtime and correctly reports that a physical M-series iPad/driver is needed. No simulated pedal or fake connected state is substituted.
+- Eleven Python tests pass, including report framing boundaries, driver interface scoping, no networking for the native entry point, stale-context/occupied-slot protection and model conversions. Three browser viewport/selection/scroll/slider/settings checks pass.
+- **Actual direct-iPad USB reports, edits and save/reload remain untested.** Owner left for work; the pending question requests driver enablement and connecting Quad Cortex directly to iPad. The app is kept awake in the foreground. No native USB success is claimed.
+
+The following records are historical0.1 evidence from the Mac-connected pedal and must not be presented as native iPad USB acceptance:
+
 # Validation — 2026-11-23/24, studio Mac
 
 ## Automated
