@@ -1,0 +1,32 @@
+# Validation — 2026-11-23/24, studio Mac
+
+## Automated
+
+- Seven Python tests: catalog filtering, numeric conversions, capture identifier removal, stale preset context rejection, disconnected write refusal and occupied-slot protection.
+- Three browser layouts:1024×768,1180×820 and1366×1024. Core controls fit without page scrolling; model list highlights the selected block; directory scrolling is retained during polling; parameter drag emits actual writes; scene selection works; no JavaScript errors.
+- Native UIKit/WKWebView simulator on regular iPad:1180×795 usable safe area,32gridcells, no body overflow, real bridge connected, selected model and3parameter controls. TLS-pinned native URLSession reached the real packaged bridge.
+- Signed simulator relaunch retained its Keychain pairing and reconnected without importing pairing again. An earlier unsigned simulator build could not persist Keychain access; this was a test-host signing issue, not a change to iPad security.
+- Authenticated bridge rejected unauthenticated state reads with401 and oversized commands with400.
+- Apple Development-signed iPad build compiles and installs on the connected12.9-inch iPad Pro. Launch is blocked by the device being locked; no claim of physical touch qualification. The owner's regular iPad was not physically tested in this task.
+- Mac companion built with PyInstaller, all nested Mach-O code signed with the existing Apple Development identity, strict/deep verification passed. Installed at /Applications/CortexPad Bridge.app; its real GUI showed Connected · CorOS4.1.1 ·32H CortexPad Test. This is local development signing, not notarization.
+
+## Actual Quad Cortex hardware (CorOS4.1.1)
+
+Original My Presets2D was dirty. Its live binary was privately backed up before writes. A fresh directory read verified My Presets32H empty. Saved the live preset there as **CortexPad Test**, recalled ONLY that copy, and performed:
+
+- Numeric parameter change and fresh device readback, then restoration.
+- Bypass change/readback/restoration.
+- SceneA→B→A with active-scene readback.
+- Add model1 on otherwise-empty row4; move it one cell; remove it; verify the row empty again.
+- Save/reload the spare; verify four original row1blocks, no row4testblock, sceneA.
+- Grid row4 input routing change/readback, then restore its original input.
+- Native iPad simulator sceneB button changed the real pedal's active scene; restoredA.
+- Native iPad simulator slider gesture changed real Myth Drive gain from0.8 to3.31 via WKWebView → pinned TLS → packaged companion → USBHID. Device readback confirmed it; restored0.8 and saved only the spare copy.
+- Timed individual parameter write plus fresh readback approximately0.18–0.20seconds on the local wired Mac/USB setup, before LAN/gesture load. Not a guarantee of physical iPad latency.
+- Read the pedal's MIDI configuration:channel1, MIDI overUSB enabled. Mac CoreMIDI sees its endpoint. Direct physical iPad USB MIDI commands remain untested because moving the USB cable requires the owner.
+
+The original saved2D was never overwritten. The original unsaved live edits are preserved in32H and the private backup. The pedal is left on the saved spare in sceneA. No studio audio routing, interface gain, microphone permissions or global audio defaults were changed.
+
+## Limits
+
+MIDI-only has no readback. Full standalone iPad USB HID editing is not implemented. CorOS4.1.1 is used under the upstream4.1 EXPERIMENTAL profile, regardless of these local checks. Other firmware, unplug/replug recovery, multi-hour reliability, every model/scene combination, string cab controls, physical iPad touch interaction and pedal-selected-block following are not qualified by these tests. No Apple beta review or App Store submission was made for CortexPad.

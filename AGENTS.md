@@ -1,0 +1,10 @@
+# CortexPad
+
+- Work, caches and builds on external Alian. Read privatezer0/Handoff before continuing. Preserve unrelated owner projects and audio settings.
+- Preserve all owner presets and unsaved edits. Back up the live grid privately before hardware edits. Use a newly verified EMPTY spare slot for tests, never saved owner presets. Restore test changes. Never use read_preset for live inspection: it recalls a stored preset and discards edits. Use read_current_preset.
+- Full editing is Quad Cortex USB HID. Normal iPad public APIs expose MIDI, not this full editor transport. Do not present a Mac bridge as standalone USB editing. DriverKit requires M-series iPads, driver entitlement and user enablement; do not weaken system protections or claim it works without testing.
+- Exact source-credit/MIT notices for vendored pyquadcortex must remain. CorOS4.1.1 is not the upstream measured profile: record each local hardware check, never falsely mark upstream operations verified.
+- Match the inspected desktop GRID/DIRECTORY layout, four rows of eight cells, category/model sidebar, scene buttons, parameter strip and footer. Original line icons/artwork; no Neural DSP account/branding impersonation. Unsupported features must say so instead of simulating success.
+- Companion binds only with an unguessable per-install token, TLS with pinned certificate on iPad, bounded requests, a single serialized USB session and readback. No secrets, keys, owner raw backups, catalogs, captures/audio, screenshots, installers or third-party binaries in Git.
+- USB MIDI must target only the chosen Quad Cortex endpoint/channel and report its restricted capabilities clearly. No automatic parameter/save writes on launch or connection.
+- Commit source/tests/docs and push after completed features/builds; never force push. Update Handoff and mirror validated installers to both owner Latest Version folders with complete SHA256 readbacks before removing superseded affected versions.
