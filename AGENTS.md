@@ -1,4 +1,4 @@
-# CortexPad
+# QCPad
 
 - Work, caches and builds on external Alian. Read privatezer0/Handoff before continuing. Preserve unrelated owner projects and audio settings.
 - Preserve all owner presets and unsaved edits. Back up the live grid privately before hardware edits. Use a newly verified EMPTY spare slot for tests, never saved owner presets. Restore test changes. Never use read_preset for live inspection: it recalls a stored preset and discards edits. Use read_current_preset.
@@ -9,6 +9,10 @@
 - USB MIDI must target only the chosen Quad Cortex endpoint/channel and report its restricted capabilities clearly. No automatic parameter/save writes on launch or connection.
 - Commit source/tests/docs and push after completed features/builds; never force push. Update Handoff and mirror validated installers to both owner Latest Version folders with complete SHA256 readbacks before removing superseded affected versions.
 
-## Owner correction — 2026-11-24
+## Historical owner correction — superseded by later PedalBridge direction
 
 The requested product is standalone editing with Quad Cortex connected directly to iPad. The owner explicitly rejected the Mac bridge substitution. Continue the native DriverKit/iPad implementation; do not make bridge work the default path or describe old Mac USB tests as proof of native iPad USB. Apple development entitlements are available without distribution approval; signed development driver/app profiles were successfully generated. Distribution approval remains separate. Do not bypass driver enablement or system protections. Keep the app awake while in the foreground as explicitly requested.
+
+## Current owner direction — later on 2026-11-24
+
+The owner stopped the direct-iPad USB route and chose PedalBridge on Mac/Pi, with Quad Cortex connected to the helper by USB and the tablet connected over the network. This supersedes the historical direct-USB instruction above. The product/repository is QCPad, separate from StadiumPad. Do not resume DriverKit work or claim QC bridge support already exists; that adapter remains planned. Preserve technical bundle IDs, storage/Keychain keys and historical driver identifiers during the branding change. Owner confirmed the app-specific Drivers entry is visible and already enabled; registration APIs alone did not prove driver operation.

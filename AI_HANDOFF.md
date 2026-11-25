@@ -1,3 +1,15 @@
+# QCPad current handoff — 2026-11-24
+
+Repository renamed to privatezer0/QCPad, preserving history and private visibility. Visible labels now use QCPad. Technical IDs and the local CortexPad checkout name remain for compatibility.
+
+Owner stopped direct-iPad USB development and requested Mac/Pi PedalBridge with a USB-connected QC and wireless tablet. QC support in PedalBridge is **not implemented**; Stadium support is separate. Resume QC bridge planning only when requested. No QC rebuild/install or hardware write was part of this naming update.
+
+Owner subsequently confirmed Settings → Apps → CortexPad exposes Keep screen awake and Drivers, and the driver was already enabled. Earlier pending visibility questions below are resolved; full native USB editing was never qualified.
+
+The remaining notes are historical context from the paused direct-USB investigation and must not override this direction.
+
+---
+
 # Current AI handoff — direct USB correction
 
 Owner explicitly rejected the Mac bridge substitution on2026-11-24. The product must edit Quad Cortex with the iPad connected directly by USB. Continue this route. Do not claim a bridge or MIDI-only mode meets it.

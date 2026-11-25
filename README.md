@@ -1,12 +1,26 @@
-# CortexPad — direct USB iPad editor
+# QCPad
+
+Independent tablet editor for Quad Cortex, formerly named CortexPad. Source repository: [privatezer0/QCPad](https://github.com/privatezer0/QCPad).
+
+## Current owner direction — 2026-11-24
+
+The owner paused direct iPad DriverKit development and chose **PedalBridge**: Quad Cortex will connect by USB to a Mac or Raspberry Pi, and the tablet will communicate with that helper over the network. The planned Pi can provide its own wireless access point. **The Quad Cortex PedalBridge adapter has not yet been implemented or qualified.** PedalBridge currently supports Stadium; that does not establish Quad Cortex support.
+
+The existing editor UI and protocol experiments are retained. The owner confirmed that the app-specific Settings page shows Drivers and that the legacy driver is enabled. Full direct iPad USB editing was never qualified. Do not resume that route without a new owner request.
+
+This naming update changes visible app labels and the repository name only. Existing technical identifiers, saved pairing/storage keys and Xcode target names remain compatible. The local checkout may still be named CortexPad.
+
+The following implementation/build notes describe the **paused direct-USB experiment**, not the intended PedalBridge product or a finished release.
+
+---
 
 Development version **0.2.0 (6)**. Independent Quad Cortex editor inspired by Cortex Control. Connect the pedal directly to an **M-series iPad**; no Mac process or network bridge is used by the current iPad app.
 
 ## Current status
 
-The native USB driver and iPad app compile and are Apple Development signed. The driver profile includes the owner's M1 iPad Pro. Build11 (driver9) is installed on the Pro with the canonical bundle-identifier filename in SystemExtensions, Xcode's standard embedding phase, both host entitlements, and an actual app Settings toggle. Its local protocol engine starts, but the owner's Drivers section is still missing and the public registration query returns zero extensions. After an iPad restart, targeted registry and online MIDI checks confirm Quad Cortex is physically connected, but no editor driver service is available. Direct iPad USB editing remains blocked and unqualified; installation is not proof of driver registration. The app disables its idle timer while foreground so the screen stays awake during setup and testing.
+The native USB driver and iPad app compile and are Apple Development signed. The driver profile includes the owner's M1 iPad Pro. Build11 (driver9) is installed on the Pro with the canonical bundle-identifier filename in SystemExtensions, Xcode's standard embedding phase, both host entitlements, and an actual app Settings toggle. Its local protocol engine starts, and the public registration query returns zero extensions; the owner subsequently confirmed the app-specific Drivers entry is present and enabled. After an iPad restart, targeted registry and online MIDI checks confirm Quad Cortex is physically connected, but no editor driver service is available. Direct iPad USB editing remains blocked and unqualified; installation is not proof of driver registration. The app disables its idle timer while foreground so the screen stays awake during setup and testing.
 
-**Actual direct-USB communication and editing are still awaiting hardware qualification.** The owner must enable the driver and connect the pedal directly to the iPad. A compiled driver and a running local engine do not prove that USB reports or preset edits have reached the pedal. The earlier0.1 Mac-bridge tests are historical and are not direct-iPad acceptance evidence.
+**Actual direct-USB communication and editing remain unqualified and this route is paused.** A compiled driver and a running local engine do not prove that USB reports or preset edits have reached the pedal. The earlier0.1 Mac-bridge tests are historical and are not direct-iPad acceptance evidence.
 
 ## Connect
 

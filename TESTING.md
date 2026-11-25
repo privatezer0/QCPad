@@ -1,3 +1,9 @@
+# QCPad naming update — 2026-11-24
+
+Renamed visible editor/about/alert labels and generated app display name. Existing technical identifiers and storage remain intact. GitHub repository history and private visibility retained. Three iPad browser layout/interaction checks and eleven Python tests pass. No native build, installation or hardware writes performed for this change. The later owner direction is PedalBridge; the direct-USB experiments below are paused. Owner confirmed the app-specific Drivers section and enabled driver, superseding earlier pending questions.
+
+---
+
 # Post-restart diagnosis —2026-11-24, build11 / static driver9
 
 - Actual M1 iPad Pro runs iPadOS26.7.3, which supports DriverKit. No OS update established as required.
