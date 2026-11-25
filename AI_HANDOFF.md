@@ -1,3 +1,31 @@
+# QCPad0.3.0(12), PedalBridge-only — November24,2026
+
+Owner requested actual QC support in PedalBridge and a bridge-only iPad install.
+PedalBridge0.2.0(3) now hosts the editor via a separate pinned-TLS `qc` lease.
+`qcstatus` is authenticated/read-only; editor requests carry increasing IDs and
+are bounded JSON, never raw HID. Server validates physical QC interface and native
+device/generation, fresh preset/scene/model/parameter context and private backups.
+An uncertain write blocks further writes until explicit Refresh; no automatic retry.
+
+iOS target now includes only App.swift/BridgeClient.swift and local web UI.
+Removed driver/Python/CoreMIDI build dependencies/entitlements. Historical technical
+IDs and Keychain service stay stable, visible name/icon QCPad. Pair with helper
+private link, Keychain encrypted device-only storage and certificate pin. One actor
+serializes requests; queued writes after a failed command are canceled. Existing
+USB-mode pairing is intentionally invalid and prompts for the helper link.
+
+Physical Pro0.3.0(12) is installed/opens, bridgeOnlytrue, driverBundledfalse,1366×999.
+NWPath identifies localNetworkDenied while Wi-Fi is present; owner must allow Local
+Network. Normal pairing remains to the helper with same certificate/token; a private
+LAN-IP check ruled out hostname resolution. Native Swift/simulator pin+live reads
+pass. Read TESTING for actual installed/read-only acceptance and remaining gaps. No live
+QC preset writes were authorized in this task. Never treat source or loopback tests
+as physical save/edit qualification. Preserve unsaved owner tone/current preset.
+
+The notes below are historical; their direct-USB direction is superseded.
+
+---
+
 # QCPad current handoff — 2026-11-24
 
 Repository renamed to privatezer0/QCPad, preserving history and private visibility. Visible labels now use QCPad. Technical IDs and the local CortexPad checkout name remain for compatibility.

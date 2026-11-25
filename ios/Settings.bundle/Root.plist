@@ -6,9 +6,9 @@
 	<array>
 		<dict>
 			<key>FooterText</key>
-			<string>Enable CortexPad USB Editor using the system Drivers controls. Drivers are also listed in Settings &gt; General &gt; Drivers on supported M-series iPads.</string>
+			<string>Connect this iPad to PedalBridge over your local network. Quad Cortex connects to the helper by USB.</string>
 			<key>Title</key>
-			<string>USB editor</string>
+			<string>PedalBridge</string>
 			<key>Type</key>
 			<string>PSGroupSpecifier</string>
 		</dict>

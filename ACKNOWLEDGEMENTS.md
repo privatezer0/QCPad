@@ -1,3 +1,14 @@
+# QCPad / PedalBridge connection
+
+The current iPad app connects only to PedalBridge. Neural DSP created Quad Cortex
+and Cortex Control; this independent tool is intended to make tablet use convenient
+and does not diminish that work or imply endorsement. The helper uses Stokes'
+MIT-licensed pyquadcortex USB research; its exact upstream revision/license are
+retained in this repository and in PedalBridge. No Neural DSP editor binaries or
+artwork are bundled in the iPad app. Earlier implementation notes below are history.
+
+---
+
 # Acknowledgements
 
 Thank you to **Neural DSP** for developing Quad Cortex, CorOS and Cortex Control. Their DSP, hardware and desktop editor make this project possible. CortexPad is an unofficial experiment intended to provide an iPad control surface; it is not a criticism of their work or a replacement for their support. Quad Cortex, Cortex Control and Neural DSP names belong to their respective owners. No affiliation or endorsement is implied.

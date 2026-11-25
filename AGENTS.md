@@ -16,3 +16,12 @@ The requested product is standalone editing with Quad Cortex connected directly 
 ## Current owner direction — later on 2026-11-24
 
 The owner stopped the direct-iPad USB route and chose PedalBridge on Mac/Pi, with Quad Cortex connected to the helper by USB and the tablet connected over the network. This supersedes the historical direct-USB instruction above. The product/repository is QCPad, separate from StadiumPad. Do not resume DriverKit work or claim QC bridge support already exists; that adapter remains planned. Preserve technical bundle IDs, storage/Keychain keys and historical driver identifiers during the branding change. Owner confirmed the app-specific Drivers entry is visible and already enabled; registration APIs alone did not prove driver operation.
+
+## Implemented current route — QCPad0.3.0(12)
+
+The owner explicitly requested bridge-only QCPad. Current target uses ios/BridgeClient.swift
+and UIKit/WKWebView only; no DriverKit, CPython, NativeEditor or direct CoreMIDI is
+built into the app. PedalBridge0.2 implements the server-side QC adapter; read
+README/TESTING for actual qualification, separate Stadium/QC leases and remaining
+limits. Maintain Keychain/pinning/no-replay/context guards. Legacy driver files
+are historical, excluded from the generated project. Do not re-embed them.

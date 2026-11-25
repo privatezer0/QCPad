@@ -1,3 +1,30 @@
+# QCPad0.3.0(12) bridge-only development — November24,2026
+
+- Device/simulator builds succeed with no embedded DriverKit/Python runtime.
+- Three iPad browser layout/interaction checks pass (regular and Pro viewport sizes),
+  including model selection, parameters/scenes, directory scroll and bridge-only pairing.
+- Eleven existing Python/model/native-history tests pass; legacy native transport tests
+  remain historical compatibility checks and do not establish current iPad USB support.
+- Signed packaged PedalBridge0.2 reads real CorOS4.1.1 QC via USB, four grid rows,
+  600 visible models and live directory. A pinned-TLS client verifies stable
+  preset/scene/control state across read-only requests. No DSP/preset/save writes.
+- Native regular-iPad simulator runs the real pinned helper connection, 32cells,
+  live model controls, bridgeOnlytrue/driverBundledfalse. Simulator is distinct
+  from a physical install; current physical-device install results are recorded below.
+- Native Swift bridge client also rejects a deliberately wrong TLS certificate pin,
+  refuses malformed/duplicate pairing fields, and reads the real helper grid/catalog
+  with stable preset/scene. No writes were sent.
+- Physical Pro installation succeeds after owner reconnects it to Mac. Apple app
+  inventory independently confirms QCPad0.3.0/build12. Native 1366×999 landscape
+  report confirms bridge-only/driverBundledfalse,32cells. The remaining physical connection blocker is positively identified by NWPath as
+  `localNetworkDenied` with Wi-Fi present. Owner must enable Local Network access;
+  the app now provides that specific instruction instead of a generic timeout. Regular-iPad
+  physical installation was not completed; its Apple tunnel attempt failed.
+- No new TestFlight upload. Native editing/save/restoration and performance MIDI
+  on QC remain unqualified until explicit owner-authorized spare tests.
+
+---
+
 # QCPad naming update — 2026-11-24
 
 Renamed visible editor/about/alert labels and generated app display name. Existing technical identifiers and storage remain intact. GitHub repository history and private visibility retained. Three iPad browser layout/interaction checks and eleven Python tests pass. No native build, installation or hardware writes performed for this change. The later owner direction is PedalBridge; the direct-USB experiments below are paused. Owner confirmed the app-specific Drivers section and enabled driver, superseding earlier pending questions.
