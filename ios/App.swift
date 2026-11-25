@@ -1,10 +1,11 @@
 import UIKit
 import WebKit
 import Security
+import Network
 
 final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDelegate,WKUIDelegate {
  var web:WKWebView!;var pairing:Pairing?;var bridge:BridgeClient?;var tunerActive=false
- var diagnosticTimer:Timer?
+ var diagnosticTimer:Timer?;let discovery=BridgeDiscovery()
  override var supportedInterfaceOrientations:UIInterfaceOrientationMask{.landscape}
  override var prefersStatusBarHidden:Bool{true}
  override func viewDidLoad(){
@@ -49,6 +50,10 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func handle(_ action:String,_ body:[String:Any]) async throws -> Any {
   switch action {
   case "configuration":return ["paired":pairing != nil,"mode":"bridge","host":pairing?.host ?? ""] as [String:Any]
+  case "discover":return await discovery.search()
+  case "dashboard":
+   guard let id=body["id"] as? String,let row=discovery.rows.first(where:{$0["id"] as? String==id}),let host=row["host"] as? String,let port=row["dashboard"] as? Int else{throw CPError("Find this helper again before opening its dashboard.")}
+   var u=URLComponents();u.scheme="https";u.host=host;u.port=port;guard let url=u.url else{throw CPError("Invalid helper address.")};await UIApplication.shared.open(url);return ["ok":true]
   case "configure":
    guard let link=body["link"] as? String else{throw CPError("Paste your private PedalBridge pairing link.")};let p=try Pairing(link:link);try store(p);if let bridge{await bridge.disconnect()};pairing=p;bridge=BridgeClient(p);return ["ok":true]
   case "disconnect":if let bridge{await bridge.disconnect()};return ["ok":true]
@@ -70,4 +75,13 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 @main final class App:UIResponder,UIApplicationDelegate {
  var window:UIWindow?
  func application(_ application:UIApplication,didFinishLaunchingWithOptions:[UIApplication.LaunchOptionsKey:Any]?=nil)->Bool{window=UIWindow(frame:UIScreen.main.bounds);window?.rootViewController=Controller();window?.makeKeyAndVisible();return true}
+}
+
+// Discovery provides locations only. Pairing still requires the private pin/token.
+@MainActor final class BridgeDiscovery:NSObject,@preconcurrency NetServiceBrowserDelegate,@preconcurrency NetServiceDelegate {
+ let browser=NetServiceBrowser();var services:[NetService]=[];var rows:[[String:Any]]=[];var generation=UUID()
+ override init(){super.init();browser.delegate=self}
+ func search()async->[[String:Any]] {generation=UUID();let run=generation;browser.stop();services.forEach{$0.stop()};services=[];rows=[];browser.searchForServices(ofType:"_pedalbridge._tcp.",inDomain:"local.");try? await Task.sleep(nanoseconds:3_000_000_000);guard run==generation else{return []};browser.stop();services.forEach{$0.stop()};return rows}
+ func netServiceBrowser(_ browser:NetServiceBrowser,didFind service:NetService,moreComing:Bool){services.append(service);service.delegate=self;service.resolve(withTimeout:2)}
+ func netServiceDidResolveAddress(_ s:NetService){guard let host=s.hostName,host.range(of:"^[A-Za-z0-9.-]+$",options:.regularExpression) != nil,s.port>0,s.port<65536 else{return};let id=s.name+"|"+host+"|"+String(s.port);guard !rows.contains(where:{$0["id"] as? String==id}) else{return};var row:[String:Any]=["id":id,"name":s.name,"host":host,"port":s.port];if let data=s.txtRecordData(),let raw=NetService.dictionary(fromTXTRecord:data)["dashboard"],let text=String(data:raw,encoding:.utf8),let port=Int(text),1...65535 ~= port{row["dashboard"]=port};rows.append(row)}
 }

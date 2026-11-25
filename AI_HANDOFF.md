@@ -1,3 +1,18 @@
+# QCPad 0.3.2 (14) — Pi/helper discovery, November 25, 2026
+
+The connection dialog searches for `_pedalbridge._tcp` automatically and on demand.
+Discovered Pi dashboards can be opened explicitly to obtain the private pairing
+link; Mac helpers show copy-link guidance. Discovery carries no credentials and
+never changes trust or sends pedal commands. Existing pinned Keychain pairing
+and reconnect behavior are retained.
+
+Signed device build and bridge-only validator pass. Three tablet layout checks,
+sync/touch checks and a new synthetic discovery/no-automatic-pairing check pass.
+Physical Pi/client Wi-Fi/USB testing awaits hardware; no new pedal write or
+TestFlight upload. Pure pedal UI-only block following remains unresolved.
+
+---
+
 # QCPad 0.3.1 (13) / PedalBridge 0.2.1 (4) — 2026-11-24
 
 Local Network permission is resolved; the physical iPad Pro connects to the real

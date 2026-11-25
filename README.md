@@ -1,7 +1,7 @@
 # QCPad
 
 Independent iPad editor for Neural DSP Quad Cortex, inspired by Cortex Control.
-**QCPad 0.3.1 (13) connects only through PedalBridge.** Your iPad stays on Wi-Fi
+**QCPad 0.3.2 (14) connects only through PedalBridge.** Your iPad stays on Wi-Fi
 or its charger; Quad Cortex connects by USB to the helper Mac. No iPad driver,
 embedded Python runtime or direct USB/MIDI connection is included in this build.
 
@@ -10,7 +10,8 @@ embedded Python runtime or direct USB/MIDI connection is included in this build.
 1. Run [PedalBridge](https://github.com/privatezer0/PedalBridge) 0.2.1 or later.
 2. Connect Quad Cortex to that Mac by USB. Close Cortex Control so the helper can
    own the USB editor connection. PedalBridge connects automatically to one QC.
-3. Put the iPad on the same local network. Open QCPad → connection button.
+3. Put the iPad on the same local network or Pi hotspot. Open QCPad → connection button.
+   Find PedalBridge lists nearby helpers; Pi entries offer their dashboard for pairing.
 4. Paste the helper's private `pedalbridge://pair?...` link and tap **Pair & connect**.
    The same helper pairing can be used by StadiumPad and QCPad. Keep it private.
 5. Allow Local Network access if iPadOS asks. Pairing is kept in the iOS Keychain;
