@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent.parent
 out=root/'build/Resources';out.mkdir(parents=True,exist_ok=True)
 assets=out/'Assets.xcassets/AppIcon.appiconset';assets.mkdir(parents=True,exist_ok=True)
 (assets/'Contents.json').write_text(json.dumps({'images':[{'filename':'AppIcon.png','idiom':'universal','platform':'ios','size':'1024x1024'}],'info':{'author':'xcode','version':1}}))
-info=dict(CFBundleDisplayName='CortexPad',CFBundleName='CortexPad',CFBundleExecutable='$(EXECUTABLE_NAME)',CFBundleIdentifier='$(PRODUCT_BUNDLE_IDENTIFIER)',CFBundlePackageType='APPL',CFBundleShortVersionString='0.2.0',CFBundleVersion='10',LSRequiresIPhoneOS=True,UIRequiresFullScreen=True,UILaunchScreen={},UIStatusBarHidden=True,UISupportedInterfaceOrientations=['UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight'],ITSAppUsesNonExemptEncryption=False)
+info=dict(CFBundleDisplayName='CortexPad',CFBundleName='CortexPad',CFBundleExecutable='$(EXECUTABLE_NAME)',CFBundleIdentifier='$(PRODUCT_BUNDLE_IDENTIFIER)',CFBundlePackageType='APPL',CFBundleShortVersionString='0.2.0',CFBundleVersion='11',LSRequiresIPhoneOS=True,UIRequiresFullScreen=True,UILaunchScreen={},UIStatusBarHidden=True,UISupportedInterfaceOrientations=['UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight'],ITSAppUsesNonExemptEncryption=False)
 (out/'Info.plist').write_bytes(plistlib.dumps(info))
 (root/'ios/CortexPad.entitlements').write_bytes(plistlib.dumps({'com.apple.developer.driverkit.communicates-with-drivers':True,'com.apple.developer.system-extension.install':True}))
 objects={}

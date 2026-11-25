@@ -61,6 +61,12 @@ void CPFree(void *value){free(value);}
 // Read-only query for this app's registered extensions. It never activates one.
 char *CPDriverStatusJSON(void){@autoreleasepool{
  NSMutableDictionary *result=[@{@"supported":@NO} mutableCopy];
+ io_service_t service=IOServiceGetMatchingService(kIOMainPortDefault,IOServiceNameMatching("CortexUSBDriver"));
+ result[@"driverServicePresent"]=@(service!=IO_OBJECT_NULL);if(service)IOObjectRelease(service);
+ NSMutableDictionary *usbMatch=[(__bridge_transfer NSMutableDictionary*)IOServiceMatching("IOUSBHostDevice") mutableCopy];
+ if(usbMatch){usbMatch[@"IOPropertyMatch"]=@{@"idVendor":@5418,@"idProduct":@34826};io_iterator_t devices=IO_OBJECT_NULL;kern_return_t status=IOServiceGetMatchingServices(kIOMainPortDefault,(__bridge_retained CFDictionaryRef)usbMatch,&devices);result[@"usbRegistryStatus"]=@(status);NSUInteger count=0;if(status==KERN_SUCCESS){io_object_t device;while((device=IOIteratorNext(devices))){count++;IOObjectRelease(device);}IOObjectRelease(devices);}result[@"quadUSBDeviceCount"]=@(count);}
+ NSMutableArray *midi=[NSMutableArray array];for(ItemCount i=0;i<MIDIGetNumberOfDestinations();i++){MIDIEndpointRef endpoint=MIDIGetDestination(i);CFStringRef name=NULL;MIDIObjectGetStringProperty(endpoint,kMIDIPropertyDisplayName,&name);if(name){if([(__bridge NSString*)name localizedCaseInsensitiveContainsString:@"Quad Cortex"]){SInt32 offline=0;MIDIObjectGetIntegerProperty(endpoint,kMIDIPropertyOffline,&offline);[midi addObject:@{@"name":(__bridge NSString*)name,@"online":@(offline==0)}];}CFRelease(name);}}result[@"quadMIDIDestinations"]=midi;
+
  if(@available(iOS 18.4,*)){
   NSError *error=nil;NSSet<OSSystemExtensionProperties*> *extensions=[[OSSystemExtensionsWorkspace sharedWorkspace] systemExtensionsForApplicationWithBundleID:NSBundle.mainBundle.bundleIdentifier error:&error];
   result[@"supported"]=@YES;result[@"reliabilityNote"]=@"Apple documents registration-query bugs before iPadOS 27; compare with install and Settings evidence.";

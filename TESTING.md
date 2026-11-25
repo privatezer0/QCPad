@@ -1,3 +1,14 @@
+# Post-restart diagnosis —2026-11-24, build11 / static driver9
+
+- Actual M1 iPad Pro runs iPadOS26.7.3, which supports DriverKit. No OS update established as required.
+- Owner restarted/unlocked/reopened. Native11 diagnostics: USB registry query succeeds, one matching QC device, one online Quad Cortex MIDI destination, no CortexUSBDriver service, Workspace returns zero. Physical connection is present.
+- Isolated temporary Apple NullDriver probe with separate ID also returns zero. Both mobileprovision and default provisionprofile variants install; neither produces a positive query. No conclusion that the OS is at fault from this alone. Probe removed, CortexPad11 reopened and kept awake. No security approval bypass.
+- Pending human check: actual Settings > Apps > CortexPad shows Keep screen awake/Drivers or not. The known unreliable Workspace API cannot settle this alone.
+- Apple DTS custom-HID guidance reveals device-level ownership is needed; current interface-level driver9 is not fixed or hardware qualified for that. Preserve composite audio/MIDI when implementing the correction.
+- Eleven Python tests, signing/bundle checks pass. Earlier three UI-layout checks remain applicable; no web UI changes in11. No pedal preset/parameter, MIDI output or audio routing changes. No qualified release/TestFlight upload.
+
+---
+
 # Registration diagnosis —2026-11-24, build10 / driver9
 
 - Owner confirmed no Drivers section after6. Native USB qualification remains blocked.
