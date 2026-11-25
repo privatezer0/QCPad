@@ -1,13 +1,13 @@
 # QCPad
 
 Independent iPad editor for Neural DSP Quad Cortex, inspired by Cortex Control.
-**QCPad 0.3.0 (12) connects only through PedalBridge.** Your iPad stays on Wi-Fi
+**QCPad 0.3.1 (13) connects only through PedalBridge.** Your iPad stays on Wi-Fi
 or its charger; Quad Cortex connects by USB to the helper Mac. No iPad driver,
 embedded Python runtime or direct USB/MIDI connection is included in this build.
 
 ## Connect
 
-1. Run [PedalBridge](https://github.com/privatezer0/PedalBridge) 0.2.0 or later.
+1. Run [PedalBridge](https://github.com/privatezer0/PedalBridge) 0.2.1 or later.
 2. Connect Quad Cortex to that Mac by USB. Close Cortex Control so the helper can
    own the USB editor connection. PedalBridge connects automatically to one QC.
 3. Put the iPad on the same local network. Open QCPad → connection button.
@@ -23,6 +23,9 @@ replay an uncertain edit. Use Refresh and inspect the current values after an er
 
 ## Editor
 
+- Separate Stomps, Scenes, Gig View and Tuner buttons; incoming native mode updates.
+- Immediate drag preview without text-selection callouts; placement waits for pedal confirmation.
+- Single edited-block follow focuses its controls/model; pedal UI-only selection remains unresolved.
 - Four rows of eight signal cells, categories/models, lower parameter controls,
   model highlighting, scenes A–H, preset directory and Gig View.
 - Numeric model controls, bypass, model insertion/replacement/removal, movement,
@@ -33,7 +36,7 @@ replay an uncertain edit. Use Refresh and inspect the current values after an er
   the pedal's current USB MIDI channel. A live tuner needle is not implemented.
 
 The protocol engine builds on Stokes' MIT-licensed pyquadcortex. CorOS **4.1.1** is
-locally tested for read-only connection using the upstream 4.1 **EXPERIMENTAL**
+locally tested for scoped spare edits using the upstream 4.1 **EXPERIMENTAL**
 profile; other firmware remains blocked. Source implementation is not proof every
 edit or desktop feature has passed physical hardware testing. See [TESTING.md](TESTING.md).
 

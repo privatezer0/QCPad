@@ -23,7 +23,7 @@ final class NetworkDiagnostic:@unchecked Sendable {
  func read()->[String:String]{lock.lock();defer{lock.unlock()};return values}
 }
 actor BridgeClient {
- let pair:Pairing;var connection:NWConnection?;var pending=Data();var number=0;var lastFailure:[String:String]=[:];var busy=false;var waiters:[CheckedContinuation<Void,Never>]=[]
+ let pair:Pairing;var connection:NWConnection?;var pending=Data();var connectionID=UUID().uuidString;var number=0;var lastFailure:[String:String]=[:];var busy=false;var waiters:[CheckedContinuation<Void,Never>]=[]
  let queue=DispatchQueue(label:"QCPad.PedalBridge");let networkReport=NetworkDiagnostic()
  init(_ pair:Pairing){self.pair=pair}
  func acquire()async{if !busy{busy=true;return};await withCheckedContinuation{waiters.append($0)}}
@@ -50,16 +50,17 @@ actor BridgeClient {
  func establish()async throws {
   try await openSocket();try await send(["protocol":1,"token":pair.token,"channel":"qcstatus"]);let status=try await line();disconnect()
   guard status["ok"] as? Bool==true,status["connected"] as? Bool==true,let device=status["device"] as? String,let generation=status["generation"] as? String else{throw CPError(status["message"] as? String ?? status["error"] as? String ?? "PedalBridge is waiting for Quad Cortex USB.")}
-  try await openSocket();try await send(["protocol":1,"token":pair.token,"channel":"qc","session":UUID().uuidString,"device":device,"generation":generation]);let hello=try await line();guard hello["ok"] as? Bool==true else{throw CPError(hello["error"] as? String ?? "Quad Cortex connection refused.")}
+  try await openSocket();try await send(["protocol":1,"token":pair.token,"channel":"qc","session":UUID().uuidString,"device":device,"generation":generation]);let hello=try await line();connectionID=UUID().uuidString;guard hello["ok"] as? Bool==true else{throw CPError(hello["error"] as? String ?? "Quad Cortex connection refused.")}
  }
  func request(_ action:String,_ body:[String:Any])async throws->Any {
   await acquire();defer{release()}
   do {
    if connection==nil{try await establish()}
+   if action=="command",let operation=body["action"] as? String,!["refresh","select","midiSettings","slots","io","tunerState"].contains(operation),!(operation=="tuner"&&body["shown"] as? Bool==false){guard let context=body["context"] as? [String:Any],context["connection"] as? String==connectionID else{throw CPError("The connection changed. Refresh before editing; nothing was resent.")}}
    number+=1;let id=number;try await send(["id":id,"action":action,"body":body]);let reply=try await line()
    guard reply["id"] as? Int==id else{throw CPError("PedalBridge reply identity changed. Nothing was retried.")}
    guard reply["ok"] as? Bool==true else{throw CPError(reply["error"] as? String ?? "Quad Cortex operation was not confirmed.")}
-   return reply["result"] ?? NSNull()
+   if var state=reply["result"] as? [String:Any],state["rows"] != nil{state["_connectionID"]=connectionID;return state};return reply["result"] ?? NSNull()
   }catch{lastFailure=networkReport.read();lastFailure["error"]=error.localizedDescription;disconnect();if lastFailure["unsatisfiedReason"]?.contains("localNetworkDenied")==true{throw CPError("Allow Local Network access in Settings → Apps → QCPad, then return here.")};throw error}
  }
 }

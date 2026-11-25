@@ -25,3 +25,5 @@ built into the app. PedalBridge0.2 implements the server-side QC adapter; read
 README/TESTING for actual qualification, separate Stadium/QC leases and remaining
 limits. Maintain Keychain/pinning/no-replay/context guards. Legacy driver files
 are historical, excluded from the generated project. Do not re-embed them.
+
+Current 0.3.1(13) touch/mode/sync results and spare restoration are recorded at the top of TESTING.md/AI_HANDOFF.md. Pure pedal UI selection remains unresolved.
