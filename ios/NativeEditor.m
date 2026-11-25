@@ -5,6 +5,7 @@
 #import <CoreMIDI/CoreMIDI.h>
 #import <TargetConditionals.h>
 #import "NativeEditor.h"
+#import <SystemExtensions/SystemExtensions.h>
 #include <unistd.h>
 static io_connect_t connection=IO_OBJECT_NULL;
 static PyObject *dispatchFunction=NULL;
@@ -56,3 +57,15 @@ char *CPNativeJSON(const char *action,const char *payload,const char *bundle,con
  PyGILState_STATE gil=PyGILState_Ensure();PyObject *result=PyObject_CallFunction(dispatchFunction,"ss",action,payload);char *text=NULL;if(result){const char *s=PyUnicode_AsUTF8(result);if(s)text=strdup(s);Py_DECREF(result);}if(!text){NSString *error=pythonError();NSData *d=[NSJSONSerialization dataWithJSONObject:@{@"error":error} options:0 error:nil];text=strdup([[NSString alloc]initWithData:d encoding:NSUTF8StringEncoding].UTF8String);}PyGILState_Release(gil);return text;
 }}
 void CPFree(void *value){free(value);}
+
+// Read-only query for this app's registered extensions. It never activates one.
+char *CPDriverStatusJSON(void){@autoreleasepool{
+ NSMutableDictionary *result=[@{@"supported":@NO} mutableCopy];
+ if(@available(iOS 18.4,*)){
+  NSError *error=nil;NSSet<OSSystemExtensionProperties*> *extensions=[[OSSystemExtensionsWorkspace sharedWorkspace] systemExtensionsForApplicationWithBundleID:NSBundle.mainBundle.bundleIdentifier error:&error];
+  result[@"supported"]=@YES;result[@"reliabilityNote"]=@"Apple documents registration-query bugs before iPadOS 27; compare with install and Settings evidence.";
+  if(error){result[@"errorDomain"]=error.domain;result[@"errorCode"]=@(error.code);result[@"error"]=error.localizedDescription;}
+  if(extensions){NSMutableArray *items=[NSMutableArray array];for(OSSystemExtensionProperties *p in extensions){[items addObject:@{@"identifier":p.bundleIdentifier,@"version":p.bundleVersion,@"enabled":@(p.isEnabled)}];}result[@"extensions"]=items;result[@"count"]=@(items.count);}
+ }
+ NSData *data=[NSJSONSerialization dataWithJSONObject:result options:0 error:nil];return strdup([[NSString alloc]initWithData:data encoding:NSUTF8StringEncoding].UTF8String);
+}}

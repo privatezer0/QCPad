@@ -35,22 +35,24 @@ final class MIDIController {
   case "mode":try cc(47,UInt8(integer("mode",0...2)))
   case "preset":let n=try integer("position",0...255);try cc(32,UInt8(integer("setlist",0...12)));try cc(0,UInt8(n/128));try send([0xc0|ch,UInt8(n%128)])
   case "refresh","select":break
-  default:throw CPError("This requires the Mac USB editor bridge.")
+  default:throw CPError("Use Direct USB editor mode for model editing.")
   }
  }
 }
 final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDelegate,WKUIDelegate {
  var web:WKWebView!;var pairing:Pairing?;let midi=MIDIController();var tunerActive=false
+ var diagnosticTimer:Timer?
  override var supportedInterfaceOrientations:UIInterfaceOrientationMask{.landscape}
  override var prefersStatusBarHidden:Bool{true}
  override func viewDidLoad(){
-  super.viewDidLoad();UIApplication.shared.isIdleTimerDisabled=true;view.backgroundColor = .black
+  super.viewDidLoad();applyIdlePolicy();view.backgroundColor = .black
   let config=WKWebViewConfiguration();config.userContentController.add(self,name:"cortex");web=WKWebView(frame:.zero,configuration:config);web.navigationDelegate=self;web.uiDelegate=self;web.isOpaque=false;web.backgroundColor = .black;web.scrollView.isScrollEnabled=false;web.translatesAutoresizingMaskIntoConstraints=false;view.addSubview(web)
   NSLayoutConstraint.activate([web.leadingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.leadingAnchor),web.trailingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.trailingAnchor),web.topAnchor.constraint(equalTo:view.safeAreaLayoutGuide.topAnchor),web.bottomAnchor.constraint(equalTo:view.safeAreaLayoutGuide.bottomAnchor)])
   let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge",kSecReturnData as String:true]
   var item:CFTypeRef?;if SecItemCopyMatching(query as CFDictionary,&item)==errSecSuccess,let data=item as? Data {pairing=try? JSONDecoder().decode(Pairing.self,from:data).validated()}
 
 
+  NotificationCenter.default.addObserver(self,selector:#selector(applyIdlePolicy),name:UIApplication.willEnterForegroundNotification,object:nil)
   NotificationCenter.default.addObserver(self,selector:#selector(background),name:UIApplication.didEnterBackgroundNotification,object:nil)
   let index=Bundle.main.url(forResource:"index",withExtension:"html",subdirectory:"web")!;web.loadFileURL(index,allowingReadAccessTo:index.deletingLastPathComponent())
  }
@@ -65,7 +67,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
     _=try await web.evaluateJavaScript("document.querySelector('.cell:not(:empty)')?.click()")
     try await Task.sleep(nanoseconds:500_000_000)
     let result=try await web.callAsyncJavaScript("return {connected:window.CortexUI.state.connected,message:window.CortexUI.state.message,engine:window.CortexUI.state.engine,runtimePlatform:window.CortexUI.state.runtimePlatform,networkRequired:window.CortexUI.state.networkRequired,footer:document.getElementById('footer-status').textContent,transport:window.CortexUI.state.transport,width:innerWidth,height:innerHeight,bodyWidth:document.body.scrollWidth,bodyHeight:document.body.scrollHeight,gridCells:document.querySelectorAll('.cell').length,selected:document.getElementById('model-name').textContent,knobs:document.querySelectorAll('#knobs .parameter').length,parametersBottom:document.getElementById('parameters').getBoundingClientRect().bottom,native:!!window.webkit.messageHandlers.cortex};",arguments:[:],in:nil,contentWorld:.page)
-    var report=result as? [String:Any] ?? [:];report["appBuild"]=Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion");report["idleTimerDisabled"]=UIApplication.shared.isIdleTimerDisabled;report["driverBundled"]=FileManager.default.fileExists(atPath:Bundle.main.bundlePath+"/SystemExtensions/CortexUSBDriver.dext/CortexUSBDriver");try JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent("layout.json"))
+    var report=result as? [String:Any] ?? [:];report["driverWorkspace"]=driverStatus();report["appBuild"]=Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion");report["idleTimerDisabled"]=UIApplication.shared.isIdleTimerDisabled;report["driverBundled"]=FileManager.default.fileExists(atPath:Bundle.main.bundlePath+"/SystemExtensions/com.privatezero.cortexpad.usbdriver.dext/com.privatezero.cortexpad.usbdriver");try JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent("layout.json"))
     let image=UIGraphicsImageRenderer(bounds:view.bounds).image{_ in view.drawHierarchy(in:view.bounds,afterScreenUpdates:true)};try image.pngData()?.write(to:folder.appendingPathComponent("grid.png"))
     _=try await web.evaluateJavaScript("document.getElementById('directory-tab').click()")
     try await Task.sleep(nanoseconds:200_000_000)
@@ -73,6 +75,22 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
     _=try await web.evaluateJavaScript("document.getElementById('grid-tab').click()")
    }catch{try? error.localizedDescription.write(to:folder.appendingPathComponent("error.txt"),atomically:true,encoding:.utf8)}
   }
+  diagnosticTimer?.invalidate()
+  diagnosticTimer=Timer.scheduledTimer(withTimeInterval:5,repeats:true){[weak self] _ in
+   Task{@MainActor in guard let self else{return};await self.writeUSBDiagnostic()}
+  }
+  #endif
+ }
+ @objc func applyIdlePolicy(){UIApplication.shared.isIdleTimerDisabled=UserDefaults.standard.object(forKey:"KeepScreenAwake") as? Bool ?? true}
+ func driverStatus()->[String:Any]{guard let raw=CPDriverStatusJSON() else{return ["error":"Registration query returned no data."]};defer{CPFree(raw)};return (try? JSONSerialization.jsonObject(with:Data(String(cString:raw).utf8))) as? [String:Any] ?? [:]}
+ func writeUSBDiagnostic() async {
+  #if DEBUG
+  let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+  do{try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+   let value=try await web.callAsyncJavaScript("const s=window.CortexUI.state;return {connected:s.connected,message:s.message,transport:s.transport,engine:s.engine,runtimePlatform:s.runtimePlatform,networkRequired:s.networkRequired,firmware:s.firmware,name:s.name,slot:s.slot,position:s.position,folder:s.folder,scene:s.scene,rows:s.rows};",arguments:[:],in:nil,contentWorld:.page)
+   var report=value as? [String:Any] ?? [:];report["driverWorkspace"]=driverStatus();report["idleTimerDisabled"]=UIApplication.shared.isIdleTimerDisabled;report["appBuild"]=Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion");report["capturedAt"]=ISO8601DateFormatter().string(from:Date())
+   try JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent("usb-state.json"),options:.atomic)
+  }catch{try? error.localizedDescription.write(to:folder.appendingPathComponent("diagnostic-error.txt"),atomically:true,encoding:.utf8)}
   #endif
  }
 

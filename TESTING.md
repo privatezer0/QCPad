@@ -1,3 +1,15 @@
+# Registration diagnosis —2026-11-24, build10 / driver9
+
+- Owner confirmed no Drivers section after6. Native USB qualification remains blocked.
+- Real app Settings toggle added and foreground idle policy confirmed on-device.
+- Public Workspace query first returned missing system-extension.install permission;8 fixes that entitlement.9/10 query executes but reports zero registered extensions (known API caveat on iPadOS before27).
+-9 corrects driver bundle filename/executable to its identifier.10 uses Xcode's standard driver Copy Files embedding and passes ValidateEmbeddedBinary. Artifact validator now rejects incorrect filenames, missing host permissions, duplicates, incorrect profile shape and out-of-scope hardware matches.
+-10 installs and launches on the physical Pro. Fresh read-only diagnostic independently reports10, idle timer disabled, local USB engine, disconnected, zero extension records. Clean reinstall9 after private own-app-container backup did not change registration. Restart/unlock requested; not performed remotely while owner is away.
+- Eleven Python tests and three browser viewport/interaction checks pass. Strict/deep signing and actual built-bundle validation pass. No pedal parameters, presets, audio settings or routing touched in this investigation.
+- No release mirror, TestFlight upload, or claim of native USB success. Earlier records below are historical; pending enablement questions are superseded by this registration blocker.
+
+---
+
 # Driver registration repair —2026-11-24 afternoon
 
 - Owner reported no Drivers section. Correct iPad location is Settings > General > Drivers; prior Privacy & Security instructions were wrong.

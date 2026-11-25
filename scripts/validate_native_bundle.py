@@ -1,14 +1,18 @@
 """Validate actual iPad packaging, not just the existence of a signed dext."""
 import pathlib,sys,plistlib,subprocess
 app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
-expected=app/'SystemExtensions/CortexUSBDriver.dext'
+expected=app/'SystemExtensions/com.privatezero.cortexpad.usbdriver.dext'
 assert expected.is_dir(),'iPad driver must be in the shallow bundle SystemExtensions folder'
 assert not (app/'Library/SystemExtensions').exists(),'Mac-style driver directory is not an iPad registration path'
-assert len(list(app.rglob('CortexUSBDriver.dext')))==1,'Duplicate driver bundles can confuse registration'
+assert len(list(app.rglob('*.dext')))==1,'Duplicate driver bundles can confuse registration'
 assert (app/'Settings.bundle/Root.plist').is_file(),'App settings should provide system driver access'
 d=plistlib.loads((expected/'Info.plist').read_bytes());assert d['CFBundleIdentifier']=='com.privatezero.cortexpad.usbdriver'
 assert (expected/'embedded.mobileprovision').is_file()
-assert (expected/'CortexUSBDriver').is_file()
+assert expected.stem==d['CFBundleIdentifier'],'Driver filename must match its bundle identifier'
+assert (expected/d['CFBundleExecutable']).is_file()
+host=plistlib.loads(subprocess.check_output(['/usr/bin/codesign','--display','--entitlements',':-',str(app)],stderr=subprocess.DEVNULL))
+assert host.get('com.apple.developer.system-extension.install') is True
+assert host.get('com.apple.developer.driverkit.communicates-with-drivers') is True
 profile=plistlib.loads(subprocess.check_output(['/usr/bin/security','cms','-D','-i',str(expected/'embedded.mobileprovision')]))
 assert 'iOS' in profile.get('Platform',[]),'Driver profile must support iOS'
 signed=plistlib.loads(subprocess.check_output(['/usr/bin/codesign','--display','--entitlements',':-',str(expected)],stderr=subprocess.DEVNULL))
