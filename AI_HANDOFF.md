@@ -1,3 +1,45 @@
+# QCPad 0.4.0 (15) — dual transport and refined performance views, 2026-11-26
+
+Implemented: saved Direct USB/PedalBridge choice; StadiumPad-derived Bluetooth
+L2CAP framing/discovery/pin identity and automatic local enrollment; independent
+Keychain helper; separate PedalBridge status/Pi Wi-Fi/service restart/web settings;
+connected-peripheral discovery when another app already uses the Pi. No routine
+login, pairing-link entry, chooser on a normal saved-helper launch, or uncertain
+write retry. Legacy TLS links remain decodable for migration.
+
+The retained on-device engine/USBDriverKit extension are embedded again and share
+the current checked QC backend/model implementation. Native starts lazily in USB
+mode, closes before switching, refreshes exact preset/scene/model/parameter context,
+and saves private pre-edit backups. A permanently stopped bridge actor cannot
+resurrect from an old queued read; initial lease acquisition may briefly wait for
+cleanup, but no editor action is resent. Opt-in unchanged-state replies reduce
+idle transport traffic without suppressing real changes.
+
+Gig presets/scenes use graphite gradients while inactive and a bright gradient
+across the selected tile, with an explicit Active/Loaded badge. Preset bank numbers
+are white at the name’s font size; A–H letters use the official QC manual palette. Stomps use metal enclosures, machined switch caps and LED rings;
+mixed groups turn wholly off, then wholly on. Preferences is accessible from the
+Gig modal without closing the pedal's Gig screen. Eight positions remain 4×2.
+
+Tested here: 94 helper tests; 11 QCPad Python tests; three browser tablet layouts,
+sync/touch/discovery checks, and two-size performance state/group tests. Physical
+M1 iPad Pro connects over Bluetooth to actual Pi→QC USB CorOS4.1.1; live four-row
+grid/catalog/model controls observed. Physical XCTest helper chooser + app restart
+and remembered-helper/no-launch-dialog checks passed. Native runtime executes on
+iOS with networkRequired=false; absent direct QC is reported accurately, and USB→
+bridge handover restores the connected live session. Signed host + Python/engine +
+one scoped driver9 validation passed. New design installed on Pro; no owner tone
+or saved preset writes, audio routing changes or TestFlight upload in this session.
+
+NOT qualified: full native direct-USB handshake/edit/save. QC remains attached to
+Pi; owner has been asked by authorized iMessage to move its cable to the M1 iPad.
+Driver enablement alone is not proof. A-series iPads require PedalBridge for full
+editing. Pure pedal UI-only block selection following remains unresolved. Existing
+Pi filesystem bitmap damage remains; official PSU now shows no throttling. No
+mounted filesystem repair or Mac network changes; isolated DHCP listener retained.
+
+---
+
 # QCPad 0.3.2 (14) — Pi/helper discovery, November 25, 2026
 
 The connection dialog searches for `_pedalbridge._tcp` automatically and on demand.

@@ -11,15 +11,16 @@ class NativeEngineTest(unittest.TestCase):
   try:
    with tempfile.TemporaryDirectory() as directory,patch.dict(os.environ,{'CORTEXPAD_NATIVE_DATA':directory}),patch.dict(sys.modules,{'_cortexusb':fake}),patch('socket.socket',side_effect=AssertionError('Native editor must not create a socket')):
     spec.loader.exec_module(module)
+    self.assertIsNone(module.backend)
     for _ in range(20):
      state=json.loads(module.dispatch('state','{}'))
-     if 'Enable CortexPad' in state.get('message',''):break
+     if 'M-series' in state.get('message',''):break
      time.sleep(.01)
-    self.assertFalse(state['connected']);self.assertEqual(state['transport'],'usb');self.assertIn('Enable CortexPad',state['message']);self.assertNotIn('Cortex Control',state['message'])
+    self.assertFalse(state['connected']);self.assertEqual(state['transport'],'usb');self.assertIn('M-series',state['message']);self.assertIn('QCPad driver',state['message'])
     self.assertIn('error',json.loads(module.dispatch('command','{"action":"scene","scene":0}')))
     self.assertFalse(list(pathlib.Path(directory).glob('**/*.key')))
-    module.backend.running=False
+    module.dispatch('stop','{}')
   finally:
    session.open_device=original
-   if hasattr(module,'backend'):module.backend.running=False
+   if getattr(module,'backend',None):module.backend.stop()
 if __name__=='__main__':unittest.main()

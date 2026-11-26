@@ -7,3 +7,5 @@ __pycache__/
 *.mobileprovision
 *.xcuserstate
 xcuserdata/
+
+CortexPad.xcodeproj/xcshareddata/xcschemes/QCPadConnection.xcscheme

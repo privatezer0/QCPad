@@ -1,6 +1,8 @@
 """Validate actual iPad packaging, not just the existence of a signed dext."""
 import pathlib,sys,plistlib,subprocess
 app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
+assert (app/'Frameworks/Python.framework/Python').is_file(),'Linked Python runtime must be embedded'
+assert (app/'engine/entry.py').is_file(),'Direct editor engine is missing'
 expected=app/'SystemExtensions/com.privatezero.cortexpad.usbdriver.dext'
 assert expected.is_dir(),'iPad driver must be in the shallow bundle SystemExtensions folder'
 assert not (app/'Library/SystemExtensions').exists(),'Mac-style driver directory is not an iPad registration path'

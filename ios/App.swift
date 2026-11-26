@@ -5,13 +5,32 @@ import Network
 
 final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDelegate,WKUIDelegate {
  var web:WKWebView!;var pairing:Pairing?;var bridge:BridgeClient?;var tunerActive=false
+ var qaLabel:UILabel?
  var diagnosticTimer:Timer?;let discovery=BridgeDiscovery()
+ var mode=UserDefaults.standard.string(forKey:"QCPad.Transport") ?? "bridge"
+ let nativeQueue=DispatchQueue(label:"QCPad.NativeEditor")
+ func native(_ action:String,_ body:[String:Any])async throws->Any {
+  let payload=try JSONSerialization.data(withJSONObject:body);let text=String(data:payload,encoding:.utf8)!
+  let bundle=Bundle.main.bundlePath;let path=FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("QCPad").path
+  return try await withCheckedThrowingContinuation{continuation in nativeQueue.async{do {
+   try FileManager.default.createDirectory(atPath:path,withIntermediateDirectories:true)
+   guard let raw=CPNativeJSON(action,text,bundle,path) else{throw CPError("USB editor unavailable.")};defer{CPFree(raw)}
+   let result=try JSONSerialization.jsonObject(with:Data(String(cString:raw).utf8))
+   if let error=(result as? [String:Any])?["error"] as? String{throw CPError(error)}
+   continuation.resume(returning:result)
+  }catch{continuation.resume(throwing:error)}}}
+ }
  override var supportedInterfaceOrientations:UIInterfaceOrientationMask{.landscape}
  override var prefersStatusBarHidden:Bool{true}
  override func viewDidLoad(){
   super.viewDidLoad();applyIdlePolicy();view.backgroundColor = .black
   let config=WKWebViewConfiguration();config.userContentController.add(self,name:"cortex");web=WKWebView(frame:.zero,configuration:config);web.allowsLinkPreview=false;web.scrollView.delaysContentTouches=false;web.navigationDelegate=self;web.uiDelegate=self;web.isOpaque=false;web.backgroundColor = .black;web.scrollView.isScrollEnabled=false;web.translatesAutoresizingMaskIntoConstraints=false;view.addSubview(web)
   NSLayoutConstraint.activate([web.leadingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.leadingAnchor),web.trailingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.trailingAnchor),web.topAnchor.constraint(equalTo:view.safeAreaLayoutGuide.topAnchor),web.bottomAnchor.constraint(equalTo:view.safeAreaLayoutGuide.bottomAnchor)])
+  #if DEBUG
+  if CommandLine.arguments.contains("--verify") {
+   let label=UILabel(frame:CGRect(x:12,y:4,width:300,height:16));label.font = .systemFont(ofSize:10);label.textColor = .white;label.backgroundColor = .black;label.accessibilityIdentifier="qcpad-qa-connection";label.text="Waiting for live QC state";label.isUserInteractionEnabled=false;view.addSubview(label);qaLabel=label
+  }
+  #endif
   let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge",kSecReturnData as String:true]
   var item:CFTypeRef?;if SecItemCopyMatching(query as CFDictionary,&item)==errSecSuccess,let data=item as? Data {pairing=try? JSONDecoder().decode(Pairing.self,from:data);if let pairing{bridge=BridgeClient(pairing)}}
 
@@ -22,10 +41,42 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   let privatePair=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("PedalBridgePairing.txt")
   if CommandLine.arguments.contains("--pair-local-file"),let link=try? String(contentsOf:privatePair,encoding:.utf8),let p=try? Pairing(link:link){try? store(p);pairing=p;bridge=BridgeClient(p);try? FileManager.default.removeItem(at:privatePair)}
   #endif
+  #if DEBUG
+  if let at=CommandLine.arguments.firstIndex(of:"--helper-pin"),CommandLine.arguments.count>at+1 {
+   let pin=CommandLine.arguments[at+1]
+   Task{@MainActor in
+    BluetoothEditorHub.shared.search()
+    for _ in 0..<40 {
+     for helper in BluetoothEditorHub.shared.helpers {
+      if let info=try? await BluetoothEditorHub.shared.information(helper.id),info.pin==pin {
+       _=try? await self.handle("chooseBluetooth",["id":helper.id.uuidString]);return
+      }
+     }
+     try? await Task.sleep(nanoseconds:300_000_000)
+    }
+   }
+  }
+  #endif
   let index=Bundle.main.url(forResource:"index",withExtension:"html",subdirectory:"web")!;web.loadFileURL(index,allowingReadAccessTo:index.deletingLastPathComponent())
  }
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
+  if CommandLine.arguments.contains("--verify-usb-fallback") {
+   Task{@MainActor in
+    let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+    var report:[String:Any]=[:]
+    do {
+     _=try await self.handle("transport",["mode":"usb"])
+     try await Task.sleep(nanoseconds:2_000_000_000)
+     let state=try await self.handle("state",[:]) as? [String:Any] ?? [:]
+     report["directConnected"]=state["connected"] ?? false;report["runtimePlatform"]=state["runtimePlatform"] ?? "";report["networkRequired"]=state["networkRequired"] ?? true;report["transport"]=state["transport"] ?? "";report["message"]=state["message"] ?? ""
+     _=try await self.handle("transport",["mode":"bridge"])
+     let restored=try await self.handle("state",[:]) as? [String:Any] ?? [:];report["bridgeRestored"]=restored["connected"] ?? false
+    }catch{report["error"]=error.localizedDescription;_ = try? await self.handle("transport",["mode":"bridge"])}
+    try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+    try? JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent("usb-fallback.json"))
+   }
+  }
   guard CommandLine.arguments.contains("--verify") else{return}
   Task{@MainActor in
    let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
@@ -35,7 +86,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
     _=try await web.evaluateJavaScript("document.querySelector('.cell:not(:empty)')?.click()")
     try await Task.sleep(nanoseconds:500_000_000)
     let result=try await web.callAsyncJavaScript("return {connected:window.CortexUI.state.connected,message:window.CortexUI.state.message,engine:window.CortexUI.state.engine,runtimePlatform:window.CortexUI.state.runtimePlatform,networkRequired:window.CortexUI.state.networkRequired,footer:document.getElementById('footer-status').textContent,transport:window.CortexUI.state.transport,width:innerWidth,height:innerHeight,bodyWidth:document.body.scrollWidth,bodyHeight:document.body.scrollHeight,gridCells:document.querySelectorAll('.cell').length,selected:document.getElementById('model-name').textContent,knobs:document.querySelectorAll('#knobs .parameter').length,parametersBottom:document.getElementById('parameters').getBoundingClientRect().bottom,native:!!window.webkit.messageHandlers.cortex,modeButtons:['stomp-mode','scene-mode','gig-footer','tuner'].map(id=>document.getElementById(id)?.textContent.trim()),gridUserSelect:getComputedStyle(document.getElementById('signal-grid')).webkitUserSelect,gridCallout:getComputedStyle(document.getElementById('signal-grid')).webkitTouchCallout};",arguments:[:],in:nil,contentWorld:.page)
-    var report=result as? [String:Any] ?? [:];report["bridgeOnly"]=true;report["bridgeDiagnostics"]=await bridge?.diagnostics();report["appBuild"]=Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion");report["idleTimerDisabled"]=UIApplication.shared.isIdleTimerDisabled;report["driverBundled"]=FileManager.default.fileExists(atPath:Bundle.main.bundlePath+"/SystemExtensions/com.privatezero.cortexpad.usbdriver.dext/com.privatezero.cortexpad.usbdriver");try JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent("layout.json"))
+    var report=result as? [String:Any] ?? [:];report["bridgeOnly"]=false;report["selectedTransport"]=mode;report["bridgeDiagnostics"]=await bridge?.diagnostics();report["appBuild"]=Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion");report["idleTimerDisabled"]=UIApplication.shared.isIdleTimerDisabled;report["driverBundled"]=FileManager.default.fileExists(atPath:Bundle.main.bundlePath+"/SystemExtensions/com.privatezero.cortexpad.usbdriver.dext/com.privatezero.cortexpad.usbdriver");try JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent("layout.json"))
     let image=UIGraphicsImageRenderer(bounds:view.bounds).image{_ in view.drawHierarchy(in:view.bounds,afterScreenUpdates:true)};try image.pngData()?.write(to:folder.appendingPathComponent("grid.png"))
     _=try await web.evaluateJavaScript("document.getElementById('directory-tab').click()")
     try await Task.sleep(nanoseconds:200_000_000)
@@ -49,23 +100,42 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func store(_ p:Pairing)throws{let data=try JSONEncoder().encode(p);let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge"];let status=SecItemUpdate(query as CFDictionary,[kSecValueData as String:data] as CFDictionary);if status==errSecItemNotFound{var add=query;add[kSecValueData as String]=data;add[kSecAttrAccessible as String]=kSecAttrAccessibleWhenUnlockedThisDeviceOnly;guard SecItemAdd(add as CFDictionary,nil)==errSecSuccess else{throw CPError("Could not save pairing securely.")}}else if status != errSecSuccess{throw CPError("Could not save pairing securely.")}}
  func handle(_ action:String,_ body:[String:Any]) async throws -> Any {
   switch action {
-  case "configuration":return ["paired":pairing != nil,"mode":"bridge","host":pairing?.host ?? ""] as [String:Any]
+  case "configuration":return ["paired":pairing != nil,"mode":mode,"host":pairing?.host ?? "","helper":pairing.map{"PedalBridge · "+String($0.pin.prefix(4))} ?? ""] as [String:Any]
+  case "transport":
+   guard let value=body["mode"] as? String,["usb","bridge"].contains(value) else{throw CPError("Choose USB or PedalBridge.")}
+   if mode=="usb",value != mode{_ = try await native("stop",[:])}
+   if let bridge{await bridge.stop()};bridge=pairing.map{BridgeClient($0)};mode=value;UserDefaults.standard.set(value,forKey:"QCPad.Transport");return ["ok":true]
+  case "bluetoothHelpers":
+   BluetoothEditorHub.shared.search();try await Task.sleep(nanoseconds:3_000_000_000)
+   return BluetoothEditorHub.shared.helpers.map{["id":$0.id.uuidString,"name":$0.name]}
+  case "chooseBluetooth":
+   guard let text=body["id"] as? String,let id=UUID(uuidString:text) else{throw CPError("Choose a nearby PedalBridge.")}
+   let info=try await BluetoothEditorHub.shared.information(id)
+   let p=Pairing(host:id.uuidString,port:info.psm,pin:info.pin,token:String(repeating:"0",count:40))
+   let client=BridgeClient(p);try await client.refreshToken();let saved=await client.pair;try store(saved)
+   if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()}
+   pairing=saved;bridge=client;mode="bridge";UserDefaults.standard.set(mode,forKey:"QCPad.Transport");BluetoothEditorHub.shared.stopSearch();return ["ok":true]
+  case "bridgeSettings":
+   guard let bridge else{throw CPError("Choose PedalBridge first.")};return try await bridge.settings(body)
   case "discover":return await discovery.search()
   case "dashboard":
    guard let id=body["id"] as? String,let row=discovery.rows.first(where:{$0["id"] as? String==id}),let host=row["host"] as? String,let port=row["dashboard"] as? Int else{throw CPError("Find this helper again before opening its dashboard.")}
    var u=URLComponents();u.scheme="https";u.host=host;u.port=port;guard let url=u.url else{throw CPError("Invalid helper address.")};await UIApplication.shared.open(url);return ["ok":true]
   case "configure":
-   guard let link=body["link"] as? String else{throw CPError("Paste your private PedalBridge pairing link.")};let p=try Pairing(link:link);try store(p);if let bridge{await bridge.disconnect()};pairing=p;bridge=BridgeClient(p);return ["ok":true]
-  case "disconnect":if let bridge{await bridge.disconnect()};return ["ok":true]
+   guard let link=body["link"] as? String else{throw CPError("Paste your private PedalBridge pairing link.")};let p=try Pairing(link:link);try store(p);if let bridge{await bridge.stop()};pairing=p;bridge=BridgeClient(p);return ["ok":true]
+  case "disconnect":if let bridge{await bridge.stop()};return ["ok":true]
   case "state","catalog","captures","command":
-   guard let bridge else{if action=="state"{return ["connected":false,"transport":"bridge","rows":[],"message":"Pair QCPad with PedalBridge on your Mac or Raspberry Pi."] as [String:Any]};throw CPError("Pair with PedalBridge first.")}
-   let result=try await bridge.request(action,body);guard self.bridge === bridge else{throw CPError("PedalBridge connection changed. Refresh before editing.")};if action=="command",body["action"] as? String=="tuner"{tunerActive=body["shown"] as? Bool ?? false};return result
+   if mode=="usb"{let result=try await native(action,body);guard mode=="usb" else{throw CPError("Transport changed. Refresh before editing.")};if action=="command",body["action"] as? String=="tuner"{tunerActive=body["shown"] as? Bool ?? false};return result}
+   guard let bridge else{if action=="state"{return ["connected":false,"transport":"bridge","rows":[],"message":"Choose a nearby PedalBridge in Connection settings."] as [String:Any]};throw CPError("Choose PedalBridge first.")}
+   let result=try await bridge.request(action,body)
+   if let snapshot=result as? [String:Any],snapshot["rows"] != nil{qaLabel?.text=snapshot["connected"] as? Bool==true ? "Connected via PedalBridge":"Disconnected"}
+   guard mode=="bridge",self.bridge === bridge else{throw CPError("PedalBridge connection changed. Refresh before editing.")};if action=="command",body["action"] as? String=="tuner"{tunerActive=body["shown"] as? Bool ?? false};return result
   default:throw CPError("Unsupported request.")
   }
  }
  func userContentController(_ userContentController:WKUserContentController,didReceive message:WKScriptMessage){
   guard message.frameInfo.isMainFrame,message.frameInfo.request.url?.isFileURL == true,let b=message.body as? [String:Any],let id=b["id"] as? Int,let action=b["action"] as? String else{return}
-  Task{@MainActor in var result:Any;do{result=try await handle(action,b["payload"] as? [String:Any] ?? [:])}catch{result=["error":error.localizedDescription]};if let data=try? JSONSerialization.data(withJSONObject:result,options:[.fragmentsAllowed]),let json=String(data:data,encoding:.utf8){web.evaluateJavaScript("window.CortexNative.reply(\(id),\(json))",completionHandler:nil)}}
+  Task{@MainActor in var result:Any;do{result=try await handle(action,b["payload"] as? [String:Any] ?? [:])}catch{if action=="state"{qaLabel?.text="Disconnected"};result=["error":error.localizedDescription]};if let data=try? JSONSerialization.data(withJSONObject:result,options:[.fragmentsAllowed]),let json=String(data:data,encoding:.utf8){web.evaluateJavaScript("window.CortexNative.reply(\(id),\(json))",completionHandler:nil)}}
  }
  @objc func background(){guard tunerActive else{return};Task{_ = try? await handle("command",["action":"tuner","shown":false])}}
  func webView(_ webView:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void){decisionHandler(action.request.url?.isFileURL == true ? .allow:.cancel)}

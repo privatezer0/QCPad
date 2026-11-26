@@ -1,6 +1,6 @@
 # QCPad / PedalBridge connection
 
-The current iPad app connects only to PedalBridge. Neural DSP created Quad Cortex
+The current iPad app supports PedalBridge and an experimental direct USB route. Neural DSP created Quad Cortex
 and Cortex Control; this independent tool is intended to make tablet use convenient
 and does not diminish that work or imply endorsement. The helper uses Stokes'
 MIT-licensed pyquadcortex USB research; its exact upstream revision/license are
@@ -22,3 +22,7 @@ Runtime/build dependencies include Python (PSF license), hidapi/Python hidapi (t
 The native driver/user-client integration was informed by Apple's [Communicating between a DriverKit extension and a client app](https://developer.apple.com/documentation/driverkit/communicating-between-a-driverkit-extension-and-a-client-app) sample and public USBDriverKit headers. The sample's MIT-style license is retained at third_party/AppleDriverSample-LICENSE.txt.
 
 The on-device runtime uses [BeeWare Python-Apple-support](https://github.com/beeware/Python-Apple-support), fixed build3.13-b18 (CPython3.13.18), and CPython's public embedding API. Thank you to the BeeWare and Python contributors. The Python license and package-provided notices are copied into the app's engine/Licenses directory; the standard library's own notices remain bundled. Runtime binaries are downloaded for builds, not committed to this source repository.
+
+The Bluetooth discovery, bounded L2CAP multiplexer and raw-DEFLATE framing are shared with this owner’s MIT-licensed StadiumPad implementation. QCPad uses independent saved helper settings and the QC editor lease.
+
+Preset A–H letter colors follow the [official CorOS 4.1.1 manual Gig View reference](https://neuraldsp.com/manual/quad-cortex). The bank number stays white, and scene colors continue to come from the connected preset. The reference image is used only for local inspection and is not redistributed.

@@ -27,3 +27,15 @@ limits. Maintain Keychain/pinning/no-replay/context guards. Legacy driver files
 are historical, excluded from the generated project. Do not re-embed them.
 
 Current 0.3.1(13) touch/mode/sync results and spare restoration are recorded at the top of TESTING.md/AI_HANDOFF.md. Pure pedal UI selection remains unresolved.
+
+## Current owner direction — 2026-11-26 dual transport
+
+The owner now explicitly requests direct-connected OR PedalBridge QCPad, with the
+StadiumPad Bluetooth appliance experience. This supersedes bridge-only directions
+above. The app remembers USB/bridge and an independent BLE helper. No routine login,
+code/link or launch chooser. Retained DriverKit/CPython are embedded again; native
+engine starts only in USB mode and stops before route switch. Direct full editing
+still needs M-series hardware, enabled driver and actual USB qualification; never
+claim a compiled build or enabled switch proves it. Pi uses the exact-descriptor
+QC hidraw endpoint because its hidapi-libusb handle was openable but silent. Preserve
+all original tone/write guards and source credits. No direct QC Wi-Fi editor exists.
