@@ -26,3 +26,7 @@ The on-device runtime uses [BeeWare Python-Apple-support](https://github.com/bee
 The Bluetooth discovery, bounded L2CAP multiplexer and raw-DEFLATE framing are shared with this owner’s MIT-licensed StadiumPad implementation. QCPad uses independent saved helper settings and the QC editor lease.
 
 Preset A–H letter colors follow the [official CorOS 4.1.1 manual Gig View reference](https://neuraldsp.com/manual/quad-cortex). The bank number stays white, and scene colors continue to come from the connected preset. The reference image is used only for local inspection and is not redistributed.
+
+The installed Cortex Control's Global EQ model definitions were consulted to
+identify the official control ranges and frequency taper. QCPad uses its own UI
+code and artwork; no Neural DSP application resources or binaries are distributed.

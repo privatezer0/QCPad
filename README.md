@@ -1,3 +1,9 @@
+QCPad0.5.1 adds row gate/output/split/mixer editors and Global EQ. Its five-band
+EQ includes graph editing, exact values and output assignment. Native writes are
+checked against readback and original test settings are restored; see TESTING.md
+for qualification and limits. Row Mute/Solo remain read-only. This remains a growing
+subset of Cortex Control; cloud/account services are outside this project's scope.
+
 # QCPad
 
 Independent iPad editor for Neural DSP Quad Cortex, inspired by Cortex Control.

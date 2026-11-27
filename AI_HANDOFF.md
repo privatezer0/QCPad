@@ -1,3 +1,25 @@
+## 0.5.1(20) routing / EQ delivered — 2026-11-27
+
+Read TESTING. Row gates/output/splitter/mixer/topology and Global EQ implemented;
+native spare/global tests confirmed and restored complete original tone/settings.
+Mute/Solo remain readonly after unconfirmed native Mute. Complete28-field EQ reads
+avoid sparse late echoes. Official installed editor model definitions supplied
+unit ranges/taper; graph is conventional biquad math, not measured DSP equivalence.
+42Python/126helper tests/full browser suite pass. Physical XCTest initialization
+failed twice BEFORE tests; separately, actual iPad WKWebView handlers→BLE→Pi→QC
+passed volume attenuation/restore and EQ gain attenuation/complete restore. This
+caught/fixed a missing globalEQ read exemption in BridgeClient; no weakening of
+write guards. Independent native model/scene/expression/metadata/stomp/routing/EQ
+readback passed, own32C saved spare recalled and restored. Owner originals untouched.
+Signed20 installed, normal foreground awake launch. Pi deployed and all six hashes
+matched. Mac helper0.4.2(7) signed and startup-checked; no Mac USB hardware claim.
+Both current installers SHA verified in both Latest Version folders; see TESTING.
+No TestFlight. Continue remaining non-cloud physical I/O/performance/clipboard/
+local librarian backlog. Pure UI-selected-editor follow/direct full iPad USB remain
+unqualified. Keep official-PSU Pi historic storage damage untouched, isolated DHCP
+running and studio settings unchanged. Private native reports/backups stay off Git.
+
+
 # QCPad 0.5.0 (19) — local editing foundations, 2026-11-27
 
 Owner authorized implementing the non-cloud parity backlog, testing on newly

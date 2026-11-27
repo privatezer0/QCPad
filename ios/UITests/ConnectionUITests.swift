@@ -38,6 +38,25 @@ import XCTest
   redo.tap();expectation(for:NSPredicate(format:"enabled == true"),evaluatedWith:undo);waitForExpectations(timeout:20)
   undo.tap();expectation(for:NSPredicate(format:"enabled == true"),evaluatedWith:redo);waitForExpectations(timeout:20)
  }
+ func testRoutingAndGlobalEQOnAuthorizedSpare() throws {
+  guard ProcessInfo.processInfo.environment["QCPAD_SPARE_WRITE_TESTS"]=="1" else{throw XCTSkip("Requires explicit new-spare/global-settings test authority")}
+  continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft
+  let app=XCUIApplication(bundleIdentifier:"com.privatezero.cortexpad");app.launchArguments=["--verify","--verify-spare-controls"];app.launch()
+  expectation(for:NSPredicate(format:"label == %@","Connected via PedalBridge"),evaluatedWith:app.staticTexts["qcpad-qa-connection"]);waitForExpectations(timeout:45)
+  let web=app.webViews.firstMatch
+  XCTAssertTrue(web.buttons.matching(NSPredicate(format:"label CONTAINS %@","QCPad Editor Test")).firstMatch.waitForExistence(timeout:15),"Only own test spare may be edited")
+  func enter(_ button:String,_ value:String,_ count:Int){
+   let target=web.buttons[button];XCTAssertTrue(target.waitForExistence(timeout:10));target.tap()
+   let alert=app.alerts.firstMatch;XCTAssertTrue(alert.waitForExistence(timeout:5));let field=alert.textFields.firstMatch;field.tap();let current=field.value as? String ?? "";field.typeText(String(repeating:XCUIKeyboardKey.delete.rawValue,count:current.count)+value);alert.buttons["OK"].tap()
+   expectation(for:NSPredicate(format:"label == %@","Confirmed controls \(count)"),evaluatedWith:app.staticTexts["qcpad-qa-controls"]);waitForExpectations(timeout:25)
+  }
+  web.buttons["I/O"].tap();let row=web.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Row 1:")).firstMatch;XCTAssertTrue(row.waitForExistence(timeout:5));row.tap();web.buttons["OUTPUT"].tap()
+  enter("Enter row VOLUME","-0.5",1);enter("Enter row VOLUME","0",2)
+  web.buttons["×"].firstMatch.tap();web.buttons["I/O"].tap();web.buttons["GLOBAL EQ"].tap()
+  enter("Enter EQ GAIN","-0.1",3);enter("Enter EQ GAIN","0",4)
+  let screenshot=XCTAttachment(screenshot:app.screenshot());screenshot.name="QCPad Global EQ on iPad";screenshot.lifetime = .keepAlways;add(screenshot)
+  web.buttons["×"].firstMatch.tap()
+ }
  func testConnectionScreenAndSavedHelper() {
   continueAfterFailure=false
   XCUIDevice.shared.orientation = .landscapeLeft

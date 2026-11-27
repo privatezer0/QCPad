@@ -3,6 +3,9 @@ import pathlib,sys,plistlib,subprocess
 app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
 assert (app/'Frameworks/Python.framework/Python').is_file(),'Linked Python runtime must be embedded'
 assert (app/'engine/entry.py').is_file(),'Direct editor engine is missing'
+if int(info['CFBundleVersion'])>=20:
+ for module in ('routing_features.py','global_eq.py'):assert (app/'engine/companion'/module).is_file(),'Checked routing/EQ engine is missing'
+ assert (app/'web/eq.js').is_file(),'Global EQ interface must ship'
 if int(info['CFBundleVersion'])>=19:assert (app/'engine/companion/editor_features.py').is_file(),'Checked editing and history engine is missing'
 if int(info['CFBundleVersion'])>=16:
  assert (app/'web/presentation.js').is_file(),'Responsive presentation layer must ship with the editor'

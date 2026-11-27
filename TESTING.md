@@ -1,3 +1,62 @@
+# QCPad 0.5.1 (20) — row routing and Global EQ, 2026-11-27
+
+Adds row input gates (noise reduction/bypass/input gain), output volume/pan,
+parallel split/merge placement and visible branch wiring, Balance/A-B/Crossover
+splitter controls and mixer level/pan/phase. Input/output icons open the appropriate
+row editor. New branches refuse an independently occupied lower row before writing.
+All control writes require a matching complete row-control signature; branch edits
+require matching topology. Native confirmation also checks every effect's full
+scene/expression/parameter data and stomp assignments. Row output Mute/Solo are
+visible READ-ONLY: Mute did not confirm on this firmware during the spare test, so
+neither is advertised as qualified. No unsafe repeated write or silent retry.
+
+Global EQ adds five colored bands, editable frequency-response graph, Gain/Hz/Q,
+filter shape, band on/off, bypass, output level and OUT1/2-OUT3/4 assignment. Exact
+numeric entry is available by tapping a value. Scales are facts extracted from the
+installed official Cortex Control's globalEQModel definition:20–20000Hz/skew0.3,
+Q0.1–10, gain−12..12dB, output−20..20dB; not guessed from unscaled protocol values.
+Curve display uses conventional biquad equations; equivalence to QC's internal DSP
+curve has not been measured. Native frequency/control writes and full unchanged
+parameter readback confirmed, but no claim of an independent pedal-screen Hz reading.
+
+Global reads match the COMPLETE28-parameter response with bypass presence; a delayed
+sparse bypass echo is ignored. Earlier restoration check exposed that sparse-read
+race; corrected complete reader then independently confirmed the original complete
+EQ restored. Each change sends one sparse field, keeps a private before-settings
+snapshot and requires every untouched EQ field to remain equal. A stale EQ signature
+rejects before writing. No uncertain write is resent; read-only refresh recovers UI.
+
+Actual Pi/QC tests on the existing newly verified32C own spare: gate noise/bypass,
+output volume/pan, row destination, create/clear branch, splitter type/frequency,
+mixer level/phase confirmed; complete effects/scene/assignment/routing/control data
+restored by recalling only the saved own test spare. Mute failed confirmation then
+was restored with that spare and disabled. Global gain/frequency/Q/type/enabled,
+output level, both output pairs and bypass confirmed; original full EQ restored.
+Original owner saved presets remain untouched.42QCPad/126helper Python tests and
+full browser suite pass, including both tablet sizes and modal overflow checks.
+
+Apple's physical UI-test runner twice timed out enabling automation BEFORE any test
+started. This is not a passing touch test. A separate debug-only actual-WKWebView
+control-path check is guarded by the explicitly authorized own-spare name and known
+baseline, exercises row/EQ sliders through their DOM handlers over BLE/Pi and restores
+the saved spare/global baseline. The final report passed row volume attenuation/restoration and EQ gain attenuation/
+complete restoration; actual iPad modal width958px equals scroll width, no clipping.
+This is actual app DOM-handler→BLE→Pi→QC verification, not a passing physical-touch
+XCTest. It exposed one missing globalEQ read exemption in BridgeClient; fixed without
+weakening write context checks. A fresh independent native readback then confirmed all model/scene/expression data,
+metadata, stomp assignments, routing and original complete Global EQ restored.
+Only the own saved spare was recalled to clear test dirty state.
+
+Delivered: signed0.5.1(20) installed; normal awake launch verified. Pi source hashes
+match current helper source. Mac helper0.4.2(7) signed and --help startup check passed;
+no Mac-connected QC hardware test is implied. Both full installer mirrors verified:
+iPad22469584bytes/SHA2567396e52a64ab66042892de9a9e3a05fa7b3b76a6393c6db6eb62c4402cf44e91;
+Mac21640463bytes/SHA256615e23a60fd7ab1c4bab5834a1b52e2d052ed23e674c3c73be20fd1e06c91210.
+No TestFlight, cloud/accounts, firmware update, studio audio/network changes or Pi repair.
+Further local parity work remains; physical I/O, full metronome/Looper/MIDI, clipboard
+and librarian are not implied by these routing/EQ controls. Direct full iPad USB and
+pure pedal selected-editor following still need qualification.
+
 # QCPad 0.5.0 (19) — local editing foundations, 2026-11-27
 
 Owner authorized implementing the non-cloud parity backlog, testing on newly

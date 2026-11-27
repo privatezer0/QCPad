@@ -22,6 +22,18 @@ bypass/calibration, full routing, Global EQ, clipboard, performance and libraria
 workflows remain. The pinned inventory below describes the original0.4.3 audit and
 must be read alongside this progress entry, not treated as the current implementation.
 
+## Implementation progress — 0.5.1 (20)
+
+Row gate/noise/bypass/input gain, output volume/pan, branch topology and connection
+paths, splitter modes/controls and mixer level/pan/phase are now exposed. Output
+Mute/Solo remain readonly after native confirmation failure. Global EQ has all five
+band controls, graph editing, bypass, output level and both output-pair assignments.
+Official installed editor model definitions supplied the unit ranges and taper;
+actual sparse writes/full settings readback and restoration passed. Graph response
+uses standard biquad math; internal QC DSP curve equivalence is not measured.
+Physical I/O, full performance/clipboard/local librarian continue as outstanding.
+Read TESTING.md for the actual on-device versus native qualification boundaries.
+
 ## Sources and method
 
 - [Neural DSP's current Quad Cortex 4.1.1 manual](https://neuraldsp.com/manual/quad-cortex), including **Cortex Control App**, The Grid, Parameter Editors, Virtual Device Presets, Expression Pedals, Gig View, Directory, I/O, MIDI and Device Settings.

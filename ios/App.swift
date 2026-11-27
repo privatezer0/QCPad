@@ -7,7 +7,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  var web:WKWebView!;var pairing:Pairing?;var bridge:BridgeClient?;var tunerActive=false
  var qaLabel:UILabel?
  #if DEBUG
- var qaMoveLabel:UILabel?;var qaMoveCount=0
+ var qaMoveLabel:UILabel?;var qaMoveCount=0;var qaControlLabel:UILabel?;var qaControlCount=0
  #endif
  var diagnosticTimer:Timer?;let discovery=BridgeDiscovery()
  var mode=UserDefaults.standard.string(forKey:"QCPad.Transport") ?? "bridge"
@@ -35,6 +35,9 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   }
   if CommandLine.arguments.contains("--verify-spare-drag") {
    let label=UILabel(frame:CGRect(x:320,y:4,width:250,height:16));label.font = .systemFont(ofSize:10);label.textColor = .white;label.backgroundColor = .black;label.accessibilityIdentifier="qcpad-qa-move";label.text="Confirmed moves 0";label.isUserInteractionEnabled=false;view.addSubview(label);qaMoveLabel=label
+  }
+  if CommandLine.arguments.contains("--verify-spare-controls") {
+   let label=UILabel(frame:CGRect(x:600,y:4,width:220,height:16));label.font = .systemFont(ofSize:10);label.textColor = .white;label.backgroundColor = .black;label.accessibilityIdentifier="qcpad-qa-controls";label.text="Confirmed controls 0";label.isUserInteractionEnabled=false;view.addSubview(label);qaControlLabel=label
   }
   #endif
   let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge",kSecReturnData as String:true]
@@ -67,6 +70,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  }
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
+  if CommandLine.arguments.contains("--verify-routing-spare") {Task{@MainActor in await self.verifyRoutingSpare()};return}
   if CommandLine.arguments.contains("--verify-usb-fallback") {
    Task{@MainActor in
     let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
@@ -102,6 +106,44 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   }
   #endif
  }
+ #if DEBUG
+ func verifyRoutingSpare() async {
+  let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+  try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+  do {
+   let result=try await web.callAsyncJavaScript("""
+    try {
+    const delay=ms=>new Promise(r=>setTimeout(r,ms));
+    async function until(test){const end=Date.now()+45000;while(!test()){if(Date.now()>end)throw Error('Check timed out');await delay(80);}}
+    await until(()=>window.CortexUI?.state.connected);
+    const start=structuredClone(presentation.confirmed);
+    if(start.name!=='QCPad Editor Test')throw Error('Refusing to edit a preset outside the authorized spare');
+    const output=start.rows.find(r=>r.row===0)?.controls?.output?.parameters.find(p=>p.index===0);
+    if(!output||Math.abs(output.real)>.001)throw Error('Refusing a different output baseline');
+    let originalEQ=null,checks=[];
+    const settled=async()=>{await until(()=>!eqBusy&&!laneJobs.size&&!commandInFlight&&!presentation.pending.length);await delay(120);};
+    async function setSlider(label,value){const element=document.querySelector(label);if(!element||element.disabled)throw Error('Control unavailable');element.value=value;element.dispatchEvent(new Event('input',{bubbles:true}));await settled();}
+    try {
+     routing(0,'output');await setSlider('.lane-controls input[aria-label="VOLUME"]',-.5);
+     if(Math.abs(presentation.confirmed.rows.find(r=>r.row===0).controls.output.parameters.find(p=>p.index===0).real+.5)>.04)throw Error('Output attenuation not confirmed');checks.push('row volume attenuation');
+     await setSlider('.lane-controls input[aria-label="VOLUME"]',0);checks.push('row volume restored');document.getElementById('text-dialog').close();
+     await openGlobalEQ();await until(()=>!!eqState);originalEQ=structuredClone(eqConfirmed);
+     if(Math.abs(originalEQ.bands[0].gain)>.001||!originalEQ.bypassed)throw Error('Refusing a different Global EQ baseline');
+     await setSlider('#eq-value-gain',-.1);if(Math.abs(eqConfirmed.bands[0].gain+.1)>.001)throw Error('EQ gain not confirmed');checks.push('EQ gain attenuation');
+     await setSlider('#eq-value-gain',0);if(eqConfirmed.signature!==originalEQ.signature)throw Error('Complete EQ restoration differs');checks.push('complete EQ restored');
+     return {passed:true,checks,bodyWidth:document.body.scrollWidth,width:innerWidth,eqWidth:document.getElementById('text-dialog').clientWidth,eqScrollWidth:document.getElementById('text-dialog').scrollWidth};
+    } finally {
+     await settled();
+     if(originalEQ&&Math.abs(originalEQ.bands[0].gain)<.001){const current=await api('command',{action:'globalEQ'});if(Math.abs(current.bands[0].gain)>.001)await command({action:'globalEQSet',band:0,field:'gain',value:0,eqSignature:current.signature});}
+     await poll();await command({action:'recall',folder:start.folder,position:start.position});
+    }
+    }catch(e){return {passed:false,error:String(e),stack:String(e.stack)}}
+    """,arguments:[:],in:nil,contentWorld:.page)
+   try JSONSerialization.data(withJSONObject:result,options:.prettyPrinted).write(to:folder.appendingPathComponent("routing-controls.json"))
+   let image=UIGraphicsImageRenderer(bounds:view.bounds).image{_ in view.drawHierarchy(in:view.bounds,afterScreenUpdates:true)};try image.pngData()?.write(to:folder.appendingPathComponent("global-eq.png"))
+  }catch{let detail=(error as NSError).userInfo["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription;try? detail.write(to:folder.appendingPathComponent("routing-controls-error.txt"),atomically:true,encoding:.utf8)}
+ }
+ #endif
  @objc func applyIdlePolicy(){UIApplication.shared.isIdleTimerDisabled=UserDefaults.standard.object(forKey:"KeepScreenAwake") as? Bool ?? true}
  func store(_ p:Pairing)throws{let data=try JSONEncoder().encode(p);let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge"];let status=SecItemUpdate(query as CFDictionary,[kSecValueData as String:data] as CFDictionary);if status==errSecItemNotFound{var add=query;add[kSecValueData as String]=data;add[kSecAttrAccessible as String]=kSecAttrAccessibleWhenUnlockedThisDeviceOnly;guard SecItemAdd(add as CFDictionary,nil)==errSecSuccess else{throw CPError("Could not save pairing securely.")}}else if status != errSecSuccess{throw CPError("Could not save pairing securely.")}}
  func handle(_ action:String,_ body:[String:Any]) async throws -> Any {
@@ -139,6 +181,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    guard mode=="bridge",self.bridge === bridge else{throw CPError("PedalBridge connection changed. Refresh before editing.")}
    #if DEBUG
    if action=="command",body["action"] as? String=="move",let snapshot=result as? [String:Any],snapshot["rows"] != nil,qaMoveLabel != nil{qaMoveCount+=1;qaMoveLabel?.text="Confirmed moves \(qaMoveCount)"}
+   if action=="command",let operation=body["action"] as? String,["laneParameter","globalEQSet"].contains(operation),qaControlLabel != nil{qaControlCount+=1;qaControlLabel?.text="Confirmed controls \(qaControlCount)"}
    #endif
    return result
   default:throw CPError("Unsupported request.")
