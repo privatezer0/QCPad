@@ -86,3 +86,11 @@ footer button.active{color:var(--green);box-shadow:inset 0 -2px var(--green)}
 .library-item{grid-template-columns:1fr auto auto auto}.library-tabs button{flex:1}.ir-items>button{display:block;width:100%;margin:5px 0;text-align:left}
 
 .preset-import{display:grid;gap:12px;min-width:460px}.preset-import input,.preset-import select{width:100%;padding:8px}.library-toolbar{flex-wrap:wrap}.preset-import label{display:grid;gap:5px}
+
+/* Compact Scene participation control fits entirely inside the model header. */
+.parameter-title h2{min-width:0}
+#parameters .parameter-title #bypass-scenes{flex:0 0 74px;width:74px;max-width:74px;height:26px;align-self:center;padding:3px 7px;margin:0 5px;border-radius:13px;font-size:11px;font-weight:600;line-height:18px;white-space:nowrap}
+#bypass-scenes:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#777;margin-right:5px;vertical-align:1px}#bypass-scenes.active:before{background:#171509}
+.library-toolbar{flex-wrap:wrap}.library-toolbar select{min-width:160px;width:auto}.library-item .library-load{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.library-item button:not(.library-load){padding:8px 10px;font-size:12px;flex-shrink:0}.library-item .library-favorite{font-size:20px!important;padding:3px 7px!important}.library-favorite.active{color:#ffdc3d}.library-item-actions{display:flex;gap:5px;flex-shrink:0}.library-destination{display:grid;grid-template-columns:1fr 1fr;gap:12px}.library-destination p,.library-destination>button,.library-destination .destination-name{grid-column:1/-1}.library-destination label{font-size:12px;min-width:0;margin:0}.library-destination select{margin-top:5px}.library-destination input{min-width:0}.library-destination p[role=status]{font-size:12px}
+
+.library-items{height:min(41vh,390px)}.library-toolbar input[type=search]{flex:2;min-width:170px}.library-toolbar select{flex:1 1 160px}

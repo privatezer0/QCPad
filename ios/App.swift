@@ -75,6 +75,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
   if CommandLine.arguments.contains("--verify-file-pickers") {Task{@MainActor in await self.verifyFilePickers()};return}
+  if CommandLine.arguments.contains("--verify-librarian-spare") {Task{@MainActor in await self.verifyLibrarianSpare()};return}
   if CommandLine.arguments.contains("--verify-file-spare") {Task{@MainActor in await self.verifyFileSpare()};return}
   if CommandLine.arguments.contains("--verify-two-track-spare") {Task{@MainActor in await self.verifyTwoTrackSpare()};return}
   if CommandLine.arguments.contains("--verify-punch-spare") {Task{@MainActor in await self.verifyPunchSpare()};return}
@@ -145,6 +146,23 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func verifyFilePickers() async {
   do{guard let file=try await handle("command",["action":"presetExport"]) as? [String:Any] else{throw CPError("No export")};qaPresetDocumentURL=try makePresetDocument(file);await saveFeatureReport("preset-files-picker","return {passed:true,checks:['native preset exporter read']};")}catch{}
  }
+ func verifyLibrarianSpare() async {await saveFeatureReport("librarian-copy","""
+  const checks=[];try{
+   const delay=ms=>new Promise(r=>setTimeout(r,ms));async function until(f){const end=Date.now()+45000;while(!f()){if(Date.now()>end)throw Error('Timed out');await delay(80);}}
+   await until(()=>window.CortexUI?.state.connected);const start=structuredClone(presentation.confirmed);if(start.name!=='QCPad Looper Test')throw Error('Refusing a tone outside the authorized spare');
+   try{
+    await openLibrarian(start.folder);const sources=libraryData.entries.filter(e=>e.name.startsWith('QCPad Library Source '));if(sources.length!==1)throw Error('Need exactly one prepared source spare');const source=sources[0];
+    [...document.querySelectorAll('.library-item button')].find(b=>b.getAttribute('aria-label')==='Copy '+source.name).click();await until(()=>document.querySelector('.library-destination>button')&&!document.querySelector('.library-destination>button').disabled);
+    const name='QCPad iPad Library '+String(Date.now()).slice(-6),input=document.querySelector('[aria-label="Copy preset name"]');input.value=name;input.dispatchEvent(new Event('input'));document.querySelector('.library-destination>button').click();
+    await until(()=>presentation.confirmed.name===name&&!commandInFlight&&!presentation.pending.length&&document.querySelector('.library-item'));
+    await openLibrarian(start.folder);checks.push('actual iPad saved copy/open through BLE/Pi/USB');
+    const row=()=>[...document.querySelectorAll('.library-item')].find(e=>e.querySelector('.library-load').textContent.includes(name));if(![...row().querySelectorAll('button')].find(e=>e.textContent==='Move').disabled)throw Error('Loaded move not protected');checks.push('loaded preset move protected');
+    row().querySelector('.library-favorite').click();await until(()=>libraryFavorites.some(e=>e.name===name)&&!commandInFlight);row().querySelector('.library-favorite').click();await until(()=>!libraryFavorites.some(e=>e.name===name)&&!commandInFlight);checks.push('actual favorite toggle on/off restored');
+    await command({action:'recall',folder:start.folder,position:start.position,discard:true});await openLibrarian(start.folder);[...row().querySelectorAll('button')].find(e=>e.textContent==='Move').click();await until(()=>document.querySelector('.library-destination>button')&&!document.querySelector('.library-destination>button').disabled);const destination=+document.querySelector('[aria-label="Destination empty slot"]').value;document.querySelector('.library-destination>button').click();await until(()=>libraryData.entries.some(e=>e.name===name&&e.index===destination)&&!commandInFlight);checks.push('actual empty-slot move, original tone stayed loaded');
+    return {passed:true,checks,source:source.index,copyName:name,copyIndex:destination,copyFolder:start.folder,width:innerWidth,bodyWidth:document.body.scrollWidth};
+   }finally{await chain.catch(()=>{});await command({action:'recall',folder:start.folder,position:start.position,discard:true});}
+  }catch(e){return {passed:false,checks,error:String(e),stack:String(e.stack)}}
+  """)}
  func verifyFileSpare() async {await saveFeatureReport("preset-files","""
   const checks=[];try{
    const delay=ms=>new Promise(r=>setTimeout(r,ms));async function until(f){const end=Date.now()+45000;while(!f()){if(Date.now()>end)throw Error('Timed out');await delay(70);}}

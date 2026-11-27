@@ -280,3 +280,34 @@ The audit was initially documentation-only. On 2026-11-27 the owner authorized
 implementing the local backlog, testing on spares, installing and publishing tested
 increments; Cortex Cloud/account services are excluded. Existing saved-preset
 protection, global-state restoration, typed APIs and spare-only write rules apply.
+
+## QCPad 0.7.1 (25) — stored preset copy and librarian organization
+
+Directory → Library tools adds **Copy…** with a user-setlist/empty-slot/name picker.
+It copies the SAVED source, explicitly loads that source and opens the verified
+copy. Unsaved current edits require discard confirmation. Complete native preset
+content and instrument tag are retained through the qualified payload-import
+path, not the upstream recall-and-Save-As helper that loses metadata. Fresh source
+name/slot and destination empty/name checks occur before recall and before create.
+No automatic resend of an uncertain write; existing file-import staging is protected.
+Referenced IRs/captures are not duplicated as audio files.
+
+**Move** now offers empty slots in any user setlist. Source factory content,
+current loaded presets, occupied destinations and duplicate destination names are
+protected. Native cross-setlist MOVE is sent once and both full other-entry
+listings plus moved name/instrument are verified. Favorites stars reflect the
+actual list and toggle add/remove. Instrument filter uses native None/Guitar/Bass/
+Synth/Vocal/Other tags. Search remains local to the chosen setlist.
+
+The model-header **Scenes** control is now a compact74×26 pill, fully inside the
+38px header, rather than a tall wrapping label. Its full accessibility label and
+tooltip remain “Bypass follows scenes”; its behavior is unchanged.
+2-Track stays disabled. Empty-setlist deletion remains unqualified/disabled;
+stored rename, bulk clipboard/organization and asset file management remain backlog.
+
+Native newly verified empty source/copy spares: complete copy/open, instrument1,
+full Scenes/assignments/routing readback, cross-setlist move/return, original tone
+and both other listings passed. Exact own stopped Looper runtime unchanged. One
+new empty test setlist may remain because folder deletion is not qualified; no
+owner content was placed there.93QCPad/179helper Python and full browser tests at
+both tablet sizes pass. Final iPad/installer checkpoint follows below.

@@ -40,7 +40,7 @@ def dispatch(action,payload):
   elif action=='captures':result=backend.captures()
   elif action=='command':
    with backend.lock:
-    operation=body.get('action');writes={'twoTrackControl','presetFileImport','irAssign','looperControl','libraryFavorite','calibrationStart','calibrationSave','libraryCreate','libraryDeleteFolder','libraryMove','libraryDelete','blockScene','pasteBlock','stompConfig','unassign','expressionBypass','tempoParameter','tempoBeat','physicalIOSet','globalEQSet','globalEQBypass','laneParameter','split','undo','redo','sceneLabel','sceneColor','sceneCopy','sceneSwap','sceneMode','expression','scene','parameter','bypass','model','remove','move','assign','capture','routing','save','recall','tap','tempo','tuner','mode','gigView'}
+    operation=body.get('action');writes={'twoTrackControl','presetFileImport','irAssign','looperControl','libraryFavorite','calibrationStart','calibrationSave','libraryCreate','libraryDeleteFolder','libraryMove','libraryCopy','libraryDelete','blockScene','pasteBlock','stompConfig','unassign','expressionBypass','tempoParameter','tempoBeat','physicalIOSet','globalEQSet','globalEQBypass','laneParameter','split','undo','redo','sceneLabel','sceneColor','sceneCopy','sceneSwap','sceneMode','expression','scene','parameter','bypass','model','remove','move','assign','capture','routing','save','recall','tap','tempo','tuner','mode','gigView'}
     if operation in writes:
      if not backend.snapshot.get('connected'):raise ValueError('Direct Quad Cortex USB is not connected.')
      if getattr(backend,'blocked',False) and not (operation=='tuner' and body.get('shown') is False):raise ValueError('An edit is unconfirmed. Refresh before editing again.')
