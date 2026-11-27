@@ -96,6 +96,14 @@ for(const action of ['model','move']){
  await page.locator('#presets button').nth(3).click();await gate();
  await page.evaluate(()=>CortexUI.accept({connected:false,rows:[],message:'Disconnected'}));
  await release();assert.equal(await page.evaluate(()=>CortexUI.pending),0);
+ await page.evaluate(()=>{fixture.writesBlocked=true;CortexUI.accept(structuredClone(fixture));});
+ assert.equal(await page.locator('#connection-status').textContent(),'Refresh required');
+ assert.equal(await page.locator('#save').isDisabled(),true);
+ const sentBefore=await page.evaluate(()=>sent.length);
+ await page.locator('#scenes button').first().evaluate(b=>b.click());await page.waitForTimeout(30);
+ assert.equal(await page.evaluate(()=>sent.length),sentBefore,'Blocked writes must never reach transport');
+ await page.evaluate(()=>{fixture.writesBlocked=false;});await page.locator('#refresh').click();await page.waitForTimeout(30);
+ assert.equal(await page.locator('#connection-status').textContent(),'PedalBridge · USB');
  assert.deepEqual(errors,[]);await browser.close();
  console.log('Held-reply checks pass: immediate scenes/modes/stomps, queued moves, newest knob value, confirmed wire context, model rollback/cancel, preset title and disconnect invalidation.');
 })();
