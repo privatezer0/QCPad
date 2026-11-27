@@ -1,6 +1,27 @@
 import XCTest
 
 @MainActor final class ConnectionUITests:XCTestCase {
+ func testFullRowExchangeOnAuthorizedSpare() throws {
+  guard ProcessInfo.processInfo.environment["QCPAD_SPARE_WRITE_TESTS"]=="1" else{throw XCTSkip("Requires explicit owner authorization and selected new spare")}
+  continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft
+  let app=XCUIApplication(bundleIdentifier:"com.privatezero.cortexpad");app.launchArguments=["--verify","--verify-spare-drag"];app.launch()
+  let connected=app.staticTexts["qcpad-qa-connection"]
+  expectation(for:NSPredicate(format:"label == %@","Connected via PedalBridge"),evaluatedWith:connected);waitForExpectations(timeout:45)
+  let web=app.webViews.firstMatch
+  XCTAssertTrue(web.buttons.matching(NSPredicate(format:"label CONTAINS %@","QCPad Full Row Test")).firstMatch.waitForExistence(timeout:15),"Only the newly verified test spare may be edited")
+  let source=web.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Row 1, position 1:")).firstMatch
+  let destination=web.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Row 1, position 8:")).firstMatch
+  XCTAssertTrue(source.waitForExistence(timeout:10));XCTAssertTrue(destination.exists)
+  let originalSource=source.label,originalDestination=destination.label
+  XCTAssertFalse(originalSource.hasSuffix(": empty"));XCTAssertFalse(originalDestination.hasSuffix(": empty"))
+  source.press(forDuration:0.25,thenDragTo:destination)
+  let confirmed=app.staticTexts["qcpad-qa-move"]
+  expectation(for:NSPredicate(format:"label == %@","Confirmed moves 1"),evaluatedWith:confirmed);waitForExpectations(timeout:30)
+  XCTAssertEqual(source.label.components(separatedBy:": ").dropFirst().joined(separator:": "),originalDestination.components(separatedBy:": ").dropFirst().joined(separator:": "))
+  source.press(forDuration:0.25,thenDragTo:destination)
+  expectation(for:NSPredicate(format:"label == %@","Confirmed moves 2"),evaluatedWith:confirmed);waitForExpectations(timeout:30)
+  XCTAssertEqual(source.label,originalSource);XCTAssertEqual(destination.label,originalDestination)
+ }
  func testConnectionScreenAndSavedHelper() {
   continueAfterFailure=false
   XCUIDevice.shared.orientation = .landscapeLeft

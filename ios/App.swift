@@ -6,6 +6,9 @@ import Network
 final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDelegate,WKUIDelegate {
  var web:WKWebView!;var pairing:Pairing?;var bridge:BridgeClient?;var tunerActive=false
  var qaLabel:UILabel?
+ #if DEBUG
+ var qaMoveLabel:UILabel?;var qaMoveCount=0
+ #endif
  var diagnosticTimer:Timer?;let discovery=BridgeDiscovery()
  var mode=UserDefaults.standard.string(forKey:"QCPad.Transport") ?? "bridge"
  let nativeQueue=DispatchQueue(label:"QCPad.NativeEditor")
@@ -29,6 +32,9 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   #if DEBUG
   if CommandLine.arguments.contains("--verify") {
    let label=UILabel(frame:CGRect(x:12,y:4,width:300,height:16));label.font = .systemFont(ofSize:10);label.textColor = .white;label.backgroundColor = .black;label.accessibilityIdentifier="qcpad-qa-connection";label.text="Waiting for live QC state";label.isUserInteractionEnabled=false;view.addSubview(label);qaLabel=label
+  }
+  if CommandLine.arguments.contains("--verify-spare-drag") {
+   let label=UILabel(frame:CGRect(x:320,y:4,width:250,height:16));label.font = .systemFont(ofSize:10);label.textColor = .white;label.backgroundColor = .black;label.accessibilityIdentifier="qcpad-qa-move";label.text="Confirmed moves 0";label.isUserInteractionEnabled=false;view.addSubview(label);qaMoveLabel=label
   }
   #endif
   let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge",kSecReturnData as String:true]
@@ -130,7 +136,11 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    guard let bridge else{if action=="state"{return ["connected":false,"transport":"bridge","rows":[],"message":"Choose a nearby PedalBridge in Connection settings."] as [String:Any]};throw CPError("Choose PedalBridge first.")}
    let result=try await bridge.request(action,body)
    if let snapshot=result as? [String:Any],snapshot["rows"] != nil{qaLabel?.text=snapshot["connected"] as? Bool==true ? "Connected via PedalBridge":"Disconnected"}
-   guard mode=="bridge",self.bridge === bridge else{throw CPError("PedalBridge connection changed. Refresh before editing.")};return result
+   guard mode=="bridge",self.bridge === bridge else{throw CPError("PedalBridge connection changed. Refresh before editing.")}
+   #if DEBUG
+   if action=="command",body["action"] as? String=="move",let snapshot=result as? [String:Any],snapshot["rows"] != nil,qaMoveLabel != nil{qaMoveCount+=1;qaMoveLabel?.text="Confirmed moves \(qaMoveCount)"}
+   #endif
+   return result
   default:throw CPError("Unsupported request.")
   }
  }

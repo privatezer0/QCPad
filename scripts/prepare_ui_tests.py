@@ -1,4 +1,4 @@
-"""Add the opt-in, read-only physical-iPad connection qualification target."""
+"""Add opt-in physical-iPad qualification tests; spare write tests are separately gated."""
 from pathlib import Path
 import hashlib,json,os
 root=Path(__file__).resolve().parents[1];project=root/'CortexPad.xcodeproj/project.pbxproj';text=project.read_text();objects=[]

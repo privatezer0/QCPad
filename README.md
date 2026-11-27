@@ -1,7 +1,7 @@
 # QCPad
 
 Independent iPad editor for Neural DSP Quad Cortex, inspired by Cortex Control.
-**QCPad 0.4.2 (17)** offers a saved choice of **PedalBridge** or **Direct USB**.
+**QCPad 0.4.3 (18)** offers a saved choice of **PedalBridge** or **Direct USB**.
 
 ## Connect
 
@@ -90,6 +90,6 @@ See [AI_HANDOFF.md](AI_HANDOFF.md), [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md) a
 [direct-USB history](docs/LEGACY_DIRECT_USB.md). No new TestFlight submission
 is implied by this development build.
 
-The historical `validate_bridge_bundle.py` intentionally rejects drivers/Python and applies only to archived 0.3.x bridge-only builds. Use the native/dual validator for 0.4.x. The opt-in `scripts/prepare_ui_tests.py` adds read-only physical-iPad connection tests; it does not authorize preset edits.
+The historical `validate_bridge_bundle.py` intentionally rejects drivers/Python and applies only to archived 0.3.x bridge-only builds. Use the native/dual validator for 0.4.x. The opt-in `scripts/prepare_ui_tests.py` adds physical-iPad qualification tests. Connection tests are read-only. The separate full-row drag test is skipped unless `QCPAD_SPARE_WRITE_TESTS=1` and refuses to edit unless the newly verified “QCPad Full Row Test” spare is selected; running it still requires explicit owner authorization.
 
-Occupied block drops swap through a verified empty cell in an involved signal row. If both involved rows are full, first move to an empty slot. Unconfirmed edits show **Refresh required**; no uncertain write is replayed.
+Within a row, occupied block drops use a native two-element exchange, even with all eight positions filled. Effects, parameters, scene values and stomp assignments follow their blocks; no empty slot or effect recreation is needed. Cross-row exchanges retain the separately verified temporary-cell method; exchanging between two different full rows still requires an empty slot. Unconfirmed edits show **Refresh required**; no uncertain write is replayed.
