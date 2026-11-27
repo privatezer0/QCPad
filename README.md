@@ -1,7 +1,7 @@
 # QCPad
 
 Independent iPad editor for Neural DSP Quad Cortex, inspired by Cortex Control.
-**QCPad 0.4.0 (15)** offers a saved choice of **PedalBridge** or **Direct USB**.
+**QCPad 0.4.1 (16)** offers a saved choice of **PedalBridge** or **Direct USB**.
 
 ## Connect
 
@@ -29,6 +29,15 @@ There is one helper editor lease per pedal. StadiumPad has its own lease. A chan
 connection clears pending writes; uncertain edits are never resent. Use Refresh and
 inspect the current values after an error. Legacy saved TLS links remain readable
 for migration, but the normal connection UI uses Bluetooth helper selection.
+
+## Response while editing
+
+The tablet previews your requested change immediately, then confirms it in the
+background. Scenes, stomps, modes, knobs, models and block moves stay responsive
+while the pedal catches up. A failed edit restores the last confirmed display and
+cancels dependent queued edits. Nothing uncertain is automatically resent. Known
+presets can show a cached preview while loading; new preset/model controls become
+editable after real data arrives. The footer shows when changes are still syncing.
 
 ## Editor
 

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node --check web/app.js && node tests/ui.cjs && node tests/sync-touch.cjs && node tests/discovery.cjs && node tests/performance.cjs",
+    "test": "node --check web/app.js && node tests/ui.cjs && node tests/sync-touch.cjs && node tests/discovery.cjs && node tests/performance.cjs && node tests/responsiveness.cjs",
     "test:ui": "node tests/ui.cjs"
   },
   "devDependencies": {

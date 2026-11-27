@@ -1,3 +1,35 @@
+# QCPad 0.4.1 (16) — responsive presentation, 2026-11-26
+
+Owner reported too much lag and requested immediate tablet feedback while the
+pedal catches up. Displayed intentions are now separate from confirmed hardware
+state. Scene/stomp/mode/tuner highlights, model identity, routing, preset title and
+block placement update synchronously. Known presets have a bounded session-local
+preview cache; unknown presets show a loading target, never invented controls.
+New scene/model/preset parameter controls wait for actual data. Knob previews retain
+the latest unsent value across earlier acknowledgements. A final old-control
+value is queued before a subsequent scene/model/preset transition, while that
+transition is displayed immediately; active pointer targets stay intact. Multiple moves can queue
+without freezing the grid. Wire context is constructed ONLY from confirmed state;
+preset/connection/model/destination guards remain, failures cancel dependent queued
+edits and restore confirmed presentation, and uncertain writes are never replayed.
+Idle polls yield to edits and replies from polls started before an acknowledgement
+are ignored. Successful saves still require confirmation. Tuner background cleanup
+tracks the requested state before the await, avoiding late On overwriting Off.
+
+Tested: existing three tablet layouts, touch/sync, discovery and two-size performance
+checks pass. New held-reply tests keep the wire stalled and prove immediate scene,
+rapid mode, stomp, two queued move, model and preset feedback; older acknowledgements
+do not overwrite newer choices/knob values; model rejection cancels the next edit;
+parameter wire context uses the previous confirmed wire value; cached recall previews
+and disconnect invalidation pass. Eleven Python tests remain passing. Signed bundle
+includes presentation.js and validates. Actual Pro build16 connected to the Pi/QC
+and rendered its live grid/controls via read-only verification; this is not a new
+hardware tone-write test or a measured end-to-end BLE latency claim. Native full USB
+qualification remains pending, unchanged from0.4.0. No studio audio/network or pedal
+tone/save writes in this update.
+
+---
+
 # QCPad 0.4.0 (15) — dual transport and refined performance views, 2026-11-26
 
 Implemented: saved Direct USB/PedalBridge choice; StadiumPad-derived Bluetooth

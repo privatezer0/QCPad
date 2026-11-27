@@ -3,6 +3,8 @@ import pathlib,sys,plistlib,subprocess
 app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
 assert (app/'Frameworks/Python.framework/Python').is_file(),'Linked Python runtime must be embedded'
 assert (app/'engine/entry.py').is_file(),'Direct editor engine is missing'
+if int(info['CFBundleVersion'])>=16:
+ assert (app/'web/presentation.js').is_file(),'Responsive presentation layer must ship with the editor'
 expected=app/'SystemExtensions/com.privatezero.cortexpad.usbdriver.dext'
 assert expected.is_dir(),'iPad driver must be in the shallow bundle SystemExtensions folder'
 assert not (app/'Library/SystemExtensions').exists(),'Mac-style driver directory is not an iPad registration path'

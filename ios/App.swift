@@ -125,11 +125,12 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    guard let link=body["link"] as? String else{throw CPError("Paste your private PedalBridge pairing link.")};let p=try Pairing(link:link);try store(p);if let bridge{await bridge.stop()};pairing=p;bridge=BridgeClient(p);return ["ok":true]
   case "disconnect":if let bridge{await bridge.stop()};return ["ok":true]
   case "state","catalog","captures","command":
-   if mode=="usb"{let result=try await native(action,body);guard mode=="usb" else{throw CPError("Transport changed. Refresh before editing.")};if action=="command",body["action"] as? String=="tuner"{tunerActive=body["shown"] as? Bool ?? false};return result}
+   if action=="command",body["action"] as? String=="tuner"{tunerActive=body["shown"] as? Bool ?? false}
+   if mode=="usb"{let result=try await native(action,body);guard mode=="usb" else{throw CPError("Transport changed. Refresh before editing.")};return result}
    guard let bridge else{if action=="state"{return ["connected":false,"transport":"bridge","rows":[],"message":"Choose a nearby PedalBridge in Connection settings."] as [String:Any]};throw CPError("Choose PedalBridge first.")}
    let result=try await bridge.request(action,body)
    if let snapshot=result as? [String:Any],snapshot["rows"] != nil{qaLabel?.text=snapshot["connected"] as? Bool==true ? "Connected via PedalBridge":"Disconnected"}
-   guard mode=="bridge",self.bridge === bridge else{throw CPError("PedalBridge connection changed. Refresh before editing.")};if action=="command",body["action"] as? String=="tuner"{tunerActive=body["shown"] as? Bool ?? false};return result
+   guard mode=="bridge",self.bridge === bridge else{throw CPError("PedalBridge connection changed. Refresh before editing.")};return result
   default:throw CPError("Unsupported request.")
   }
  }
@@ -137,7 +138,11 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   guard message.frameInfo.isMainFrame,message.frameInfo.request.url?.isFileURL == true,let b=message.body as? [String:Any],let id=b["id"] as? Int,let action=b["action"] as? String else{return}
   Task{@MainActor in var result:Any;do{result=try await handle(action,b["payload"] as? [String:Any] ?? [:])}catch{if action=="state"{qaLabel?.text="Disconnected"};result=["error":error.localizedDescription]};if let data=try? JSONSerialization.data(withJSONObject:result,options:[.fragmentsAllowed]),let json=String(data:data,encoding:.utf8){web.evaluateJavaScript("window.CortexNative.reply(\(id),\(json))",completionHandler:nil)}}
  }
- @objc func background(){guard tunerActive else{return};Task{_ = try? await handle("command",["action":"tuner","shown":false])}}
+ @objc func background(){guard tunerActive else{return};Task{
+  var body:[String:Any]=["action":"tuner","shown":false]
+  if mode=="usb",let snapshot=try? await native("state",[:]) as? [String:Any]{var context:[String:Any]=[:];for key in ["folder","position","scene"]{context[key]=snapshot[key]};context["connection"]=snapshot["_connectionID"];body["context"]=context}
+  _ = try? await handle("command",body)
+ }}
  func webView(_ webView:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void){decisionHandler(action.request.url?.isFileURL == true ? .allow:.cancel)}
  func webView(_ webView:WKWebView,runJavaScriptConfirmPanelWithMessage message:String,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping(Bool)->Void){let a=UIAlertController(title:"QCPad",message:message,preferredStyle:.alert);a.addAction(UIAlertAction(title:"Cancel",style:.cancel){_ in completionHandler(false)});a.addAction(UIAlertAction(title:"Continue",style:.default){_ in completionHandler(true)});present(a,animated:true)}
  func webView(_ webView:WKWebView,runJavaScriptTextInputPanelWithPrompt prompt:String,defaultText:String?,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping(String?)->Void){let a=UIAlertController(title:"QCPad",message:prompt,preferredStyle:.alert);a.addTextField{$0.text=defaultText};a.addAction(UIAlertAction(title:"Cancel",style:.cancel){_ in completionHandler(nil)});a.addAction(UIAlertAction(title:"OK",style:.default){_ in completionHandler(a.textFields?.first?.text)});present(a,animated:true)}
