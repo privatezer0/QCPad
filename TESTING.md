@@ -1,23 +1,50 @@
-### Installed and delivered checkpoint — 0.6.1(23)
+## QCPad 0.7.0 (24) — Punch and individual preset files
 
-Final actual iPad DOM-handler→BLE→Pi→QC USB checks passed: Play/Stop on the own
-known test buffer, Half Speed on/off restoration, own Favorite add/remove with
-canonical complete original-list comparison, Recents and IR library reads.
-Width1366/body1366. Independent native inspection then confirmed the complete own
-spare fingerprint, original Favorites count0 and safely stopped runtime with
-Half/Reverse/One Shot off. Runtime still retains103808test frames/history2; no
-claim of original empty-buffer restoration. This is on-device control-path proof,
-not a physical-touch XCTest. Normal launch/foreground awake policy retained.
+Punch In/Out is available in Looper X, including a bounded momentary release.
+Measured native state 10 is Punch recording; Punch Out returns to playback state 2.
+Actual iPad DOM controls through BLE/Pi/USB passed Punch In/Out/Stop on a spare.
 
-Pi deployed source and signed Mac0.4.5(10) startup/module packaging checks pass.
-Current built web/engine byte-match source, signed bundle validator passes. Actual
-Mac USB and full direct iPad USB remain separate/unqualified. Both Latest Version
-folders were fully SHA256-readback verified before superseding affected installers:
-- QCPad-iPad-0.6.1-build23-development.ipa:22507426bytes,
-  7e686cbfa0d9d5a8e2e16f9cb24b5046d176d6110d1aa034e3f4d2f9af16e823.
-- PedalBridge-Mac-0.4.5.zip:21661427bytes,
-  4f4812ec675a3c55eb1a7b3cebd583431330c737996de241479790e39721e45e.
-No TestFlight, firmware, studio audio/network or Pi repair actions. No text needed.
+Individual `.qcpreset` files can be exported through iPad Files or Share/AirDrop,
+then imported from Files into a freshly verified empty user slot. Import stores
+and opens the new preset, with explicit protection for unsaved edits. See
+[format and desktop transfer](docs/PRESET_FILES.md). This QCPad format preserves
+complete native preset content, Scenes, assignments, routing, MIDI and available
+instrument tag. Referenced IRs/captures and loop recordings are not bundled.
+Cortex Control standalone-file compatibility is not claimed. Ordered bounded
+checksummed staging, single-use import tokens and complete native content/list
+readback passed, including actual iPad file import and restoration of the source.
+System Files, Share and export chooser presentation are checked separately;
+unattended tests do not claim delivery to another device or external provider.
+
+**2-Track is unavailable on current CorOS 4.1.1.** Hidden model 27002 accepted
+parameter echoes, but final runtime inspection found shared Looper X One Shot,
+Half Speed and buffer changes despite all track parameters reading off. Those
+echoes did not qualify independent track operation. The model remains hidden,
+legacy control requests reject before writes, generic hidden-model edits are
+blocked, and the panel reports unavailable. Further protocol work is required.
+The generated unsafe test preset is removed before delivery. Original source
+preset content is restored. The own volatile test loop remains stopped with
+7,328 frames/history 5 and One Shot/Half Speed/Reverse off; original empty-buffer
+restoration is not claimed. No owner saved presets or studio audio were changed.
+
+### Final delivery qualification — 2026-11-27
+
+85 QCPad / 171 helper Python tests, full browser suite at both tablet sizes,
+and seven pure-Python protobuf file tests pass. Actual iPad24 Punch In/Out/Stop
+and complete file import/restore passed through BLE/Pi/USB. Final signed build24
+Files import delegate/SHA, native Share sheet and export chooser presentation pass;
+read-only 2-Track unavailable capability passes. Normal launch connected/awake,
+1366×999 body matches viewport,32 grid cells. Source/web bytes match the embedded
+bundle; deployed Pi module hashes and frozen Mac engine match final source.
+Own unsafe 2-Track prototype was deleted after fresh exact slot/name checks;
+other listings and complete original source remained unchanged. Runtime stopped,
+7,328frames/history5; One Shot/Half/Reverse off. External Files-provider delivery,
+AirDrop receipt and actual Mac USB hardware are not claimed. Signed Mac0.4.6(11)
+startup smoke passed. Both Latest Version mirrors fully SHA256-readback verified:
+
+- QCPad-iPad-0.7.0-build24-development.ipa: 22555702 bytes, `6aaed6e12c1194bd2fb45836a4bf7d2c364b81868f01abcddc0f31f27534f85f`.
+- PedalBridge-Mac-0.4.6.zip: 21674459 bytes, `99ec303efc9de7e1517e7dd5c4895d4e0476d447f3534c25bc295cc9618df5fb`.
+
 
 ## Looper X / Favorites / Recents / IR browser — QCPad0.6.1(23), 2026-11-27
 

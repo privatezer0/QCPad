@@ -3,6 +3,10 @@ import pathlib,sys,plistlib,subprocess
 app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
 assert (app/'Frameworks/Python.framework/Python').is_file(),'Linked Python runtime must be embedded'
 assert (app/'engine/entry.py').is_file(),'Direct editor engine is missing'
+if int(info['CFBundleVersion'])>=24:
+ for module in ('two_track.py','preset_files.py'):assert (app/'engine/companion'/module).is_file(),'File/track engine missing'
+ assert (app/'web/preset-files.js').is_file(),'Preset file UI missing'
+ assert info.get('UIFileSharingEnabled') is True
 if int(info['CFBundleVersion'])>=23:
  for module in ('looper_features.py','ir_features.py'):assert (app/'engine/companion'/module).is_file(),'Looper/library engine missing'
  assert (app/'web/looper.js').is_file(),'Looper panel missing'

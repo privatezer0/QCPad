@@ -2,13 +2,17 @@ import UIKit
 import WebKit
 import Security
 import Network
+import UniformTypeIdentifiers
+import CryptoKit
 
 final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDelegate,WKUIDelegate {
  var web:WKWebView!;var pairing:Pairing?;var bridge:BridgeClient?;var tunerActive=false
  var qaLabel:UILabel?
  #if DEBUG
+ var qaPresetDocumentURL:URL?
  var qaMoveLabel:UILabel?;var qaMoveCount=0;var qaControlLabel:UILabel?;var qaControlCount=0
  #endif
+ var documentCompletion:CheckedContinuation<[String:Any],Error>?;var documentKind=""
  var diagnosticTimer:Timer?;let discovery=BridgeDiscovery()
  var mode=UserDefaults.standard.string(forKey:"QCPad.Transport") ?? "bridge"
  let nativeQueue=DispatchQueue(label:"QCPad.NativeEditor")
@@ -70,6 +74,10 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  }
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
+  if CommandLine.arguments.contains("--verify-file-pickers") {Task{@MainActor in await self.verifyFilePickers()};return}
+  if CommandLine.arguments.contains("--verify-file-spare") {Task{@MainActor in await self.verifyFileSpare()};return}
+  if CommandLine.arguments.contains("--verify-two-track-spare") {Task{@MainActor in await self.verifyTwoTrackSpare()};return}
+  if CommandLine.arguments.contains("--verify-punch-spare") {Task{@MainActor in await self.verifyPunchSpare()};return}
   if CommandLine.arguments.contains("--verify-looper-spare") {Task{@MainActor in await self.verifyLooperSpare()};return}
   if CommandLine.arguments.contains("--verify-advanced-spare") {Task{@MainActor in await self.verifyAdvancedSpare()};return}
   if CommandLine.arguments.contains("--verify-routing-spare") {Task{@MainActor in await self.verifyRoutingSpare()};return}
@@ -109,6 +117,61 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   #endif
  }
  #if DEBUG
+ func saveFeatureReport(_ file:String,_ body:String) async {
+  let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+  try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+  do{
+   let result=try await web.callAsyncJavaScript(body,arguments:[:],in:nil,contentWorld:.page)
+   var report=result as? [String:Any] ?? [:];report["build"]=Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion");report["date"]=ISO8601DateFormatter().string(from:Date())
+   if ["preset-files","preset-files-picker"].contains(file),let url=qaPresetDocumentURL{
+    let local=try readPresetDocument(url);report["localNativeFileBytes"]=local["bytes"]
+    let pickerTask=Task{try await self.pickPresetDocument()};try await Task.sleep(nanoseconds:1_000_000_000)
+    report["nativeAppState"]=UIApplication.shared.applicationState.rawValue;report["nativeViewInWindow"]=view.window != nil;report["nativePresentedClass"]=presentedViewController.map{String(describing:type(of:$0))} ?? "none";report["documentKind"]=documentKind
+    report["systemPickerPresented"]=presentedViewController is UIDocumentPickerViewController
+    if let picker=presentedViewController as? UIDocumentPickerViewController{documentPicker(picker,didPickDocumentsAt:[url]);dismiss(animated:false)}else{dismiss(animated:false);finishDocument(.success(["cancelled":true]))}
+    let picked=try await pickerTask.value;report["nativePickerDelegateReadMatches"]=(picked["sha256"] as? String)==(local["sha256"] as? String)
+    try await Task.sleep(nanoseconds:400_000_000)
+    let shareTask=Task{try await self.exportPresetDocument(["text":local["text"]!,"filename":"QCPad Native Share Test.qcpreset","share":true])};try await Task.sleep(nanoseconds:1_000_000_000)
+    report["nativeShareClass"]=presentedViewController.map{String(describing:type(of:$0))} ?? "none"
+    report["shareSheetPresented"]=presentedViewController is UIActivityViewController;dismiss(animated:false);finishDocument(.success(["cancelled":true]));_ = try await shareTask.value
+    try await Task.sleep(nanoseconds:400_000_000)
+    let exportTask=Task{try await self.exportPresetDocument(["text":local["text"]!,"filename":"QCPad Native Files Test.qcpreset","share":false])};try await Task.sleep(nanoseconds:1_000_000_000)
+    report["systemExportPickerPresented"]=presentedViewController is UIDocumentPickerViewController
+    if let picker=presentedViewController as? UIDocumentPickerViewController{documentPickerWasCancelled(picker)}else{finishDocument(.success(["cancelled":true]))};dismiss(animated:false);_ = try await exportTask.value
+   }
+   try JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent(file+".json"))
+  }catch{try? error.localizedDescription.write(to:folder.appendingPathComponent(file+"-error.txt"),atomically:true,encoding:.utf8)}
+ }
+ func verifyFilePickers() async {
+  do{guard let file=try await handle("command",["action":"presetExport"]) as? [String:Any] else{throw CPError("No export")};qaPresetDocumentURL=try makePresetDocument(file);await saveFeatureReport("preset-files-picker","return {passed:true,checks:['native preset exporter read']};")}catch{}
+ }
+ func verifyFileSpare() async {await saveFeatureReport("preset-files","""
+  const checks=[];try{
+   const delay=ms=>new Promise(r=>setTimeout(r,ms));async function until(f){const end=Date.now()+45000;while(!f()){if(Date.now()>end)throw Error('Timed out');await delay(70);}}
+   await until(()=>window.CortexUI?.state.connected);const start=structuredClone(presentation.confirmed);if(start.name!=='QCPad Looper Test')throw Error('Refusing a preset outside the authorized spare');
+   try{
+    await exportPresetFile();const save=[...document.querySelectorAll('#text-content button')].find(b=>b.textContent==='Save to Files');save.click();await until(()=>!document.getElementById('toast').hidden&&document.getElementById('toast').textContent==='Preset file exported.');checks.push('native individual preset file written');document.getElementById('text-dialog').close();
+    await importPresetFile();await until(()=>!document.querySelector('.preset-import button').disabled);const name=document.querySelector('input[aria-label="Imported preset name"]');name.value='QCPad iPad File '+String(Date.now()).slice(-6);name.dispatchEvent(new Event('input'));const expected=name.value;
+    document.querySelector('.preset-import button').click();await until(()=>presentation.confirmed.name===expected&&!commandInFlight&&!presentation.pending.length);checks.push('native file read/UTF8/checksum/chunk staging/preview');checks.push('actual iPad import to empty slot, complete native content confirmed');
+    return {passed:true,checks,width:innerWidth,bodyWidth:document.body.scrollWidth};
+   }finally{await chain.catch(()=>{});await command({action:'recall',folder:start.folder,position:start.position,discard:true});}
+  }catch(e){return {passed:false,checks,error:String(e),stack:String(e.stack)}}
+  """)}
+ func verifyTwoTrackSpare() async {await saveFeatureReport("two-track","""
+  const value=await api('command',{action:'twoTrackState'});return {passed:!value.available&&!value.supported&&value.tracks.length===0,checks:['unsupported 2-Track capability is read-only and unavailable']};
+  """)}
+ func verifyPunchSpare() async {await saveFeatureReport("punch","""
+  const checks=[];try{
+   const delay=ms=>new Promise(r=>setTimeout(r,ms));async function until(f){const end=Date.now()+20000;while(!f()){if(Date.now()>end)throw Error('Timed out');await delay(70);}}
+   await until(()=>window.CortexUI?.state.connected);const start=structuredClone(presentation.confirmed);if(start.name!=='QCPad Looper Test')throw Error('Refusing a preset outside the authorized spare');
+   const button=name=>[...document.querySelectorAll('.looper-switch')].find(b=>b.textContent===name);
+   try{
+    await openLooper();if(looperValue.state!==1||!looperValue.length||looperValue.punchMomentary)throw Error('Unexpected stopped Toggle punch baseline');
+    button('Play').click();await until(()=>!looperBusy&&looperValue.state===2);button('Punch In').click();await until(()=>!looperBusy&&looperValue.punch);checks.push('actual Punch In state10');button('Punch Out').click();await until(()=>!looperBusy&&!looperValue.punch&&looperValue.state===2);checks.push('actual Punch Out state2');button('Stop').click();await until(()=>!looperBusy&&looperValue.state===1);checks.push('test loop stopped');
+    return {passed:true,checks,width:innerWidth,bodyWidth:document.body.scrollWidth};
+   }finally{stopLooper();await chain.catch(()=>{});const live=await api('command',{action:'looperState'});if([2,9,10].includes(live.state))await command({action:'looperControl',control:'play',row:live.row,col:live.col,loopSignature:live.signature});await command({action:'recall',folder:start.folder,position:start.position,discard:true});}
+  }catch(e){return {passed:false,checks,error:String(e),stack:String(e.stack)}}
+  """)}
  func verifyLooperSpare() async {
   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
   try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
@@ -232,6 +295,16 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func store(_ p:Pairing)throws{let data=try JSONEncoder().encode(p);let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge"];let status=SecItemUpdate(query as CFDictionary,[kSecValueData as String:data] as CFDictionary);if status==errSecItemNotFound{var add=query;add[kSecValueData as String]=data;add[kSecAttrAccessible as String]=kSecAttrAccessibleWhenUnlockedThisDeviceOnly;guard SecItemAdd(add as CFDictionary,nil)==errSecSuccess else{throw CPError("Could not save pairing securely.")}}else if status != errSecSuccess{throw CPError("Could not save pairing securely.")}}
  func handle(_ action:String,_ body:[String:Any]) async throws -> Any {
   switch action {
+  case "presetFilePick":
+   #if DEBUG
+   if CommandLine.arguments.contains("--verify-file-spare"),let url=qaPresetDocumentURL{return try readPresetDocument(url)}
+   #endif
+   return try await pickPresetDocument()
+  case "presetFileExport":
+   #if DEBUG
+   if CommandLine.arguments.contains("--verify-file-spare"){qaPresetDocumentURL=try makePresetDocument(body);return ["exported":true,"testOnlyLocalFile":true]}
+   #endif
+   return try await exportPresetDocument(body)
   case "configuration":return ["paired":pairing != nil,"mode":mode,"host":pairing?.host ?? "","helper":pairing.map{"PedalBridge · "+String($0.pin.prefix(4))} ?? ""] as [String:Any]
   case "transport":
    guard let value=body["mode"] as? String,["usb","bridge"].contains(value) else{throw CPError("Choose USB or PedalBridge.")}
@@ -296,4 +369,43 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func search()async->[[String:Any]] {generation=UUID();let run=generation;browser.stop();services.forEach{$0.stop()};services=[];rows=[];browser.searchForServices(ofType:"_pedalbridge._tcp.",inDomain:"local.");try? await Task.sleep(nanoseconds:3_000_000_000);guard run==generation else{return []};browser.stop();services.forEach{$0.stop()};return rows}
  func netServiceBrowser(_ browser:NetServiceBrowser,didFind service:NetService,moreComing:Bool){services.append(service);service.delegate=self;service.resolve(withTimeout:2)}
  func netServiceDidResolveAddress(_ s:NetService){guard let host=s.hostName,host.range(of:"^[A-Za-z0-9.-]+$",options:.regularExpression) != nil,s.port>0,s.port<65536 else{return};let id=s.name+"|"+host+"|"+String(s.port);guard !rows.contains(where:{$0["id"] as? String==id}) else{return};var row:[String:Any]=["id":id,"name":s.name,"host":host,"port":s.port];if let data=s.txtRecordData(),let raw=NetService.dictionary(fromTXTRecord:data)["dashboard"],let text=String(data:raw,encoding:.utf8),let port=Int(text),1...65535 ~= port{row["dashboard"]=port};rows.append(row)}
+}
+
+// System Files/AirDrop presentation stays local to the tablet; helpers never choose paths.
+extension Controller:UIDocumentPickerDelegate {
+ static let maximumPresetDocumentBytes=512*1024
+ func readPresetDocument(_ url:URL)throws->[String:Any]{
+  let allowed=url.startAccessingSecurityScopedResource();defer{if allowed{url.stopAccessingSecurityScopedResource()}}
+  let values=try url.resourceValues(forKeys:[.fileSizeKey,.isRegularFileKey]);guard values.isRegularFile==true,let size=values.fileSize,size>0,size<=Self.maximumPresetDocumentBytes else{throw CPError("Choose a preset file smaller than 512 KB.")}
+  let data=try Data(contentsOf:url);guard data.count<=Self.maximumPresetDocumentBytes,let text=String(data:data,encoding:.utf8) else{throw CPError("Preset files must contain UTF-8 text.")}
+  return ["filename":url.lastPathComponent,"text":text,"bytes":data.count,"sha256":SHA256.hash(data:data).map{String(format:"%02x",$0)}.joined()]
+ }
+ func makePresetDocument(_ body:[String:Any])throws->URL{
+  guard let text=body["text"] as? String,let data=text.data(using:.utf8),data.count<=Self.maximumPresetDocumentBytes,let object=try JSONSerialization.jsonObject(with:data) as? [String:Any],object["format"] as? String=="QCPadPreset" else{throw CPError("Invalid QCPad preset export.")}
+  let supplied=(body["filename"] as? String ?? "Preset.qcpreset");let invalid=CharacterSet.controlCharacters.union(CharacterSet(charactersIn:"/\\:"));var name=supplied.components(separatedBy:invalid).joined(separator:"_");name=String(name.prefix(80));if !name.lowercased().hasSuffix(".qcpreset"){name+=".qcpreset"}
+  let directory=FileManager.default.urls(for:.cachesDirectory,in:.userDomainMask)[0].appendingPathComponent("Preset Exports").appendingPathComponent(UUID().uuidString)
+  try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true);let url=directory.appendingPathComponent(name);try data.write(to:url,options:.atomic);try FileManager.default.setAttributes([.protectionKey:FileProtectionType.completeUntilFirstUserAuthentication],ofItemAtPath:url.path);return url
+ }
+ func finishDocument(_ result:Result<[String:Any],Error>){guard let continuation=documentCompletion else{return};documentCompletion=nil;documentKind="";continuation.resume(with:result)}
+ func pickPresetDocument()async throws->[String:Any]{
+  guard documentCompletion==nil else{throw CPError("Finish the current file selection first.")}
+  return try await withCheckedThrowingContinuation{continuation in
+   documentCompletion=continuation;documentKind="import";let type=UTType(exportedAs:"com.privatezero.qcpreset",conformingTo:.json);let picker=UIDocumentPickerViewController(forOpeningContentTypes:[type,.json],asCopy:true);picker.delegate=self;picker.allowsMultipleSelection=false;present(picker,animated:true)
+  }
+ }
+ func exportPresetDocument(_ body:[String:Any])async throws->[String:Any]{
+  guard documentCompletion==nil else{throw CPError("Finish the current file selection first.")};let url=try makePresetDocument(body)
+  return try await withCheckedThrowingContinuation{continuation in
+   documentCompletion=continuation;documentKind="export"
+   if body["share"] as? Bool==true{
+    let activity=UIActivityViewController(activityItems:[url],applicationActivities:nil);activity.popoverPresentationController?.sourceView=view;activity.popoverPresentationController?.sourceRect=CGRect(x:view.bounds.midX,y:view.bounds.midY,width:1,height:1)
+    activity.completionWithItemsHandler={_,completed,_,error in Task{@MainActor in if let error{self.finishDocument(.failure(error))}else{self.finishDocument(.success(["exported":completed,"cancelled":!completed]))}}};present(activity,animated:true)
+   }else{let picker=UIDocumentPickerViewController(forExporting:[url],asCopy:true);picker.delegate=self;present(picker,animated:true)}
+  }
+ }
+ func documentPickerWasCancelled(_ controller:UIDocumentPickerViewController){finishDocument(.success(["cancelled":true]))}
+ func documentPicker(_ controller:UIDocumentPickerViewController,didPickDocumentsAt urls:[URL]){
+  guard let url=urls.first else{finishDocument(.success(["cancelled":true]));return}
+  do{finishDocument(.success(documentKind=="import" ? try readPresetDocument(url):["exported":true]))}catch{finishDocument(.failure(error))}
+ }
 }
