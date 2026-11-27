@@ -10,6 +10,18 @@ Similar-looking buttons are insufficient evidence of matching behavior. Existing
 low-level pyquadcortex methods also do not constitute a QCPad feature until the
 UI, typed command boundary, validation and appropriate hardware tests exist.
 
+## Implementation progress — 0.5.0 (19)
+
+Owner has now authorized the local backlog; Cortex Cloud/account services are excluded.
+The first increment implements confirmed-edit undo/redo, switch/choice/number widgets,
+Scene assignment, EXP ranges/removal, scene names/colors/copy/swap, global model search,
+and nearest-empty Save As. These passed source/browser and scoped spare hardware
+checks recorded in TESTING.md. Undo is bounded to tracked helper/preset edits; it is
+not arbitrary historic undo or grouped undo for multi-message operations. Expression
+bypass/calibration, full routing, Global EQ, clipboard, performance and librarian
+workflows remain. The pinned inventory below describes the original0.4.3 audit and
+must be read alongside this progress entry, not treated as the current implementation.
+
 ## Sources and method
 
 - [Neural DSP's current Quad Cortex 4.1.1 manual](https://neuraldsp.com/manual/quad-cortex), including **Cortex Control App**, The Grid, Parameter Editors, Virtual Device Presets, Expression Pedals, Gig View, Directory, I/O, MIDI and Device Settings.
@@ -124,6 +136,7 @@ Desktop-only window resizing and computer driver/DAW setup are platform adaptati
 not equivalent missing tablet tone-editing controls. The manual is the reference
 for behavior, not a requirement to copy desktop keyboard/mouse gestures literally.
 
-This audit does not authorize implementing every item or running destructive device
-operations. Existing owner authorizations and project spare-only write rules still
-apply to subsequent work.
+The audit was initially documentation-only. On 2026-11-27 the owner authorized
+implementing the local backlog, testing on spares, installing and publishing tested
+increments; Cortex Cloud/account services are excluded. Existing saved-preset
+protection, global-state restoration, typed APIs and spare-only write rules apply.

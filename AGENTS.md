@@ -39,3 +39,7 @@ still needs M-series hardware, enabled driver and actual USB qualification; neve
 claim a compiled build or enabled switch proves it. Pi uses the exact-descriptor
 QC hidraw endpoint because its hidapi-libusb handle was openable but silent. Preserve
 all original tone/write guards and source credits. No direct QC Wi-Fi editor exists.
+
+## Owner-authorized feature completion — 2026-11-27
+
+Implement the non-cloud parity backlog, starting with editing foundations, scene/expression, routing and Global EQ; test on newly verified spare presets, install on the owner's iPad and push source/tests/docs. Cloud/Cortex Cloud/account services are excluded by explicit owner instruction. The owner requests unattended work and screen-awake behavior; keep foreground idle prevention enabled. Physical steps may be requested through the separately authorized private text channel when necessary, without putting contact details in this public repo. Preserve existing saved presets and unrelated studio settings; snapshot/restore global controls when qualifying them. Deliver tested increments and keep the remaining backlog explicit.

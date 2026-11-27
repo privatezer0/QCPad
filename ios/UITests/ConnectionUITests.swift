@@ -22,6 +22,22 @@ import XCTest
   expectation(for:NSPredicate(format:"label == %@","Confirmed moves 2"),evaluatedWith:confirmed);waitForExpectations(timeout:30)
   XCTAssertEqual(source.label,originalSource);XCTAssertEqual(destination.label,originalDestination)
  }
+ func testGuardedUndoRedoOnAuthorizedSpare() throws {
+  guard ProcessInfo.processInfo.environment["QCPAD_SPARE_WRITE_TESTS"]=="1" else{throw XCTSkip("Requires explicit owner authorization and selected new spare")}
+  continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft
+  let app=XCUIApplication(bundleIdentifier:"com.privatezero.cortexpad");app.launchArguments=["--verify"];app.launch()
+  expectation(for:NSPredicate(format:"label == %@","Connected via PedalBridge"),evaluatedWith:app.staticTexts["qcpad-qa-connection"]);waitForExpectations(timeout:45)
+  let web=app.webViews.firstMatch
+  XCTAssertTrue(web.buttons.matching(NSPredicate(format:"label CONTAINS %@","QCPad Editor Test")).firstMatch.waitForExistence(timeout:15),"Only own editor test spare may be changed")
+  web.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Row 1, position 1:")).firstMatch.tap()
+  let bypass=web.buttons.matching(NSPredicate(format:"label == %@ OR label == %@","⏻","Bypass")).firstMatch
+  XCTAssertTrue(bypass.waitForExistence(timeout:10));let undo=web.buttons["Undo"],redo=web.buttons["Redo"]
+  XCTAssertFalse(undo.isEnabled,"No native edits before this app boundary may be undone")
+  bypass.tap();expectation(for:NSPredicate(format:"enabled == true"),evaluatedWith:undo);waitForExpectations(timeout:20)
+  undo.tap();expectation(for:NSPredicate(format:"enabled == true"),evaluatedWith:redo);waitForExpectations(timeout:20)
+  redo.tap();expectation(for:NSPredicate(format:"enabled == true"),evaluatedWith:undo);waitForExpectations(timeout:20)
+  undo.tap();expectation(for:NSPredicate(format:"enabled == true"),evaluatedWith:redo);waitForExpectations(timeout:20)
+ }
  func testConnectionScreenAndSavedHelper() {
   continueAfterFailure=false
   XCUIDevice.shared.orientation = .landscapeLeft

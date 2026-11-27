@@ -16,7 +16,7 @@ out=root/'build/NativeResources/engine';out.mkdir(parents=True,exist_ok=True)
 shutil.copy2(root/'ios/python/entry.py',out/'entry.py')
 ignore=shutil.ignore_patterns('__pycache__','*.pyc')
 native_companion=out/'companion';native_companion.mkdir(exist_ok=True)
-for name in ['__init__.py','backend.py','model.py']:shutil.copy2(root/'companion'/name,native_companion/name)
+for name in ['__init__.py','backend.py','model.py','editor_features.py']:shutil.copy2(root/'companion'/name,native_companion/name)
 for name in ['service.py','app.py']:
  p=native_companion/name
  if p.exists():p.unlink()

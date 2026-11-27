@@ -1,7 +1,7 @@
 # QCPad
 
 Independent iPad editor for Neural DSP Quad Cortex, inspired by Cortex Control.
-**QCPad 0.4.3 (18)** offers a saved choice of **PedalBridge** or **Direct USB**.
+**QCPad 0.5.0 (19)** offers a saved choice of **PedalBridge** or **Direct USB**.
 
 ## Desktop feature coverage
 
@@ -42,6 +42,21 @@ while the pedal catches up. A failed edit restores the last confirmed display an
 cancels dependent queued edits. Nothing uncertain is automatically resent. Known
 presets can show a cached preview while loading; new preset/model controls become
 editable after real data arrives. The footer shows when changes are still syncing.
+
+## Editing tools
+
+Undo/redo tracks confirmed QCPad edits in the current helper/preset and verifies the
+native result. It stops at that boundary; saved/changed presets, reconnects and
+external changes clear it. Scene names/colors, model replacement/removal and multi-message operations do not
+expose native Undo until their complete behavior is qualified. Use the arrows or Command/Ctrl-Z and Shift-Z.
+
+Parameters use proper switches/choices; tap a numeric value for exact entry. Each
+parameter has Scene and EXP assignment tools, including reversible expression
+ranges. The Scene configuration button edits names/colors and copies/swaps scenes.
+Model search spans categories; Save As selects the nearest available slot.
+
+This release starts the local parity backlog. Routing/Global EQ and other omissions
+remain documented in the audit; cloud services are excluded from this project scope.
 
 ## Editor
 

@@ -23,7 +23,7 @@ class PendingPresentation {
    if(d.action==='gigView')s.gigView=d.shown;
    if(d.action==='tuner')s.tuner=d.shown;
    if(d.action==='tempo')s.tempo=d.bpm;
-   if(d.action==='parameter'&&b){const p=b.parameters.find(p=>p.index===d.index);if(p){p.real=d.value;p.display=Number(d.value).toFixed(2)+(p.units?' '+p.units:'');}}
+   if(d.action==='parameter'&&b){const p=b.parameters.find(p=>p.index===d.index);if(p){p.real=d.value;p.display=p.options?.length?(p.options[Math.round(d.value)]??'—'):Number(d.value).toFixed(2)+(p.units?' '+p.units:'');}}
    if(d.action==='bypass'&&b)b.bypassed=d.bypassed;
    if(d.action==='remove')for(const r of s.rows)r.cells=r.cells.filter(c=>c!==b);
    if(d.action==='model'&&b){Object.assign(b,{id:d.model,name:d._preview?.name||'Applying model',category:d._preview?.category||b.category,parameters:[]});}
@@ -36,7 +36,7 @@ class PendingPresentation {
   for(const p of this.parameters.values()){
    if(p.connection!==s._connectionID||p.folder!==s.folder||p.position!==s.position||p.scene!==s.scene)continue;
    const b=cell(p.row,p.col),param=b?.id===p.model?b.parameters.find(v=>v.index===p.index):null;
-   if(param){param.real=p.value;param.display=Number(p.value).toFixed(2)+(param.units?' '+param.units:'');}
+   if(param){param.real=p.value;param.display=param.options?.length?(param.options[Math.round(p.value)]??'—'):Number(p.value).toFixed(2)+(param.units?' '+param.units:'');}
   }
   s._pending=this.pending.length>0||this.parameters.size>0;return s;
  }

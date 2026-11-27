@@ -7,6 +7,7 @@ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent/'third_party/pyqua
 import _cortexusb
 from pyquadcortex.protocol import session
 from companion.backend import Backend
+from companion.editor_features import FeatureRejected
 class NativeHID:
  def __init__(self):_cortexusb.open()
  def write(self,report):return _cortexusb.write(bytes(report))
@@ -39,16 +40,16 @@ def dispatch(action,payload):
   elif action=='captures':result=backend.captures()
   elif action=='command':
    with backend.lock:
-    operation=body.get('action');writes={'scene','parameter','bypass','model','remove','move','assign','capture','routing','save','recall','tap','tempo','tuner','mode','gigView'}
+    operation=body.get('action');writes={'undo','redo','sceneLabel','sceneColor','sceneCopy','sceneSwap','sceneMode','expression','scene','parameter','bypass','model','remove','move','assign','capture','routing','save','recall','tap','tempo','tuner','mode','gigView'}
     if operation in writes:
      if not backend.snapshot.get('connected'):raise ValueError('Direct Quad Cortex USB is not connected.')
      if getattr(backend,'blocked',False) and not (operation=='tuner' and body.get('shown') is False):raise ValueError('An edit is unconfirmed. Refresh before editing again.')
      backend.refresh();context=body.get('context') or {};current=backend.snapshot
      if (context.get('connection'),context.get('folder'),context.get('position'),context.get('scene'))!=(current.get('_connectionID'),current.get('folder'),current.get('position'),current.get('scene')):raise ValueError('USB preset, scene or connection changed. Refresh before editing.')
-     if operation in {'parameter','bypass','model','remove','move','assign','capture'}:
+     if operation in {'sceneMode','expression','parameter','bypass','model','remove','move','assign','capture'}:
       block=next((c for r in current['rows'] for c in r['cells'] if c['row']==body.get('row') and c['col']==body.get('col')),None)
       if context.get('model')!=(block or {}).get('id',0):raise ValueError('Selected block changed. Refresh before editing.')
-      if operation=='parameter':
+      if operation in ('parameter','sceneMode','expression'):
        parameter=next((p for p in (block or {}).get('parameters',[]) if p['index']==body.get('index')),None)
        if not parameter or not parameter['editable'] or context.get('value')!=parameter.get('wire'):raise ValueError('Parameter changed. Refresh before editing.')
       if operation=='move':
@@ -58,10 +59,11 @@ def dispatch(action,payload):
     try:
      result=backend.command(body,fresh_context=operation in writes)
      if operation=='refresh':backend.blocked=False
+    except FeatureRejected:raise
     except Exception:
      if operation in writes:backend.blocked=True
      raise
   else:raise ValueError('Unsupported direct USB editor request.')
-  if isinstance(result,dict) and 'rows' in result:result={**result,'transport':'usb'}
+  if isinstance(result,dict) and 'rows' in result:result={**result,'transport':'usb','writesBlocked':getattr(backend,'blocked',False)}
   return json.dumps(result,allow_nan=False)
  except Exception as e:return json.dumps({'error':str(e)})
