@@ -120,8 +120,8 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
     if(start.name!=='QCPad Editor Test')throw Error('Refusing to edit a preset outside the authorized spare');
     const output=start.rows.find(r=>r.row===0)?.controls?.output?.parameters.find(p=>p.index===0);
     if(!output||Math.abs(output.real)>.001)throw Error('Refusing a different output baseline');
-    let originalEQ=null,checks=[];
-    const settled=async()=>{await until(()=>!eqBusy&&!laneJobs.size&&!commandInFlight&&!presentation.pending.length);await delay(120);};
+    let originalEQ=null,originalIO=null,checks=[];
+    const settled=async()=>{await until(()=>!eqBusy&&!physicalBusy&&!physicalQueue.size&&!laneJobs.size&&!commandInFlight&&!presentation.pending.length);await delay(120);};
     async function setSlider(label,value){const element=document.querySelector(label);if(!element||element.disabled)throw Error('Control unavailable');element.value=value;element.dispatchEvent(new Event('input',{bubbles:true}));await settled();}
     try {
      routing(0,'output');await setSlider('.lane-controls input[aria-label="VOLUME"]',-.5);
@@ -130,17 +130,22 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
      await openGlobalEQ();await until(()=>!!eqState);originalEQ=structuredClone(eqConfirmed);
      if(Math.abs(originalEQ.bands[0].gain)>.001||!originalEQ.bypassed)throw Error('Refusing a different Global EQ baseline');
      await setSlider('#eq-value-gain',-.1);if(Math.abs(eqConfirmed.bands[0].gain+.1)>.001)throw Error('EQ gain not confirmed');checks.push('EQ gain attenuation');
-     await setSlider('#eq-value-gain',0);if(eqConfirmed.signature!==originalEQ.signature)throw Error('Complete EQ restoration differs');checks.push('complete EQ restored');
-     return {passed:true,checks,bodyWidth:document.body.scrollWidth,width:innerWidth,eqWidth:document.getElementById('text-dialog').clientWidth,eqScrollWidth:document.getElementById('text-dialog').scrollWidth};
+     await setSlider('#eq-value-gain',0);if(eqConfirmed.signature!==originalEQ.signature)throw Error('Complete EQ restoration differs');checks.push('complete EQ restored');document.getElementById('text-dialog').close();
+     await openPhysicalIO();await until(()=>!!physicalState);originalIO=structuredClone(physicalConfirmed);
+     physicalPort={kind:'phones',id:0};renderPhysicalIO();const phones=originalIO.ports.find(p=>p.kind==='phones').controls.find(c=>c.field==='level');
+     await setSlider('.physical-controls input[aria-label="LEVEL"]',phones.value-.2);if(Math.abs(physicalConfirmed.ports.find(p=>p.kind==='phones').controls.find(c=>c.field==='level').value-(phones.value-.2))>.001)throw Error('Phones level not confirmed');checks.push('physical headphones attenuation');
+     await setSlider('.physical-controls input[aria-label="LEVEL"]',phones.value);if(physicalConfirmed.signature!==originalIO.signature)throw Error('Complete physical I/O restoration differs');checks.push('complete physical I/O restored');
+     return {passed:true,checks,bodyWidth:document.body.scrollWidth,width:innerWidth,modalWidth:document.getElementById('text-dialog').clientWidth,modalScrollWidth:document.getElementById('text-dialog').scrollWidth};
     } finally {
      await settled();
      if(originalEQ&&Math.abs(originalEQ.bands[0].gain)<.001){const current=await api('command',{action:'globalEQ'});if(Math.abs(current.bands[0].gain)>.001)await command({action:'globalEQSet',band:0,field:'gain',value:0,eqSignature:current.signature});}
+     if(originalIO){const current=await api('command',{action:'physicalIO'});if(current.signature!==originalIO.signature){const phones=originalIO.ports.find(p=>p.kind==='phones').controls.find(c=>c.field==='level');await command({action:'physicalIOSet',kind:'phones',port:0,field:'level',value:phones.value,ioSignature:current.signature});}}
      await poll();await command({action:'recall',folder:start.folder,position:start.position});
     }
     }catch(e){return {passed:false,error:String(e),stack:String(e.stack)}}
     """,arguments:[:],in:nil,contentWorld:.page)
    try JSONSerialization.data(withJSONObject:result,options:.prettyPrinted).write(to:folder.appendingPathComponent("routing-controls.json"))
-   let image=UIGraphicsImageRenderer(bounds:view.bounds).image{_ in view.drawHierarchy(in:view.bounds,afterScreenUpdates:true)};try image.pngData()?.write(to:folder.appendingPathComponent("global-eq.png"))
+   let image=UIGraphicsImageRenderer(bounds:view.bounds).image{_ in view.drawHierarchy(in:view.bounds,afterScreenUpdates:true)};try image.pngData()?.write(to:folder.appendingPathComponent("routing-eq-io.png"))
   }catch{let detail=(error as NSError).userInfo["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription;try? detail.write(to:folder.appendingPathComponent("routing-controls-error.txt"),atomically:true,encoding:.utf8)}
  }
  #endif

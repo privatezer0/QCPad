@@ -1,3 +1,7 @@
+QCPad0.5.2 adds physical input/output/headphone and USB settings with a dedicated
+I/O popup. Source-defined units, complete native readback and restoration checks
+cover these controls; see TESTING.md for exact coverage and remaining limitations.
+
 QCPad0.5.1 adds row gate/output/split/mixer editors and Global EQ. Its five-band
 EQ includes graph editing, exact values and output assignment. Native writes are
 checked against readback and original test settings are restored; see TESTING.md

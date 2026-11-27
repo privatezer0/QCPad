@@ -1,3 +1,20 @@
+## 0.5.2(21) physical I/O delivered — 2026-11-27
+
+See TESTING for exact scope and qualification. Adds physical input/return gain,
+impedance/type/ground lift where available; output/send level/mute/ground lift and
+output pairing; headphone level and USB level/headphone/dry-wet routing. Complete
+state/context plus unrelated-port preservation and private backups. Native tests
+passed/restored every field family; no +48V test activation. Actual iPad handler→BLE/
+Pi/QC row/EQ/phones checks passed. Independent whole tone/EQ/physical settings
+readback matched original; own32C spare recalled.47+131Python/full browser tests
+pass, stale timer read cannot roll back new values. Signed21 installed, awake;
+Pi hashes match, Mac0.4.3(8) signed/smoke, both installer mirrors SHA verified.
+This does not include physical master-volume assignment, HP feed mix, expression
+calibration/MIDI globals, performance extras or local library/clipboard backlog.
+No TestFlight/cloud/studio audio/network changes/Pi repair. Direct full iPad USB
+and pure UI-selected editor following remain unqualified. Continue approved local
+backlog; keep iPad awake, DHCP and original studio settings preserved.
+
 ## 0.5.1(20) routing / EQ delivered — 2026-11-27
 
 Read TESTING. Row gates/output/splitter/mixer/topology and Global EQ implemented;

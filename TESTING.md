@@ -1,3 +1,45 @@
+# QCPad 0.5.2 (21) — physical I/O, 2026-11-27
+
+Adds a dedicated physical I/O modal with port icons and actual connection presence:
+Input1/2 and Return1/2 gain, available impedance/input-type/ground-lift selectors;
+physical output and send levels, available mute/ground lift, output-pair linking;
+headphone level; USB level, USB-to-headphones selection and dry/wet recording route.
+Tap a numeric value for exact entry. Linked output pairs show combined controls,
+unlinked pairs show individual ports. This is separate from row output Mute/Solo,
+which remain readonly. Master-volume knob assignment, headphone feed-mix editing,
+MIDI globals and expression calibration are NOT implied by these I/O controls.
+
+Ranges/enum meanings come from the installed official editor model definitions:
+input−12..60dB, physical/headphone−40..12dB, USB−40..0dB, impedance10k..10M,
+Instrument/Mic/Mic+48V and published USB selection order. Only known actual port IDs
+and fields are accepted. The complete read ignores sparse echoes; signatures exclude
+live expression position/meters, not persistent settings. One sparse write per field,
+private native pre-setting backup, all unrelated port controls preserved by readback.
+Paired outputs may change together as the pedal specifies. No uncertain replay.
+
+Actual native tests: input1/2/return gain, impedance, input2 Instrument↔Mic, ground
+lift, both output pairs' levels, output mute/ground lift, headphones/USB levels,
+USB headphone selection/dry-wet and both output links confirmed. Every test restored
+the entire settings signature; +48V was NOT activated during tests. New iPad build21
+then exercised its real WKWebView slider handlers over BLE→Pi→QC: row attenuation/
+restore, EQ attenuation/complete restore, physical headphone attenuation/complete
+I/O restore all passed. Independent native readback confirmed entire tone/scene/
+expression/metadata/stomp/routing, original Global EQ and original physical I/O.
+Only own32C spare recalled; owner saved presets preserved. This is on-device handler
+qualification, not a passing physical-touch XCTest (runner startup failure noted below).
+
+47QCPad/131helper Python tests and full browser suite pass. Both tablet modal layouts
+fit without scrolling. A held stale I/O read test confirms a late timer reply cannot
+roll back a newer write; EQ timer gets the same revision guard. Signed21 installed;
+normal launch connected, idle prevention enabled. Pi source hashes matched. Mac
+helper0.4.3(8) signed/startup-smoke checked, not separately Mac QC USB-qualified.
+Both installer mirrors verified: iPad22476107bytes, SHA256
+ e99604a1e27b66fac526059b87ea43b534f8a35c2226eb59abff29e7996de5de;
+Mac21647697bytes, SHA256
+680d0acece6b9eb5d657a5fad7f96447f88f0b5e7a2c49d453371381b412d5c1.
+No TestFlight, cloud, firmware, studio audio/network changes or Pi storage repair.
+Performance, clipboard/local librarian and remaining feature-parity backlog continue.
+
 # QCPad 0.5.1 (20) — row routing and Global EQ, 2026-11-27
 
 Adds row input gates (noise reduction/bypass/input gain), output volume/pan,

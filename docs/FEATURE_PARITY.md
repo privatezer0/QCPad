@@ -34,6 +34,15 @@ uses standard biquad math; internal QC DSP curve equivalence is not measured.
 Physical I/O, full performance/clipboard/local librarian continue as outstanding.
 Read TESTING.md for the actual on-device versus native qualification boundaries.
 
+## Implementation progress — 0.5.2 (21)
+
+Physical I/O modal now exposes supported input/return gains/impedance/type/ground
+lift, output/send levels/mute/ground lift and pairing, headphone level and USB
+level/headphone feed selection/dry-wet route. Typed sparse writes and whole-settings
+restoration passed native tests; actual iPad headphone control path passed. The
+master-volume assignment, headphone submix, global MIDI and expression calibration
+remain separate gaps. No phantom-power activation was part of hardware testing.
+
 ## Sources and method
 
 - [Neural DSP's current Quad Cortex 4.1.1 manual](https://neuraldsp.com/manual/quad-cortex), including **Cortex Control App**, The Grid, Parameter Editors, Virtual Device Presets, Expression Pedals, Gig View, Directory, I/O, MIDI and Device Settings.

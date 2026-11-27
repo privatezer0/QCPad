@@ -3,6 +3,9 @@ import pathlib,sys,plistlib,subprocess
 app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
 assert (app/'Frameworks/Python.framework/Python').is_file(),'Linked Python runtime must be embedded'
 assert (app/'engine/entry.py').is_file(),'Direct editor engine is missing'
+if int(info['CFBundleVersion'])>=21:
+ assert (app/'engine/companion/physical_io.py').is_file(),'Physical I/O engine missing'
+ assert (app/'web/io.js').is_file(),'Physical I/O interface missing'
 if int(info['CFBundleVersion'])>=20:
  for module in ('routing_features.py','global_eq.py'):assert (app/'engine/companion'/module).is_file(),'Checked routing/EQ engine is missing'
  assert (app/'web/eq.js').is_file(),'Global EQ interface must ship'
