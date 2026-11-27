@@ -1,3 +1,18 @@
+## 2-Track follow-up — 2026-11-27
+
+Fresh physical read-only ModelRepo/XML, full-preset/position and exact Looper
+runtime checks found no qualified independent track transport; all checked state
+was unchanged. Hidden27002 has eight labels overlapping Looper X positions.
+Official current device list/manual list only Looper X. Installed Cortex Control
+4.1.0 string inspection adds supporting evidence only, not proof of protocol
+absence. See [investigation and qualification boundary](docs/TWO_TRACK_INVESTIGATION.md).
+No repeat risky writes, new test presets or changed settings. Added explicit
+regression tests for generic controls, model placement and file import rejection.
+88 QCPad and 174 helper Python tests pass.
+This is research/safety-test work, NOT a working 2-Track release. No new binary
+installed; validated0.7.0(24)/helper0.4.6(11) stay installed. Further firmware/native
+transport capability is required; no fake two-track UI or global MIDI substitute.
+
 ## QCPad 0.7.0 (24) — Punch and individual preset files
 
 Punch In/Out is available in Looper X, including a bounded momentary release.
