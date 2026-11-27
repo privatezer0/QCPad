@@ -98,7 +98,7 @@ actor BridgeClient {
   do {
    guard !invalidated else{throw CPError("Connection changed. Nothing was resent.")}
    if connection==nil && bluetoothStream==nil{try await establish()}
-   if action=="command",let operation=body["action"] as? String,!["refresh","select","midiSettings","slots","io","tunerState","globalEQ","physicalIO"].contains(operation),!(operation=="tuner"&&body["shown"] as? Bool==false){guard let context=body["context"] as? [String:Any],context["connection"] as? String==connectionID else{throw CPError("The connection changed. Refresh before editing; nothing was resent.")}}
+   if action=="command",let operation=body["action"] as? String,!["refresh","select","midiSettings","slots","io","tunerState","globalEQ","physicalIO","clipboard","performanceInfo","libraryBrowse","calibrationState"].contains(operation),!(operation=="tuner"&&body["shown"] as? Bool==false){guard let context=body["context"] as? [String:Any],context["connection"] as? String==connectionID else{throw CPError("The connection changed. Refresh before editing; nothing was resent.")}}
    number+=1;let id=number;try await send(["id":id,"action":action,"body":body]);let reply=try await line()
    guard reply["id"] as? Int==id else{throw CPError("PedalBridge reply identity changed. Nothing was retried.")}
    guard reply["ok"] as? Bool==true else{throw CPError(reply["error"] as? String ?? "Quad Cortex operation was not confirmed.")}

@@ -70,6 +70,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  }
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
+  if CommandLine.arguments.contains("--verify-advanced-spare") {Task{@MainActor in await self.verifyAdvancedSpare()};return}
   if CommandLine.arguments.contains("--verify-routing-spare") {Task{@MainActor in await self.verifyRoutingSpare()};return}
   if CommandLine.arguments.contains("--verify-usb-fallback") {
    Task{@MainActor in
@@ -107,6 +108,40 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   #endif
  }
  #if DEBUG
+ func verifyAdvancedSpare() async {
+  let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+  try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+  do {
+   let result=try await web.callAsyncJavaScript("""
+    try {
+     const delay=ms=>new Promise(r=>setTimeout(r,ms));
+     async function until(test){const end=Date.now()+45000;while(!test()){if(Date.now()>end)throw Error('Check timed out');await delay(80);}}
+     await until(()=>window.CortexUI?.state.connected);
+     const start=structuredClone(presentation.confirmed),checks=[];
+     if(start.name!=='QCPad Advanced Test')throw Error('Refusing a preset outside the authorized new spare');
+     const settled=async()=>{await until(()=>!commandInFlight&&!presentation.pending.length);await chain;await delay(150);};
+     const first=start.rows.flatMap(r=>r.cells)[0];if(!first)throw Error('Spare has no test model');
+     try {
+      selectCell(first.row,first.col);await settled();
+      document.getElementById('bypass-scenes').click();await settled();
+      if(selected().bypassFollowsScenes===first.bypassFollowsScenes)throw Error('Scene bypass did not confirm');checks.push('block Scene bypass via real DOM button');
+      document.getElementById('bypass-scenes').click();await settled();
+      if(selected().bypassFollowsScenes!==first.bypassFollowsScenes)throw Error('Scene bypass restore failed');
+      await copySelected();await settled();if(!state.clipboard?.token)throw Error('Clipboard missing');checks.push('native deep block clipboard');
+      const empty=start.rows.flatMap(r=>Array.from({length:8},(_,col)=>({row:r.row,col}))).find(c=>!start.rows.flatMap(r=>r.cells).some(b=>b.row===c.row&&b.col===c.col));
+      document.getElementById('text-dialog').close();selectCell(empty.row,empty.col);await settled();await pasteSelected();await settled();
+      if(selected()?.id!==first.id)throw Error('Pasted model not confirmed');checks.push('paste into empty cell with native preservation readback');
+      await openMetronome();if(!metronomeInfo.parameters.length)throw Error('Metronome controls missing');checks.push('preset metronome controls read');document.getElementById('text-dialog').close();
+      await openLibrarian(start.folder);if(!libraryData.entries.some(e=>e.name===start.name))throw Error('Spare missing in librarian');checks.push('targeted native librarian read');document.getElementById('text-dialog').close();
+      await openCalibration(1);if(calibrationValue.plugged)throw Error('Unexpected connected expression pedal; do not calibrate unattended');if(!document.querySelector('.calibration-editor > button:last-child').disabled)throw Error('Unqualified save exposed');checks.push('absent pedal disables calibration');document.getElementById('text-dialog').close();
+      return {passed:true,checks,width:innerWidth,bodyWidth:document.body.scrollWidth};
+     }finally{await settled();await command({action:'recall',folder:start.folder,position:start.position,discard:true});}
+    }catch(e){return {passed:false,error:String(e),stack:String(e.stack)}}
+    """,arguments:[:],in:nil,contentWorld:.page)
+   var report=result as? [String:Any] ?? [:];report["build"]=Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion");report["date"]=ISO8601DateFormatter().string(from:Date())
+   try JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent("advanced-controls.json"))
+  }catch{try? error.localizedDescription.write(to:folder.appendingPathComponent("advanced-controls-error.txt"),atomically:true,encoding:.utf8)}
+ }
  func verifyRoutingSpare() async {
   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
   try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)

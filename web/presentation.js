@@ -24,6 +24,7 @@ class PendingPresentation {
    if(d.action==='tuner')s.tuner=d.shown;
    if(d.action==='tempo')s.tempo=d.bpm;
    if(d.action==='parameter'&&b){const p=b.parameters.find(p=>p.index===d.index);if(p){p.real=d.value;p.display=p.options?.length?(p.options[Math.round(d.value)]??'—'):Number(d.value).toFixed(2)+(p.units?' '+p.units:'');}}
+   if(d.action==='blockScene'&&b)b.bypassFollowsScenes=d.enabled;
    if(d.action==='bypass'&&b)b.bypassed=d.bypassed;
    if(d.action==='remove')for(const r of s.rows)r.cells=r.cells.filter(c=>c!==b);
    if(d.action==='model'&&b){Object.assign(b,{id:d.model,name:d._preview?.name||'Applying model',category:d._preview?.category||b.category,parameters:[]});}

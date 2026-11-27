@@ -43,6 +43,47 @@ restoration passed native tests; actual iPad headphone control path passed. The
 master-volume assignment, headphone submix, global MIDI and expression calibration
 remain separate gaps. No phantom-power activation was part of hardware testing.
 
+## QCPad0.6.0(22) — local performance and library increment, 2026-11-27
+
+Adds **Bypass follows scenes beside the block power button**. This controls block
+on/off participation independently of individual parameter Scene assignments.
+Disabling retains the current on/off state in all eight Scenes. The qualified
+native update includes the COMPLETE keyed Model and ColBypass together; the flag
+alone was ignored by the pedal. EXP-bypass/Scene conflicts are rejected.
+
+Performance & Tools (header gear or Block tools) adds deep block clipboard into
+EMPTY cells, footswitch names/latching/momentary/removal, expression bypass
+pedal/mode/delay/invert/latch, and preset tempo/metronome controls/accent buttons.
+Clipboard preserves complete model parameters, Scene values, expression ranges
+and all bypass slots. Captures are explicitly excluded from Paste pending native
+first-save preservation qualification. Virtual momentary stomps restore original
+bypass on release with original preset/model context. Clipboard is connection-local.
+
+Directory → Library tools adds targeted native setlist browse/search, new user
+setlist, live Save As, stored preset move into an empty slot and stored preset
+delete with confirmation. Factory content/current loaded preset are protected.
+Empty-setlist deletion remains DISABLED: the native operation did not confirm;
+it was not retried. A test-only empty setlist may remain. No owner content was
+put there. Targeted256-slot File READ took32ms and subsequent grid read43ms in
+the native probe, avoiding a whole-file-tree flood. This is measured local USB,
+not a promised end-to-end Bluetooth latency.
+
+Expression calibration exposes actual EXP1/2 presence/position, explicit Start
+and Save. Save requires this session's calibration token and observed heel/toe
+travel. No physical expression pedal was attached; only absence behavior and
+simulated owned/full-sweep checks are qualified, NOT actual calibration travel.
+Preset metronome settings do not change global tempo mode: choose Preset mode on
+the pedal. Global tempo/MIDI, Looper transport, broader file/bulk/favorites/IR
+workflows and pure pedal UI block-selection following remain separate backlog.
+
+Native authorized new-spare tests confirmed block Scene participation A/B, complete
+clipboard preservation, footswitch name/momentary/removal, expression bypass and
+removal, metronome volume/sound/beat, local setlist creation/stored copy/move/delete.
+Each restored the complete own spare fingerprint; owner saved presets preserved.
+61QCPad/145helper Python tests and full browser suite pass, including both tablet
+sizes and absent calibration. See latest installation checkpoint for actual iPad
+control-path results; native tests alone do not imply physical-touch XCTest.
+
 ## Sources and method
 
 - [Neural DSP's current Quad Cortex 4.1.1 manual](https://neuraldsp.com/manual/quad-cortex), including **Cortex Control App**, The Grid, Parameter Editors, Virtual Device Presets, Expression Pedals, Gig View, Directory, I/O, MIDI and Device Settings.

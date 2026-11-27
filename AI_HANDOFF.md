@@ -1,3 +1,66 @@
+### Installation and delivery checkpoint — 0.6.0(22)
+
+Installed signed development22 on the M1 iPad Pro. Actual WKWebView DOM handlers
+through iPad BLE→Pi→QC USB passed block Scene bypass toggle/restore, native copy,
+empty-cell paste with complete native preservation readback, metronome and targeted
+librarian reads, and absent-pedal calibration disabled controls. Width1366/body1366.
+A subsequent independent native read matched complete original own-spare model,
+scene/expression/bypass/stomp/routing/metadata fingerprint WITHOUT repair writes.
+This is an actual on-device control-path test, not a physical-touch XCTest.
+Only test cleanup needed an explicit discard flag for authorized spare edits; app
+unsaved-change safeguards remain. Final build's code-signing/bundle validation and
+source-to-shipped web/engine byte comparisons passed. Pi deployed source hashes
+match; signed Mac0.4.4(9) packaged modules/startup smoke passed, NOT actual Mac USB.
+Both Latest Version copies fully SHA256-readback verified:
+- QCPad-iPad-0.6.0-build22-development.ipa:22496123bytes,
+  c6823d17ea8710dfbceca3fbfc37fa1ca7c06c2eb6c5cc900ec2529e13888728.
+- PedalBridge-Mac-0.4.4.zip:21649139bytes,
+  984f5d86baab0ab151ab0f3f363e8e5b01a42719122ae364df79cc03f3fee89c.
+Helper source pushed5782729. No TestFlight submission implied. Actual expression
+pedal sweep, global tempo/Looper and broader library parity remain unqualified or
+unimplemented as detailed below. iPad foreground sleep prevention remains enabled.
+
+## QCPad0.6.0(22) — local performance and library increment, 2026-11-27
+
+Adds **Bypass follows scenes beside the block power button**. This controls block
+on/off participation independently of individual parameter Scene assignments.
+Disabling retains the current on/off state in all eight Scenes. The qualified
+native update includes the COMPLETE keyed Model and ColBypass together; the flag
+alone was ignored by the pedal. EXP-bypass/Scene conflicts are rejected.
+
+Performance & Tools (header gear or Block tools) adds deep block clipboard into
+EMPTY cells, footswitch names/latching/momentary/removal, expression bypass
+pedal/mode/delay/invert/latch, and preset tempo/metronome controls/accent buttons.
+Clipboard preserves complete model parameters, Scene values, expression ranges
+and all bypass slots. Captures are explicitly excluded from Paste pending native
+first-save preservation qualification. Virtual momentary stomps restore original
+bypass on release with original preset/model context. Clipboard is connection-local.
+
+Directory → Library tools adds targeted native setlist browse/search, new user
+setlist, live Save As, stored preset move into an empty slot and stored preset
+delete with confirmation. Factory content/current loaded preset are protected.
+Empty-setlist deletion remains DISABLED: the native operation did not confirm;
+it was not retried. A test-only empty setlist may remain. No owner content was
+put there. Targeted256-slot File READ took32ms and subsequent grid read43ms in
+the native probe, avoiding a whole-file-tree flood. This is measured local USB,
+not a promised end-to-end Bluetooth latency.
+
+Expression calibration exposes actual EXP1/2 presence/position, explicit Start
+and Save. Save requires this session's calibration token and observed heel/toe
+travel. No physical expression pedal was attached; only absence behavior and
+simulated owned/full-sweep checks are qualified, NOT actual calibration travel.
+Preset metronome settings do not change global tempo mode: choose Preset mode on
+the pedal. Global tempo/MIDI, Looper transport, broader file/bulk/favorites/IR
+workflows and pure pedal UI block-selection following remain separate backlog.
+
+Native authorized new-spare tests confirmed block Scene participation A/B, complete
+clipboard preservation, footswitch name/momentary/removal, expression bypass and
+removal, metronome volume/sound/beat, local setlist creation/stored copy/move/delete.
+Each restored the complete own spare fingerprint; owner saved presets preserved.
+61QCPad/145helper Python tests and full browser suite pass, including both tablet
+sizes and absent calibration. See latest installation checkpoint for actual iPad
+control-path results; native tests alone do not imply physical-touch XCTest.
+
 ## 0.5.2(21) physical I/O delivered — 2026-11-27
 
 See TESTING for exact scope and qualification. Adds physical input/return gain,

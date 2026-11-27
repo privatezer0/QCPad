@@ -1,3 +1,36 @@
+## QCPad0.6.0(22) — local performance and library increment, 2026-11-27
+
+Adds **Bypass follows scenes beside the block power button**. This controls block
+on/off participation independently of individual parameter Scene assignments.
+Disabling retains the current on/off state in all eight Scenes. The qualified
+native update includes the COMPLETE keyed Model and ColBypass together; the flag
+alone was ignored by the pedal. EXP-bypass/Scene conflicts are rejected.
+
+Performance & Tools (header gear or Block tools) adds deep block clipboard into
+EMPTY cells, footswitch names/latching/momentary/removal, expression bypass
+pedal/mode/delay/invert/latch, and preset tempo/metronome controls/accent buttons.
+Clipboard preserves complete model parameters, Scene values, expression ranges
+and all bypass slots. Captures are explicitly excluded from Paste pending native
+first-save preservation qualification. Virtual momentary stomps restore original
+bypass on release with original preset/model context. Clipboard is connection-local.
+
+Directory → Library tools adds targeted native setlist browse/search, new user
+setlist, live Save As, stored preset move into an empty slot and stored preset
+delete with confirmation. Factory content/current loaded preset are protected.
+Empty-setlist deletion remains DISABLED: the native operation did not confirm;
+it was not retried. A test-only empty setlist may remain. No owner content was
+put there. Targeted256-slot File READ took32ms and subsequent grid read43ms in
+the native probe, avoiding a whole-file-tree flood. This is measured local USB,
+not a promised end-to-end Bluetooth latency.
+
+Expression calibration exposes actual EXP1/2 presence/position, explicit Start
+and Save. Save requires this session's calibration token and observed heel/toe
+travel. No physical expression pedal was attached; only absence behavior and
+simulated owned/full-sweep checks are qualified, NOT actual calibration travel.
+Preset metronome settings do not change global tempo mode: choose Preset mode on
+the pedal. Global tempo/MIDI, Looper transport, broader file/bulk/favorites/IR
+workflows and pure pedal UI block-selection following remain separate backlog.
+
 QCPad0.5.2 adds physical input/output/headphone and USB settings with a dedicated
 I/O popup. Source-defined units, complete native readback and restoration checks
 cover these controls; see TESTING.md for exact coverage and remaining limitations.
@@ -11,7 +44,7 @@ subset of Cortex Control; cloud/account services are outside this project's scop
 # QCPad
 
 Independent iPad editor for Neural DSP Quad Cortex, inspired by Cortex Control.
-**QCPad 0.5.0 (19)** offers a saved choice of **PedalBridge** or **Direct USB**.
+**QCPad 0.6.0 (22)** offers a saved choice of **PedalBridge** or **Direct USB**.
 
 ## Desktop feature coverage
 

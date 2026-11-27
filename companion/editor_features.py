@@ -4,7 +4,7 @@ from pyquadcortex.protocol import values
 
 class FeatureRejected(ValueError):pass
 
-ACTIONS={'undo','redo','sceneLabel','sceneColor','sceneCopy','sceneSwap','sceneMode','expression','laneParameter','split','routing','globalEQ','globalEQSet','globalEQBypass','physicalIO','physicalIOSet'}
+ACTIONS={'undo','redo','sceneLabel','sceneColor','sceneCopy','sceneSwap','sceneMode','expression','laneParameter','split','routing','globalEQ','globalEQSet','globalEQBypass','physicalIO','physicalIOSet','blockScene','copyBlock','pasteBlock','clipboard','stompConfig','unassign','expressionBypass','performanceInfo','tempoParameter','tempoBeat','libraryBrowse','libraryCreate','libraryDeleteFolder','libraryMove','libraryDelete','calibrationState','calibrationStart','calibrationSave'}
 ATOMIC={'parameter','bypass','sceneMode','expression'}
 
 def fingerprint(engine):
@@ -64,6 +64,12 @@ def scene_number(value):
 
 def command(engine,b):
  action=b['action']
+ from companion import calibration
+ if action in calibration.ACTIONS:return calibration.command(engine,b)
+ from companion import library_features
+ if action in library_features.ACTIONS:return library_features.command(engine,b)
+ from companion import advanced_features
+ if action in advanced_features.ACTIONS:return advanced_features.command(engine,b)
  if action in ('physicalIO','physicalIOSet'):
   from companion.physical_io import command as io_command
   return io_command(engine,b)
