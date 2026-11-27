@@ -40,13 +40,13 @@ def dispatch(action,payload):
   elif action=='captures':result=backend.captures()
   elif action=='command':
    with backend.lock:
-    operation=body.get('action');writes={'twoTrackControl','presetFileImport','irAssign','looperControl','libraryFavorite','calibrationStart','calibrationSave','libraryCreate','libraryDeleteFolder','libraryMove','libraryCopy','libraryRename','libraryBatchStep','libraryDelete','blockScene','pasteBlock','stompConfig','unassign','expressionBypass','tempoParameter','tempoBeat','physicalIOSet','globalEQSet','globalEQBypass','laneParameter','split','undo','redo','sceneLabel','sceneColor','sceneCopy','sceneSwap','sceneMode','expression','scene','parameter','bypass','model','remove','move','assign','capture','routing','save','recall','tap','tempo','tuner','mode','gigView'}
+    operation=body.get('action');writes={'captureCreateFolder','captureMove','captureCopy','twoTrackControl','presetFileImport','captureAssign','irAssign','looperControl','libraryFavorite','calibrationStart','calibrationSave','libraryCreate','libraryDeleteFolder','libraryMove','libraryCopy','libraryRename','libraryBatchStep','libraryDelete','blockScene','pasteBlock','stompConfig','unassign','expressionBypass','tempoParameter','tempoBeat','physicalIOSet','globalEQSet','globalEQBypass','laneParameter','split','undo','redo','sceneLabel','sceneColor','sceneCopy','sceneSwap','sceneMode','expression','scene','parameter','bypass','model','remove','move','assign','capture','routing','save','recall','tap','tempo','tuner','mode','gigView'}
     if operation in writes:
      if not backend.snapshot.get('connected'):raise ValueError('Direct Quad Cortex USB is not connected.')
      if getattr(backend,'blocked',False) and not (operation=='tuner' and body.get('shown') is False):raise ValueError('An edit is unconfirmed. Refresh before editing again.')
      backend.refresh();context=body.get('context') or {};current=backend.snapshot
      if (context.get('connection'),context.get('folder'),context.get('position'),context.get('scene'))!=(current.get('_connectionID'),current.get('folder'),current.get('position'),current.get('scene')):raise ValueError('USB preset, scene or connection changed. Refresh before editing.')
-     if operation in {'twoTrackControl','irAssign','looperControl','blockScene','pasteBlock','unassign','expressionBypass','sceneMode','expression','parameter','bypass','model','remove','move','assign','capture'}:
+     if operation in {'twoTrackControl','captureAssign','irAssign','looperControl','blockScene','pasteBlock','unassign','expressionBypass','sceneMode','expression','parameter','bypass','model','remove','move','assign','capture'}:
       block=next((c for r in current['rows'] for c in r['cells'] if c['row']==body.get('row') and c['col']==body.get('col')),None)
       if context.get('model')!=(block or {}).get('id',0):raise ValueError('Selected block changed. Refresh before editing.')
       if operation in ('parameter','sceneMode','expression'):

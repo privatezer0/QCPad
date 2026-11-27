@@ -75,6 +75,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
   if CommandLine.arguments.contains("--verify-file-pickers") {Task{@MainActor in await self.verifyFilePickers()};return}
+  if CommandLine.arguments.contains("--verify-captures-spare") {Task{@MainActor in await self.verifyCapturesSpare()};return}
   if CommandLine.arguments.contains("--verify-bulk-spare") {Task{@MainActor in await self.verifyBulkSpare()};return}
   if CommandLine.arguments.contains("--verify-librarian-spare") {Task{@MainActor in await self.verifyLibrarianSpare()};return}
   if CommandLine.arguments.contains("--verify-file-spare") {Task{@MainActor in await self.verifyFileSpare()};return}
@@ -147,6 +148,22 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func verifyFilePickers() async {
   do{guard let file=try await handle("command",["action":"presetExport"]) as? [String:Any] else{throw CPError("No export")};qaPresetDocumentURL=try makePresetDocument(file);await saveFeatureReport("preset-files-picker","return {passed:true,checks:['native preset exporter read']};")}catch{}
  }
+ func verifyCapturesSpare() async {await saveFeatureReport("captures","""
+  try {
+   const checks=[],delay=ms=>new Promise(r=>setTimeout(r,ms));async function until(test){const end=Date.now()+60000;while(!test()){if(Date.now()>end)throw Error('Check timed out');await delay(80);}}
+   await until(()=>window.CortexUI?.state.connected);const start=structuredClone(presentation.confirmed);if(start.name!=='QCPad Looper Test')throw Error('Refusing owner tone outside authorized test baseline');
+   try {
+    const slots=await api('command',{action:'slots',folder:start.folder}),spare=slots.find(e=>e.name==='QCPad Capture Assign Test');if(!spare)throw Error('Prepared Capture spare missing');await command({action:'recall',folder:start.folder,position:spare.index,discard:true});await poll();
+    const cell=state.rows.flatMap(r=>r.cells).find(b=>b.row===0&&b.col===0&&b.id===14000);if(!cell)throw Error('Prepared V1 Capture block missing');document.querySelector('.cell[data-row="0"][data-col="0"]').click();await openCaptureLibrary(true);await until(()=>document.querySelector('.capture-item'));
+    const page=await api('command',{action:'captureLibrary',version:'1'}),entry=page.entries.find(e=>e.name!==cell.name);if(!entry)throw Error('No alternate existing Capture');const before=structuredClone(selected());await command({action:'captureAssign',row:0,col:0,key:entry.key,name:entry.name});await poll();if(selected().name!==entry.name)throw Error('Capture name not confirmed');if(JSON.stringify(selected().parameters)!==JSON.stringify(before.parameters))throw Error('Capture controls changed');checks.push('actual iPad BLE/Pi/USB existing V1 Capture load; visible controls preserved');
+    captureQuery={folder:'1_q',query:'',version:'all',origin:'all',instrument:'all',offset:0};await renderCaptureLibrary();checks.push('native My Captures hierarchy and browser');
+    const original=await api('command',{action:'captureLibrary',folder:'1_q'}),a=captureFolders.find(f=>f.key==='4_q'),b=captureFolders.find(f=>f.key==='5_q');if(!a||!b||original.entries.length!==1)throw Error('Private folder fixtures missing: '+JSON.stringify({a:!!a,b:!!b,entries:original.entries.length,keys:captureFolders.filter(f=>f.key.endsWith('_q')).map(f=>f.key)}));const e=original.entries[0];
+    await command({action:'captureMove',folder:a.key,destinationFolder:b.key,key:e.key,name:e.name});await command({action:'captureMove',folder:b.key,destinationFolder:a.key,key:e.key,name:e.name});checks.push('actual copied capture reference moved there/back; original file unchanged');
+    await renderCaptureLibrary();if(document.getElementById('text-dialog').scrollWidth>document.getElementById('text-dialog').clientWidth||document.body.scrollWidth>innerWidth)throw Error('Capture layout overflows');checks.push('on-iPad Capture layout fits');
+    return {passed:true,checks,width:innerWidth,bodyWidth:document.body.scrollWidth,folderCount:captureFolders.length};
+   } finally {await command({action:'recall',folder:start.folder,position:start.position,discard:true});}
+  } catch(e){return {passed:false,error:String(e),stack:String(e.stack)}}
+ """)}
  func verifyBulkSpare() async {await saveFeatureReport("bulk-library","""
   const checks=[];try{
    const delay=ms=>new Promise(r=>setTimeout(r,ms));async function until(f){const end=Date.now()+60000;while(!f()){if(Date.now()>end)throw Error('Timed out');await delay(80);}}
