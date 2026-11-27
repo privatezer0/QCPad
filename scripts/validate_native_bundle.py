@@ -3,6 +3,9 @@ import pathlib,sys,plistlib,subprocess
 app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
 assert (app/'Frameworks/Python.framework/Python').is_file(),'Linked Python runtime must be embedded'
 assert (app/'engine/entry.py').is_file(),'Direct editor engine is missing'
+if int(info['CFBundleVersion'])>=26:
+ assert (app/'engine/companion/bulk_library.py').is_file(),'Bulk librarian engine missing'
+ assert (app/'web/bulk-library.js').is_file(),'Bulk librarian UI missing'
 if int(info['CFBundleVersion'])>=24:
  for module in ('two_track.py','preset_files.py'):assert (app/'engine/companion'/module).is_file(),'File/track engine missing'
  assert (app/'web/preset-files.js').is_file(),'Preset file UI missing'

@@ -1,3 +1,69 @@
+## QCPad 0.8.0 (26) — preset names and bulk librarian
+
+Library rows now have **Rename**. This changes a saved preset name in place with
+one native File UPDATE, preserving the freshly read ProductData fields. Complete
+other listings, instrument/metadata readback and automatic Favorites-reference
+rename are checked. The current loaded preset must be changed away from before
+renaming, moving or deleting it, protecting live unsaved edits. Factory content,
+invalid names, duplicate names and stale entries are rejected before writes.
+
+Checkboxes select up to32 presets from one setlist. **Rename selected** supports
+numbered names in either order, literal find/replace and prefix/suffix. Bulk Copy,
+Move, Favorite, Unfavorite and Delete have previews. Copy/Move choose a user setlist
+and a starting empty slot; occupied slots are skipped, and complete capacity/name
+checks run before the first write. Copy explicitly loads saved sources and opens
+the resulting copies; current unsaved edits require confirmation. Copy preserves
+native preset content and instrument tags, not referenced asset audio files.
+
+Each batch has a connection-local, ten-minute preview token and ordered single-use
+steps. Each step rechecks source identity, destination and the complete live-tone
+fingerprint/position/Scene/dirty state. One confirmed preset operation runs per
+request, so Stop acts after the in-flight action. Closing a preview sends no write;
+closing while running stops further steps. Partial completion is reported and
+retained; batches are NOT atomic or automatically rolled back. An uncertain write
+is never replayed. Reconnect invalidates the plan. Refresh/review after an error.
+
+Native new empty spares passed rename/back with full preset content and instrument,
+favorited rename with automatic reference update, all two-item bulk actions,
+complete copy fingerprints and tag preservation, other listings and restoration.
+Original full live tone, exact own stopped Looper runtime and empty Favorites were
+unchanged.107QCPad/193helper Python and full browser suite pass, including two tablet
+sizes, preview-only behavior, an in-flight Stop, partial failure, token replay,
+stale entries/tone, occupied destinations, dirty copies and name validation.
+2Track stays disabled; empty-setlist deletion and IR/capture file management remain
+unqualified/separate backlog. No cloud or studio audio/network/firmware changes.
+Final physical iPad/install checkpoint follows below.
+
+### Final physical iPad/delivery checkpoint — 2026-11-27
+
+Signed0.8.0(26) installed. Actual iPad DOM controls→BLE/Pi/QC passed single stored
+rename/back, checkbox selection/two-item prefix rename/preview/ordered confirmation,
+find-replace restoration and closing Delete preview with zero deletions. Native
+independent readback then verified BOTH whole source presets and instrument tags,
+deleted ONLY the exact two own source spares, and confirmed all original saved
+entries, original whole live tone, empty Favorites and exact stopped Looper runtime
+unchanged. Existing own empty lab remains empty; no new lab this increment.
+No physical-touch XCTest or original empty-buffer restoration is claimed: own
+prior test loop remains stopped7328frames/history5 with modifiers off.
+
+107QCPad/193helper Python,14pure-protobuf batch tests and full browser suite pass.
+Synthetic held-response Stop confirms only the in-flight step completes; uncertain
+second-step failure retains the first confirmed result without replay. Actual
+native two-item rename/favorite/rename-back/unfavorite/copy/move/delete all pass,
+including full copied content and instrument1/2. Metadata/favorite-reference rename
+uses the measured complete fresh ProductData update; no arbitrary path/message API.
+Browser1024×768 screenshot inspected: library dialog596.9px high, no horizontal or
+outer vertical overflow; preset list scrolls internally. Normal actual Pro launch
+connected/awake1366×999 with body matching viewport. Embedded web/engine bytes,
+changed deployed Pi hashes and frozen Mac code match final source. Signed Mac
+0.4.8(13) and extracted ZIP signature/startup smoke pass; no actual Mac QC USB test.
+No cloud/TestFlight, studio audio/network/firmware/Pi repairs or stopped DHCP.
+Both Latest Version mirrors full SHA256-readback verified:
+
+- QCPad-iPad-0.8.0-build26-development.ipa: 22568140 bytes; `a5b2183fad078681b108d64b1c4529a52f0cece3cac2c1dcc1ab8c8f5c3b3d95`.
+- PedalBridge-Mac-0.4.8.zip: 21688139 bytes; `142a120a7926de3b45a8c180a58e1de8e88cb0042df565e863ffe8414d19f696`.
+
+
 ## QCPad 0.7.1 (25) — stored preset copy and librarian organization
 
 Directory → Library tools adds **Copy…** with a user-setlist/empty-slot/name picker.

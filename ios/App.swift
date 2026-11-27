@@ -75,6 +75,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
   if CommandLine.arguments.contains("--verify-file-pickers") {Task{@MainActor in await self.verifyFilePickers()};return}
+  if CommandLine.arguments.contains("--verify-bulk-spare") {Task{@MainActor in await self.verifyBulkSpare()};return}
   if CommandLine.arguments.contains("--verify-librarian-spare") {Task{@MainActor in await self.verifyLibrarianSpare()};return}
   if CommandLine.arguments.contains("--verify-file-spare") {Task{@MainActor in await self.verifyFileSpare()};return}
   if CommandLine.arguments.contains("--verify-two-track-spare") {Task{@MainActor in await self.verifyTwoTrackSpare()};return}
@@ -146,6 +147,24 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func verifyFilePickers() async {
   do{guard let file=try await handle("command",["action":"presetExport"]) as? [String:Any] else{throw CPError("No export")};qaPresetDocumentURL=try makePresetDocument(file);await saveFeatureReport("preset-files-picker","return {passed:true,checks:['native preset exporter read']};")}catch{}
  }
+ func verifyBulkSpare() async {await saveFeatureReport("bulk-library","""
+  const checks=[];try{
+   const delay=ms=>new Promise(r=>setTimeout(r,ms));async function until(f){const end=Date.now()+60000;while(!f()){if(Date.now()>end)throw Error('Timed out');await delay(80);}}
+   const button=label=>[...document.querySelectorAll('#text-content button')].find(b=>b.textContent===label),aria=label=>[...document.querySelectorAll('#text-content button')].find(b=>b.getAttribute('aria-label')===label);const change=(element,value)=>{element.value=value;element.dispatchEvent(new Event('input'));element.dispatchEvent(new Event('change'));};
+   await until(()=>window.CortexUI?.state.connected);const start=structuredClone(presentation.confirmed);if(start.name!=='QCPad Looper Test')throw Error('Refusing a tone outside the authorized spare');
+   try{
+    await openLibrarian(start.folder);const sources=libraryData.entries.filter(e=>e.name.startsWith('QCPad Bulk Source '));if(sources.length!==2)throw Error('Need exactly two prepared source spares');sources.sort((a,b)=>a.index-b.index);
+    async function renameOne(oldName,newName){aria('Rename '+oldName).click();await until(()=>document.querySelector('[aria-label="New preset name"]'));change(document.querySelector('[aria-label="New preset name"]'),newName);button('Save preset name').click();await until(()=>libraryData.entries.some(e=>e.name===newName)&&aria('Rename '+newName)&&!commandInFlight);}
+    const temporary='QCPad iPad Rename '+String(Date.now()).slice(-6);await renameOne(sources[0].name,temporary);await renameOne(temporary,sources[0].name);checks.push('actual iPad stored rename and rename-back');
+    async function select(names){librarySelection.clear();await openLibrarian(start.folder);for(const name of names){const input=[...document.querySelectorAll('.library-check')].find(e=>e.getAttribute('aria-label')==='Select '+name);if(!input)throw Error('Missing prepared source');input.click();}}
+    async function renameBatch(names,method,values){await select(names);button('Rename selected').click();await until(()=>document.querySelector('[aria-label="Rename method"]'));change(document.querySelector('[aria-label="Rename method"]'),method);for(const [label,value]of values)change(document.querySelector('[aria-label="'+label+'"]'),value);button('Preview changes').click();await until(()=>document.querySelector('.batch-preview-list')&&button('Apply to 2 presets'));if(document.querySelectorAll('.batch-preview-list li').length!==2)throw Error('Wrong preview count');button('Apply to 2 presets').click();await until(()=>button('Done')&&!button('Done').hidden);if(document.querySelector('[aria-label="Bulk progress"]').value!==2)throw Error(document.querySelector('.library-batch-plan [role="status"]').textContent);button('Done').click();await until(()=>document.querySelector('.library-items')&&!commandInFlight);}
+    await renameBatch(sources.map(e=>e.name),'affix',[['Prefix','TEST ']]);checks.push('actual multi-select prefix rename, preview and two confirmed steps');
+    await renameBatch(sources.map(e=>'TEST '+e.name),'replace',[['Find text','TEST '],['Replace with','']]);checks.push('actual find/replace batch restored original names');
+    await select(sources.map(e=>e.name));button('Delete selected').click();await until(()=>button('Preview changes'));button('Preview changes').click();await until(()=>button('Delete 2 presets'));const token=libraryBatchFlow.token;$('text-dialog').close();await delay(300);const cancelled=await api('command',{action:'libraryBatchState',token});if(cancelled.phase!=='cancelled'||cancelled.completed!==0)throw Error('Preview cancel not clean');checks.push('closing Delete preview sent no deletion');
+    return {passed:true,checks,width:innerWidth,bodyWidth:document.body.scrollWidth};
+   }finally{await chain.catch(()=>{});await command({action:'recall',folder:start.folder,position:start.position,discard:true});}
+  }catch(e){return {passed:false,checks,error:String(e),stack:String(e.stack)}}
+  """)}
  func verifyLibrarianSpare() async {await saveFeatureReport("librarian-copy","""
   const checks=[];try{
    const delay=ms=>new Promise(r=>setTimeout(r,ms));async function until(f){const end=Date.now()+45000;while(!f()){if(Date.now()>end)throw Error('Timed out');await delay(80);}}
