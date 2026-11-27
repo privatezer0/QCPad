@@ -70,6 +70,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  }
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
+  if CommandLine.arguments.contains("--verify-looper-spare") {Task{@MainActor in await self.verifyLooperSpare()};return}
   if CommandLine.arguments.contains("--verify-advanced-spare") {Task{@MainActor in await self.verifyAdvancedSpare()};return}
   if CommandLine.arguments.contains("--verify-routing-spare") {Task{@MainActor in await self.verifyRoutingSpare()};return}
   if CommandLine.arguments.contains("--verify-usb-fallback") {
@@ -108,6 +109,49 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   #endif
  }
  #if DEBUG
+ func verifyLooperSpare() async {
+  let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+  try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+  do {
+   let result=try await web.callAsyncJavaScript("""
+    const checks=[];try {
+     const delay=ms=>new Promise(r=>setTimeout(r,ms));
+     async function until(test,seconds=40){const end=Date.now()+seconds*1000;while(!test()){if(Date.now()>end)throw Error('Check timed out');await delay(60);}}
+     await until(()=>window.CortexUI?.state.connected);
+     const start=structuredClone(presentation.confirmed);
+     if(start.name!=='QCPad Looper Test')throw Error('Refusing a preset outside the authorized new spare');
+     const block=start.rows.flatMap(r=>r.cells).find(b=>b.id===27000);if(!block)throw Error('Own spare has no Looper X');
+     const settled=async()=>{await chain;await until(()=>!commandInFlight&&!presentation.pending.length&&!looperBusy);};
+     const favorites=await api('command',{action:'librarySpecial',kind:'favorites'});
+     if(favorites.entries.some(e=>e.folder===start.folder&&e.name===start.name))throw Error('Spare already favored; refuse to alter existing favorite');
+     let original=null;
+     try {
+      selectCell(block.row,block.col);await settled();await openLooper();original=structuredClone(looperValue);
+      if(original.state!==1||original.waiting)throw Error('Runtime is not the qualified stopped test baseline');
+      const button=name=>[...document.querySelectorAll('.looper-switch')].find(b=>b.textContent===name);
+      if(original.length){button('Play').click();await until(()=>!looperBusy&&looperValue.state===2,8);button('Stop').click();await until(()=>!looperBusy&&looperValue.state===1,8);checks.push('actual iPad Play/Stop on own test loop');}
+      else if(!original.recordMomentary){button('Record').click();await until(()=>!looperBusy&&looperValue.state===5,8);button('Record').click();await until(()=>!looperBusy&&looperValue.state===1,8);checks.push('actual iPad Record arm/cancel');}
+      button('Half Speed').click();await until(()=>!looperBusy&&looperValue.half!==original.half,8);
+      button('Half Speed').click();await until(()=>!looperBusy&&looperValue.half===original.half,8);checks.push('actual Half Speed toggle and restore');
+      document.getElementById('text-dialog').close();await openLibrarian(start.folder);
+      const favorite=[...document.querySelectorAll('.library-item button')].find(b=>b.getAttribute('aria-label')==='Favorite '+start.name);if(!favorite)throw Error('Favorite button missing');favorite.click();await settled();
+      await openLibrarySpecial('favorites');const row=[...document.querySelectorAll('.library-special-item')].find(r=>r.firstChild.textContent.includes(start.name));if(!row)throw Error('Favorite not read back');row.lastChild.click();await until(()=>document.getElementById('text-title').textContent==='FAVORITES'&&document.querySelector('.library-items')&&![...document.querySelectorAll('.library-special-item')].some(r=>r.firstChild.textContent.includes(start.name)));await settled();
+      const after=await api('command',{action:'librarySpecial',kind:'favorites'});const canonical=x=>JSON.stringify(x.entries.map(e=>[e.name,e.folder,e.folderName,!!e.factory]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))));if(canonical(after)!==canonical(favorites))throw Error('Original favorites list differs ('+favorites.entries.length+'/'+after.entries.length+')');checks.push('actual librarian Favorite add/remove and full list restore');
+      await openLibrarySpecial('recents');checks.push('actual Recents read');await openIRLibrary();checks.push('actual IR library read');
+      return {passed:true,checks,width:innerWidth,bodyWidth:document.body.scrollWidth};
+     }finally {
+      stopLooper();const live=await api('command',{action:'looperState'});
+      if(live.state===5)await command({action:'looperControl',control:'record',row:live.row,col:live.col,loopSignature:live.signature});
+      if(original){const current=await api('command',{action:'looperState'});if(current.half!==original.half)await command({action:'looperControl',control:'half',row:current.row,col:current.col,loopSignature:current.signature});}
+      const current=await api('command',{action:'librarySpecial',kind:'favorites'});if(current.entries.some(e=>e.folder===start.folder&&e.name===start.name))await command({action:'libraryFavorite',folder:start.folder,index:start.position,name:start.name,favorite:false});
+      await command({action:'recall',folder:start.folder,position:start.position,discard:true});
+     }
+    }catch(e){return {passed:false,checks,error:String(e),stack:String(e.stack)}}
+    """,arguments:[:],in:nil,contentWorld:.page)
+   var report=result as? [String:Any] ?? [:];report["build"]=Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion");report["date"]=ISO8601DateFormatter().string(from:Date())
+   try JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent("looper-controls.json"))
+  }catch{try? error.localizedDescription.write(to:folder.appendingPathComponent("looper-controls-error.txt"),atomically:true,encoding:.utf8)}
+ }
  func verifyAdvancedSpare() async {
   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
   try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)

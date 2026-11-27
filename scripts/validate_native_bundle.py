@@ -3,6 +3,9 @@ import pathlib,sys,plistlib,subprocess
 app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
 assert (app/'Frameworks/Python.framework/Python').is_file(),'Linked Python runtime must be embedded'
 assert (app/'engine/entry.py').is_file(),'Direct editor engine is missing'
+if int(info['CFBundleVersion'])>=23:
+ for module in ('looper_features.py','ir_features.py'):assert (app/'engine/companion'/module).is_file(),'Looper/library engine missing'
+ assert (app/'web/looper.js').is_file(),'Looper panel missing'
 if int(info['CFBundleVersion'])>=22:
  for module in ('advanced_features.py','library_features.py','calibration.py'):assert (app/'engine/companion'/module).is_file(),'Advanced editor engine missing'
  for module in ('advanced.js','librarian.js'):assert (app/'web'/module).is_file(),'Advanced editor UI missing'

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node --check web/app.js && node tests/ui.cjs && node tests/sync-touch.cjs && node tests/discovery.cjs && node tests/performance.cjs && node tests/responsiveness.cjs && node tests/editor-controls.cjs && node --check web/eq.js && node tests/routing-eq.cjs && node --check web/io.js && node tests/physical-io.cjs && node --check web/advanced.js && node --check web/librarian.js && node tests/advanced-ui.cjs",
+    "test": "node --check web/app.js && node tests/ui.cjs && node tests/sync-touch.cjs && node tests/discovery.cjs && node tests/performance.cjs && node tests/responsiveness.cjs && node tests/editor-controls.cjs && node --check web/eq.js && node tests/routing-eq.cjs && node --check web/io.js && node tests/physical-io.cjs && node --check web/advanced.js && node --check web/librarian.js && node tests/advanced-ui.cjs && node --check web/looper.js && node tests/looper-library.cjs",
     "test:ui": "node tests/ui.cjs"
   },
   "devDependencies": {

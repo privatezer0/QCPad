@@ -1,3 +1,73 @@
+### Installed and delivered checkpoint — 0.6.1(23)
+
+Final actual iPad DOM-handler→BLE→Pi→QC USB checks passed: Play/Stop on the own
+known test buffer, Half Speed on/off restoration, own Favorite add/remove with
+canonical complete original-list comparison, Recents and IR library reads.
+Width1366/body1366. Independent native inspection then confirmed the complete own
+spare fingerprint, original Favorites count0 and safely stopped runtime with
+Half/Reverse/One Shot off. Runtime still retains103808test frames/history2; no
+claim of original empty-buffer restoration. This is on-device control-path proof,
+not a physical-touch XCTest. Normal launch/foreground awake policy retained.
+
+Pi deployed source and signed Mac0.4.5(10) startup/module packaging checks pass.
+Current built web/engine byte-match source, signed bundle validator passes. Actual
+Mac USB and full direct iPad USB remain separate/unqualified. Both Latest Version
+folders were fully SHA256-readback verified before superseding affected installers:
+- QCPad-iPad-0.6.1-build23-development.ipa:22507426bytes,
+  7e686cbfa0d9d5a8e2e16f9cb24b5046d176d6110d1aa034e3f4d2f9af16e823.
+- PedalBridge-Mac-0.4.5.zip:21661427bytes,
+  4f4812ec675a3c55eb1a7b3cebd583431330c737996de241479790e39721e45e.
+No TestFlight, firmware, studio audio/network or Pi repair actions. No text needed.
+
+## Looper X / Favorites / Recents / IR browser — QCPad0.6.1(23), 2026-11-27
+
+Open the header gear → **Looper X**, or select a Looper X block and use its new
+Looper X button. The live panel has Record/Overdub, Play/Stop, Undo/Redo,
+Duplicate/Re-loop, One Shot, Half Speed and Reverse. Record honors the preset's
+Toggle/Momentary mode; momentary release is a separate bounded named command.
+Status/progress come from native Looper messages. Empty-buffer operations are
+protected; Half Speed may be set before recording. State9 was measured as active
+Duplicate; pending cycle transitions have an explicit waiting display. No fake
+Clear command and no uncertain-write replay. Punch In/Out and 2-Track Looper
+transport are not enabled by this increment. Existing generic Looper parameter
+controls remain available through Looper parameters.
+
+Directory → Library tools now has Setlists, Favorites, Recents and IR library
+navigation, native Favorites add/remove and search. Loading a special-list item
+resolves its exact native folder and fresh slot; duplicate names are rejected
+instead of guessing. Favorites edits are idempotent and confirmed against the
+native list. Existing factory/current-preset/empty-destination protections remain.
+IR browser offers only native loadable keys, with two-slot assignment on known
+IR Loader models. A full keyed Model+Bypass update preserves other model/Scene/EXP
+settings. The hardware has NO loadable IRs, so actual IR assignment is NOT hardware
+qualified; synthetic preservation/stale-reference tests and real empty-library
+read are qualified. No filesystem-path injection, upload/import, bulk, cloud,
+account or full file-backup implementation is implied.
+
+USB MIDI is limited to named controls with finite values and the chosen QC's
+physical USB endpoint. Linux previously closed its nonblocking raw MIDI fd without
+draining; new code drains the exact endpoint with the Linux asound.h output-stream
+ioctl before close. Three successive native Play/Stop cycles then passed. Mac
+CoreMIDI and experimental direct iPad transport get the same named-control table;
+actual hardware qualification is Pi USB, not an actual Mac/direct-iPad USB claim.
+
+Native spare tests: verified a new empty slot, copied tone privately/safely, Looper
+X modes, Record arm/cancel, actual short test recording/playback, Reverse, One Shot,
+Half Speed, Undo/Redo and Duplicate queued/active status. Original Favorites list
+restored after own spare favorite add/remove; actual Recents and empty IR reads.
+Full own-spare effect/parameter/Scene/EXP/bypass/assignment/routing/metadata fingerprint
+restored. A short test recording remains STOPPED in volatile Looper memory: removing
+and recalling the block and cancelling a new arm did NOT erase its history. Do NOT
+claim original empty runtime buffer restoration. No owner loop audio existed before
+tests; no owner recording was overwritten. Do not power-cycle the pedal unattended
+or invent a Clear MIDI command to hide this limitation.
+
+75QCPad/161helper Python checks and full browser suite pass at1024×768/1366×999,
+including implicit native grid/parameter indexes, momentary pointer-release,
+queued Duplicate, active Duplicate Stop, stale signatures, native favorites,
+ambiguous names and IR references. Exact final on-device/installer evidence follows.
+Official behavior/reference: [Neural DSP Quad Cortex4.1.1 manual](https://neuraldsp.com/manual/quad-cortex), Looper X, MIDI CC48–61 and Directory sections.
+
 ### Installation and delivery checkpoint — 0.6.0(22)
 
 Installed signed development22 on the M1 iPad Pro. Actual WKWebView DOM handlers
