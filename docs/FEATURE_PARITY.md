@@ -1,0 +1,129 @@
+# Cortex Control parity audit
+
+Reviewed 2026-11-27 08:40 PST. QCPad **0.4.3 (18)** source baseline `b1425d6`;
+PedalBridge `b2f0092`. This is a documentation/source audit, not a new hardware
+qualification or an implementation of the missing features. No pedal writes,
+firmware updates, network changes or new app installation were performed.
+
+QCPad is a working subset of the desktop editor, **not functional parity**.
+Similar-looking buttons are insufficient evidence of matching behavior. Existing
+low-level pyquadcortex methods also do not constitute a QCPad feature until the
+UI, typed command boundary, validation and appropriate hardware tests exist.
+
+## Sources and method
+
+- [Neural DSP's current Quad Cortex 4.1.1 manual](https://neuraldsp.com/manual/quad-cortex), including **Cortex Control App**, The Grid, Parameter Editors, Virtual Device Presets, Expression Pedals, Gig View, Directory, I/O, MIDI and Device Settings.
+- [Official CorOS/Cortex Control 4.1.0 release notes](https://neuraldsp.com/quad-cortex-updates/coros-and-cortex-control-4-1-0-are-now-available), especially Device Presets, dual footswitch functions, Favorites/Recents and multi-device management.
+- Current shipped UI (`web/index.html`, `web/app.js`), normalized state (`companion/model.py`), command engine (`companion/backend.py`), native host and helper allowlists. Historical/unused code and vendored client methods are not counted as implemented app functionality.
+
+Statuses: **Implemented** means a reachable current workflow, not universal hardware
+qualification; **Partial** means a reachable subset or behavior mismatch;
+**Missing** means no corresponding shipped workflow; **Unqualified** means source
+exists but the required hardware proof is absent. Rows are feature families, not
+an equal-weight completion score. Scene and library terms below follow the
+manual; findings and priorities are this audit's source-based assessment.
+
+## Feature inventory
+
+| Area | Function | Status | Current QCPad finding | Evidence |
+|---|---|---|---|---|
+| Grid | Four-by-eight grid | Implemented | Current view renders 32 cells, occupied models and selection. | [web/app.js:65](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L65) |
+| Grid | Model browsing and search | Partial | Live catalog and category browsing work. Search stays in the chosen category; typing at the category root forces AMP. | [web/app.js:82](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L82) |
+| Grid | Category parity | Partial | Generic categorizer folds unrecognized families into UTILITY; no dedicated plugin, MORPH or IR Loader taxonomy. This does not prove the models themselves are absent. | [companion/model.py:6](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/model.py#L6) |
+| Grid | Model insertion, replacement and removal | Implemented | Typed model/remove operations are exposed; visible catalog membership and context are checked. | [companion/backend.py:131](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/backend.py#L131) |
+| Grid | Ordinary numeric parameters and bypass | Implemented | Paged numeric controls and bypass reach the checked backend. This is not every parameter type. | [web/app.js:87](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L87) |
+| Grid | Dropdowns, switches and exact number entry | Partial | All exposed parameters render as continuous range inputs. Dynamic choice writes require integral indices; there are no proper choice widgets or model-parameter number entry. | [web/app.js:88](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L88) |
+| Grid | Text/file parameters and specialized editors | Missing | String parameters are skipped. No dedicated cab microphone/IR, custom-device or Looper panel; generic knobs are not full editor parity. | [companion/model.py:29](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/model.py#L29) |
+| Grid | Single-block moves and swaps | Partial | Full same-row swaps are qualified. Exchanging across two different full rows still needs an empty cell. Multi-block moves and replace modifier are absent. | [companion/backend.py:160](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/backend.py#L160) |
+| Grid | Undo and redo | Missing | No user undo/redo commands or controls. Reverting a rejected preview is not native undo. | [web/app.js:20](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L20) |
+| Grid | Block copy/paste and multi-selection | Missing | Selection holds one cell; there is no block clipboard or multi-selection workflow. | [web/app.js:64](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L64) |
+| Grid | Pinned/favorite models and audition cycling | Missing | No pin/unpin or audition controls; model selection sends an immediate replacement command. | [web/app.js:82](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L82) |
+| Routing | Input/output source selection | Partial | Per-row source/destination selectors are exposed. These do not edit the input gate or output strip. | [web/app.js:129](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L129) |
+| Routing | Splitter and mixer editors | Missing | Normalized rows omit splitter/mixer data, and the grid has no split/mix tokens or parameter editors. Native moves can create a branch but cannot edit it through the UI. | [companion/model.py:45](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/model.py#L45) |
+| Routing | Input gate and lane output strips | Missing | No gate/gain or lane volume/pan/mute/solo editors. | [web/app.js:129](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L129) |
+| Routing | Side-chain selection | Partial | Numeric/dynamic parameters may appear through the generic renderer; no dedicated source UI or visual connection representation. | [companion/model.py:34](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/model.py#L34) |
+| Scenes | Recall existing scenes | Implemented | A-H recalls, names/colors in Gig View and incoming active-scene state are exposed. | [web/app.js:63](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L63) |
+| Scenes | Assign/unassign parameters to scenes | Missing | sceneMode is read into the view but there is no assignment operation or control. Existing scene data is not the ability to configure assignments. | [companion/model.py:41](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/model.py#L41) |
+| Scenes | Scene names, colors, copy and swap | Missing | Names/colors are displayed; no editing, copy or swap action is exposed. | [web/app.js:94](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L94) |
+| Expression | Assignments, ranges and bypass behavior | Missing | No expression assignment/range/bypass editing UI or typed editor action. Preservation during a block move is not editing support. | [companion/backend.py:120](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/backend.py#L120) |
+| Expression | Calibration and position | Missing | No calibration workflow or live expression position display. | [web/index.html:9](https://github.com/privatezer0/QCPad/blob/b1425d6/web/index.html#L9) |
+| Performance | Basic stomp assignments and toggling | Partial | Assign A-H and group bypass toggles exist. Unassign, custom stomp names, momentary behavior and actual footswitch-event emulation are not exposed. | [web/app.js:107](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L107) |
+| Performance | Secondary/dual footswitch functions | Missing | The current stomp handler only sends bypass changes for associated blocks; it cannot independently trigger secondary actions such as Freeze. | [web/app.js:109](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L109) |
+| Performance | Mode configuration and HYBRID | Missing | Can request Preset/Scene/Stomp slots but cannot configure the cycle, reorder it or split footswitch rows into performance HYBRID modes. This is unrelated to StadiumPad transport Hybrid. | [companion/backend.py:225](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/backend.py#L225) |
+| Performance | Gig View | Partial | Preset/scene/stomp surfaces work. No scene/stomp customization, adjacent-bank controls, hybrid layout or embedded editor shortcuts. | [web/app.js:94](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L94) |
+| Utilities | Tuner | Partial | On/off exists; note/cents/needle, reference, input and mute controls are not wired to UI. The engine has a tunerState reader, so do not declare telemetry impossible. | [web/index.html:20](https://github.com/privatezer0/QCPad/blob/b1425d6/web/index.html#L20) |
+| Utilities | Tempo and metronome | Partial | BPM entry and tap exist. No global/preset mode, metronome start, level, pan, sound, meter, subdivisions or routing controls. | [web/index.html:22](https://github.com/privatezer0/QCPad/blob/b1425d6/web/index.html#L22) |
+| Utilities | Preset MIDI Out | Missing | The footer Preferences button is connection setup, not a MIDI editor. No preset-load or footswitch MIDI message editor is exposed. | [web/app.js:139](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L139) |
+| Utilities | CPU and audio metering | Missing | No CPU view or live input/output/GR meters. Meter and grMeter parameter types are explicitly skipped. | [companion/model.py:33](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/model.py#L33) |
+| Utilities | Master volume | Missing | No master level or output-assignment controller. | [web/index.html:8](https://github.com/privatezer0/QCPad/blob/b1425d6/web/index.html#L8) |
+| Utilities | Global I/O | Missing | The I/O dialog only offers row routing. No physical gains, impedance, phantom, ground lift, pairing, USB/phones routing or MIDI global settings. | [web/app.js:137](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L137) |
+| Utilities | Global EQ | Missing | No Global EQ UI or typed write operation. The UI explicitly says it is not included. | [web/app.js:137](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L137) |
+| Utilities | Looper X | Missing | A model may appear and expose ordinary parameters, but record/play/overdub/undo/reverse/transport and assignment UI are absent. | [web/app.js:87](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L87) |
+| Library | Preset browsing and recall | Implemented | Existing directory entries can be searched within a folder and recalled. This is not a full librarian. | [web/app.js:89](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L89) |
+| Library | Save and Save As | Partial | Current overwrite and empty-slot Save As exist. The form defaults to fixed 32H, not the nearest empty slot, and has no graphical slot chooser. | [web/app.js:134](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L134) |
+| Library | New blank preset | Missing | No clear/new-blank operation. Save As copies the current live grid. | [web/app.js:134](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L134) |
+| Library | Directory item operations | Missing | No independent preset metadata editor, contextual rename/delete/move/swap/bulk duplicate actions. A loaded preset can still be renamed/copied through Save/Save As. | [web/app.js:89](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L89) |
+| Library | Setlist and folder management | Missing | Existing folders can be selected. No create/rename/delete/nested-folder management or default save-destination controls. | [web/app.js:89](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L89) |
+| Library | Full directory categories and sorting | Missing | No dedicated preset/capture/IR/plugin tabs, author/date sorting, library filters or recent searches. | [web/app.js:89](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L89) |
+| Library | Favorites and Recents | Missing | No item favorites/recent browser or management actions. | [web/index.html:7](https://github.com/privatezer0/QCPad/blob/b1425d6/web/index.html#L7) |
+| Library | Existing Neural Capture loading | Partial | An existing capture list can be fetched and a key loaded. No metadata editing, directory management, import/export or V1/V2-specific library UI. | [web/app.js:84](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L84) |
+| Library | IR library and loading | Missing | No IR browser, WAV importer, slot selector or string/file control to replace an IR. Having the IR Loader model in a catalog is insufficient. | [companion/model.py:29](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/model.py#L29) |
+| Library | Virtual Device Presets and defaults | Missing | No factory/user device-preset list, audition, save, overwrite, rename, delete or default selection. I/O and EQ presets are also absent. | [web/app.js:82](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L82) |
+| Library | Plugin preset transfer | Missing | No XML/file import workflow or associated IR transfer. Existing licensed model visibility through the catalog is separate. | [ios/App.swift:103](https://github.com/privatezer0/QCPad/blob/b1425d6/ios/App.swift#L103) |
+| Library | Backup manager and restore | Missing | Private pre-edit native snapshots exist in the helper; these are not a complete user-accessible device backup/restore manager. | [companion/backend.py:120](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/backend.py#L120) |
+| Device | QC system and performance settings | Missing | No pedal Wi-Fi, brightness, storage, MIDI settings, global cab/IR bypass, scene bypass behavior, hold timing or device-name editors. Pi Wi-Fi settings configure the helper, not QC. | [web/app.js:138](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L138) |
+| Device | Multiple pedals on one helper | Missing | Choosing a helper is supported, but the QC adapter requires exactly one matching QC device on that helper. No multi-QC/mini switcher. | [helper:55](https://github.com/privatezer0/PedalBridge/blob/b2f0092/pedalbridge/quad_cortex.py#L55) |
+| Device | Cortex Cloud and account workflows | Missing | No account authentication, cloud library transfer or cloud backups. | [web/app.js:130](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L130) |
+| Device | New Neural Capture V1/V2 | Missing | No calibration/training/A-B/save workflow; existing-capture selection is distinct. V2 also involves account/cloud services. | [web/app.js:130](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L130) |
+| Device | Firmware and support tools | Missing | No USB firmware updater, device report sender or QC diagnostics UI. No such operations were attempted in this audit. | [web/app.js:130](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L130) |
+| Interaction | Pedal/tablet selected editor follow | Partial | Edited-block detection can focus a single changed block. select only updates the helper selection; it does not tell QC to open that editor. Pure pedal UI-only selection remains unresolved. | [companion/backend.py:129](https://github.com/privatezer0/QCPad/blob/b1425d6/companion/backend.py#L129) |
+| Interaction | External keyboard shortcuts | Missing | No command-key/grid-navigation bindings in the WKWebView or native host. | [web/app.js:151](https://github.com/privatezer0/QCPad/blob/b1425d6/web/app.js#L151) |
+| Transport | Direct iPad full editing | Unqualified | Bundled engine/driver and saved mode exist. Actual direct-iPad USB full-edit qualification remains pending; Pi/BLE results do not qualify it. | [README.md:20](https://github.com/privatezer0/QCPad/blob/b1425d6/README.md#L20) |
+
+## Findings requiring accurate UI wording
+
+1. The **I/O** button currently means row input/output selection, not the full pedal I/O page.
+2. **Tuner** currently means activate/deactivate on the pedal, not a live tablet tuner. Its dialog overstates the protocol limitation: `tunerState` exists in the engine/helper, but no UI consumer or measured pitch-readout qualification exists.
+3. **Stomps** currently sends bypass changes, not general footswitch press/release events or all secondary/momentary functions.
+4. Parameter `options` and `sceneMode` reach the normalized view, but the renderer uses sliders and supplies no scene-assignment control. Data preservation during moving blocks must not be described as assignment editing support.
+5. The directory supports existing preset selection and Save As, not full content management. Private automatic recovery snapshots are not full device backups.
+6. The footswitch mode slot selector is not a mode-layout editor. Native configured slot meaning must be respected when adding Hybrid support.
+
+## What can build on existing protocol code
+
+These are **candidate starting points, not new hardware qualification**. Verified
+that the named methods exist in the currently vendored client. Keep the typed
+helper API narrow; each addition needs its own validation and readback.
+
+| Gap | Existing client entry points | Remaining work |
+|---|---|---|
+| Undo/redo | `undo`, `redo` | UI, state refresh/context handling and real spare tests. |
+| Scene configuration | `copy_scene`, `set_scene_label`, `set_scene_color`, `set_param_scene_mode` | Editors, copy/swap semantics, assignment UI and verification. |
+| Expression | `set_expression`, `set_expression_bypass` | Range/bypass editors; calibration remains separate. |
+| Gate/output/mixer | `set_param` with `LaneInput`, `LaneOutput`, `Mixer`; `set_split` | Rich normalized state, graphical routing and routing-preservation tests. Do not assume every splitter write shape works. |
+| Global EQ | `set_global_eq`, `set_global_eq_output`, `set_global_eq_bypassed` | Graph/controls, output targets and real readback. |
+| Global I/O/master | `set_input_port`, `set_output_port`, `set_usb_port`, `set_output_pairing`, `set_master_volume` | Exact unit conversions, endpoint controls and explicit output readback. |
+| Tempo/metronome | `set_tempo_mode`, `set_metronome_running`, `set_metronome_volume`, `set_metronome_sound`, `set_metronome_routing`, `set_time_signature` | Proper menu and tested global/preset behavior. |
+| MIDI/footswitch configuration | `set_midi_out`, `set_preset_load_midi_out`, `set_stomp_momentary`, `set_stomp_label`, `clear_stomp_assignment`, `set_mode_cycle` | Editors, native mode/press semantics, dual-function research and tests. |
+| Libraries | `list_irs`, `set_ir`, `favorites`, `recents`, `copy_preset`, `move_preset`, `delete_preset` | Browsers, file workflows and narrowly scoped item operations. |
+| Tuner | Engine/helper `tunerState`; client `tuner`, `set_tuner_input`, `set_tuner_reference`, `set_tuner_mute` | Measure actual note/cents data and cadence before implementing a needle. |
+
+Block clipboard, the new device-preset workflow, capture/file uploads, full backup
+restore and account-dependent services need additional end-to-end investigation;
+method-name presence must not be treated as proof of usable support.
+
+## Recommended implementation order
+
+1. **Daily editing foundations:** native undo/redo; correct dropdowns/switches and number entry; single-block clipboard; clearer selection-follow status; nearest-empty Save As chooser.
+2. **Complete tone editing:** scene assignment/metadata/copy/swap, expression assignments, splitter/mixer/gate/output editors, Global EQ and physical I/O/master controls.
+3. **Performance parity:** configurable stomps including secondary/momentary actions, mode layouts, bank navigation, usable tuner, metronome and Looper controls.
+4. **Librarian parity:** item/setlist organization, IR/capture browsers and transfer, Device Presets/defaults, Favorites/Recents and user-accessible backups.
+5. **Separate host/service work:** multiple QC devices per helper, plugin transfer/account workflows, capture creation and firmware/support services. Account/license operations are not replaceable by UI imitation.
+
+Desktop-only window resizing and computer driver/DAW setup are platform adaptations,
+not equivalent missing tablet tone-editing controls. The manual is the reference
+for behavior, not a requirement to copy desktop keyboard/mouse gestures literally.
+
+This audit does not authorize implementing every item or running destructive device
+operations. Existing owner authorizations and project spare-only write rules still
+apply to subsequent work.

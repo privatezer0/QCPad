@@ -3,6 +3,10 @@
 Independent iPad editor for Neural DSP Quad Cortex, inspired by Cortex Control.
 **QCPad 0.4.3 (18)** offers a saved choice of **PedalBridge** or **Direct USB**.
 
+## Desktop feature coverage
+
+QCPad currently implements a subset of Cortex Control. The [feature parity audit](docs/FEATURE_PARITY.md) compares the 0.4.3 source with Neural DSP's current manual and release notes, distinguishes partial UI from missing or unqualified functions, and records the implementation backlog. Existing protocol-library methods are not counted as finished app features.
+
 ## Connect
 
 For PedalBridge, connect Quad Cortex by USB to the Mac or Raspberry Pi running
