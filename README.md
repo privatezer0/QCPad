@@ -1,3 +1,15 @@
+## QCPad0.10.1(30) — recognizable equipment icons
+
+Original SVG drawings now distinguish amp heads, combo-amp Neural Captures,
+speaker cabinets and a utility wrench. EQ, Looper, FX Loop, Wah and Synth have
+their own symbols instead of falling back to Utility. Grid/drag silhouettes fill
+more of the block; category colors and existing controls/gestures are retained.
+No Neural DSP artwork was copied. No helper/protocol or pedal-setting changes.
+
+Validation: both tablet-size icon sheets and actual grid previews inspected;
+existing three-size layout and sync/touch checks pass. Signed iPad build30 is
+installed; final on-device connection/layout and installer delivery recorded below.
+
 ## QCPad0.10.0(29) — local IR WAV import and retained-original export
 
 Local Librarian → IR library now imports mono48kHz WAVs (PCM8/16/24/32 or

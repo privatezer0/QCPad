@@ -3,7 +3,24 @@ const $=id=>document.getElementById(id),letters='ABCDEFGH';
 // Letter palette sampled from Neural DSP's CorOS 4.1.1 manual Gig View reference.
 const presetColors=['#40f860','#0874e0','#f87000','#f800c0','#80d8f8','#6854f8','#f8d030','#f82420'];
 const colors={'AMP':'#ff263b','NEURAL CAPTURE':'#ededed','CAB':'#7057ff','OVERDRIVE':'#ff7b0b','DELAY':'#39dbbd','REVERB':'#25dfc8','COMPRESSOR':'#55dc68','PITCH':'#e4c748','MODULATION':'#449bf3','EQ':'#f1da40','LOOPER':'#d86dec','UTILITY':'#aaa','FX LOOP':'#b9a5dd','WAH/FILTER':'#e6ae3a','SYNTH':'#de69ca'};
-const paths={AMP:'M3 8h18v10H3z M3 12h18 M6 15h1m3 0h1m3 0h1',CAB:'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16 M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M3 3h.1m18 0h.1m0 18h.1M3 21h.1',OVERDRIVE:'M2 10l3-7 4 18 5-18 4 18 4-10',DELAY:'M2 12q2-15 4 0t4 0t4 0t4 0t4 0',REVERB:'M4 8l8-5 8 5v10l-8 4-8-4z M4 8l8 5 8-5 M12 13v9',COMPRESSOR:'M3 7h18 M3 17h18 M8 3v18 M16 3v18 M10 12h4',PITCH:'M3 20V3 M3 18l8-10h10',MODULATION:'M2 12q5-14 10 0t10 0',UTILITY:'M5 5h14v14H5z M9 3v18 M15 3v18'};
+// Original equipment silhouettes, drawn for QCPad; no vendor artwork/assets.
+const paths={
+ AMP:'M8 6V4h8v2 M3 7h18v13H3z M3 11h18 M6 9h.1 M10 9h.1 M14 9h.1 M18 9h.1 M6 14h12 M6 17h12 M5 20v2 M19 20v2',
+ 'NEURAL CAPTURE':'M8 4V2h8v2 M4 5h16v17H4z M4 10h16 M7 7.5h.1 M11 7.5h.1 M16 7.5h1 M12 12a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M12 14.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3',
+ CAB:'M4 3h16v19H4z M8 3V1h8v2 M12 6a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13 M12 10a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5 M6 5h.1 M18 5h.1 M6 20h.1 M18 20h.1',
+ OVERDRIVE:'M2 10l3-7 4 18 5-18 4 18 4-10',
+ DELAY:'M2 12q2-15 4 0t4 0t4 0t4 0t4 0',
+ REVERB:'M4 8l8-5 8 5v10l-8 4-8-4z M4 8l8 5 8-5 M12 13v9',
+ COMPRESSOR:'M3 6h18 M3 18h18 M8 3v6 M8 15v6 M16 3v6 M16 15v6 M5 12h14 M10 10l-2 2 2 2 M14 10l2 2-2 2',
+ PITCH:'M3 20V3 M3 18l8-10h10',
+ MODULATION:'M2 12q5-14 10 0t10 0',
+ EQ:'M5 3v5 M5 12v9 M12 3v10 M12 17v4 M19 3v2 M19 9v12 M3 8h4v4H3z M10 13h4v4h-4z M17 5h4v4h-4z',
+ LOOPER:'M5 9a7.5 7.5 0 0 1 13-2l2 3 M20 5v5h-5 M19 15a7.5 7.5 0 0 1-13 2l-2-3 M4 19v-5h5 M10 10l5 2-5 2z',
+ 'FX LOOP':'M3 7h16 M16 4l3 3-3 3 M21 17H5 M8 14l-3 3 3 3 M3 5v4 M21 15v4',
+ 'WAH/FILTER':'M6 20l3-17 9 3-1 14z M8 17h7 M10 6l5 2 M10 9l5 2 M9 12l6 2 M4 21h15',
+ SYNTH:'M3 5h18v15H3z M7 5v15 M12 5v15 M17 5v15 M5 5v8h4V5 M10 5v8h4V5 M15 5v8h4V5',
+ UTILITY:'M14 3a5 5 0 0 0-5 6l-6 8a2.5 2.5 0 0 0 4 3l7-7a5 5 0 0 0 7-6l-4 3-3-3 2-4z M5.5 18h.1'
+};
 function icon(cat){const e=document.createElement('span');e.className='block-icon';e.style.setProperty('--block-color',colors[cat]||'#aaa');e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paths[cat]||paths.UTILITY)+'"/></svg>';return e;}
 let requestId=0;const pending=new Map();window.CortexNative={reply(id,r){const q=pending.get(id);if(!q)return;clearTimeout(q.timer);pending.delete(id);r.error?q.reject(new Error(r.error)):q.resolve(r);}};
 function api(action,payload={}){if(window.CortexTestAPI)return window.CortexTestAPI(action,payload);return new Promise((resolve,reject)=>{const id=++requestId,timer=setTimeout(()=>{pending.delete(id);reject(new Error('The connection did not respond. Refresh before retrying.'));},45000);pending.set(id,{resolve,reject,timer});if(window.webkit?.messageHandlers?.cortex)window.webkit.messageHandlers.cortex.postMessage({id,action,payload});else{clearTimeout(timer);pending.delete(id);reject(new Error('Open QCPad on iPad to connect to your pedal.'));}});}
