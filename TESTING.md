@@ -1,3 +1,15 @@
+## iPad/official-editor follow-up — November28,2026
+
+Added a deterministic connected-QC lifecycle regression: active handle closes before
+pause, no reconnect while the official editor is open, fresh read-only connection
+after it closes, and no parameter/save replay.150Python tests pass. This is a
+synthetic transport test, not physical official-editor takeover qualification.
+The current signed StadiumPad UIKit touch-test build compiled successfully, but
+actual gestures await a Mac USB data connection; the iPad currently uses Wi-Fi.
+The prior Apple automation-mode timeout was not repeated unchanged. Real Cortex
+Control handoff also awaits moving QC USB from Pi to Mac. Production apps, pending
+TestFlight42/62 submissions, native tone and studio audio settings unchanged.
+
 ## Bar sliders and editor handoff — November28,2026
 
 0.13.3 Mac/iPad42, Android8.149Python tests and22browser files pass across
