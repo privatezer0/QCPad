@@ -67,3 +67,10 @@ preserved. iPad development signing material stays in private delivery storage.
 | --- | --- |
 | QCPad-iPad-0.12.1-build36-development.ipa | `b20eb4351e39e2e414ef04b22fbaacacbb12d04ae80d93eb19510e1bc10f1b08` |
 | QCPad-Mac-0.12.1-build36-arm64.zip | `5b3d8d8f3ba679058eebb11c10192921cbe4230acaca9b077429c5335fccf481` |
+
+Public Mac build36: https://github.com/privatezer0/QCPad/releases/tag/v0.12.1-build36 .
+Its anonymous download was independently SHA256 verified. Android remains at
+https://github.com/privatezer0/QCPad/releases/tag/v0.12.1 .
+
+Apple build36 uploaded successfully; App Store Connect shows Processing.
+Build35 remains Waiting for Review until the replacement is ready.

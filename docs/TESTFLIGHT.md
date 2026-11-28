@@ -1,3 +1,11 @@
+## Latest upload - Apple build 36
+
+The remembered-helper reconnect fix was rebuilt as 0.12.1 (36), installed on the
+owner's Mac and iPad, and uploaded successfully. App Store Connect currently
+shows build36 **Processing**. Build35 remains **Waiting for Review** until the
+replacement is ready to submit. No build36 review submission or approval is
+claimed at this processing stage. The Store host remains PedalBridge-only.
+
 # QCPad TestFlight preparation
 
 App: **QCPad**. iPad bundle ID: `com.privatezero.cortexpad`.

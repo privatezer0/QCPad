@@ -1,3 +1,14 @@
+## Latest Apple host update — 0.12.1 (36)
+
+Mac and iPad now reconnect to the remembered Bluetooth helper without requiring
+a fresh advertisement. Live Mac→Pi→QC split/merge tests passed on a new spare;
+all original effects, settings, scene and slots were verified restored.
+[Mac build36 download](https://github.com/privatezer0/QCPad/releases/tag/v0.12.1-build36) ·
+[Android code2 download](https://github.com/privatezer0/QCPad/releases/tag/v0.12.1) ·
+[Hardware checks and limits](docs/SPLIT_DRAG_HARDWARE.md).
+
+[Read the plain-language user guide](docs/USER_GUIDE.md).
+
 ## Split and merge touch dragging — QCPad0.12.1(35)
 
 Grab either routing leg (or its small junction handle) and drag horizontally to
