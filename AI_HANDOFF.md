@@ -1,3 +1,21 @@
+## Model knobs and sliders — November 28, 2026
+
+QCPad0.13.1 (Apple40 / Android6): continuous model parameters have directly
+draggable rotary controls and a remembered Knobs/Sliders panel toggle. Sliders
+have10px tracks,30px thumbs and44px hit areas. Named switches/choices remain
+discrete. Exact numeric entry and existing context/coalescing/readback/Undo guards
+remain. The panel close X is an original down-chevron before the name; Delete
+uses an original trash-can icon and retains confirmation. Scene/EXP tooltips and
+nontechnical guide explain parameter scene values vs expression sweep.
+
+146Python and20browser test files pass, including knob drag/no-down-jump, keyboard
+limits, saved view, failure rollback, fit at five viewport sizes and current
+structural/split/assignment regressions. Mac/iPad40 and Android6 signed and installed.
+Android native layouts inspected; physical rotary/tap automation is not qualified
+by these source/browser tests. Six affected installers fully SHA256-readback verified in both owner mirrors.
+No live tone/save/recall or global/studio audio writes are part of this UI increment. Native direct-route qualification
+limits are unchanged. TestFlight39 remains the prior submitted build.
+
 ## Full preset history — QCPad0.13.0(39), Android5 / PedalBridge0.5.0
 
 Undo/Redo now use a private before/after journal of the complete live preset,

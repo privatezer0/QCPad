@@ -315,3 +315,17 @@ Choose All captures, clear Search and filters, and check the next page of result
 Check its dependency note. Its referenced Captures and IRs must exist on the destination pedal; the preset file does not include their audio.
 
 Good habit: keep a saved copy of a sound you like, try major changes in an empty spare slot, and wait for each save or import to finish before moving on.
+
+## Model control view
+
+Choose Knobs or Sliders at the bottom of the selected model panel. Knobs respond
+to dragging up/right (increase) or down/left (decrease); touching a knob does not
+jump its value. Sliders have larger handles and tracks. The app remembers the
+view. Tap a numeric value for exact entry. Switches and named choices keep their
+normal controls in either view. The down-chevron beside the model name hides the
+panel; the trash can deletes the selected block after confirmation.
+
+Scene lets a parameter hold a different value in each scene. EXP assigns an
+expression pedal and minimum/maximum sweep; Scene and EXP are mutually exclusive
+for a parameter. The separate Scenes bypass button controls whether scene changes
+affect that block's on/off state.
