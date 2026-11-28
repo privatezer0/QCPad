@@ -43,6 +43,9 @@ The second original11-effect tone/scene/clean state and stored listing were rest
 only the reserved QA spare was deleted. Both private receipt archives had exact
 SHA256 readbacks on Mac. Normal Android QCPad and iPad StadiumPad reconnected on
 independent USB-backed Pi leases. Five installers verified in both owner mirrors.
+Apple39 processed and was submitted to QCPad Public Beta; observed Waiting for
+Review, notifications off. Public releases v0.13.0-build39 and PedalBridgev0.5.0
+contain Mac/Android and Mac/Pi installers respectively; no private IPA published.
 
 
 ## Build37: clearer history controls and physical Android Bluetooth checks

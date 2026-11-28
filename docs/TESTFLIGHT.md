@@ -1,7 +1,7 @@
 # QCPad TestFlight
 
 App: **QCPad**. iPad bundle ID: `com.privatezero.cortexpad`.
-Current replacement: **0.13.0 (39), uploaded; processing pending**.
+Current submission: **0.13.0 (39), Waiting for Review**.
 Language: English (US). Category: Music. No payment, subscription or cloud login.
 Privacy policy: `https://github.com/privatezer0/QCPad/blob/main/docs/PRIVACY.md`.
 Independent editor, not affiliated with Neural DSP.
@@ -11,9 +11,10 @@ Independent editor, not affiliated with Neural DSP.
 Build38 processed and was briefly submitted to QCPad Public Beta, then withdrawn
 from review after extended controls qualification found special splitter and tempo
 write requirements. Those fixes passed native spare tests and are included in39.
-Build39 archive, signed development export and App Store Connect upload succeeded.
-Processing/external submission is pending. No approval is claimed. Build37/36 were
-not expired during this update.
+Build39 archive, signed development export, App Store Connect upload and processing
+succeeded. Submitted to QCPad Public Beta; live status is **Waiting for Review**.
+Automatic tester notifications off, no invitations/public link created. No approval
+is claimed. Build37/36 were not expired during this update.
 Requires PedalBridge0.5.0 for full preset history. Notes cover structural Undo/Redo,
 Capture/IR references, spare testing and disabled2-Track/cloud/direct-iPad-USB limits.
 

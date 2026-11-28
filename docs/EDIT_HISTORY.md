@@ -56,7 +56,8 @@ a negative mismatched-spare check refused before writing. Dirty journal survived
 an actual helper service restart with Undo/Redo/restoration after reconnect.
 Android packaged icon's decoded pixels exactly match the shared iPad master.
 Build38 was withdrawn after final controls qualification found special native setters.
-Build39 supersedes it; observed Apple status is recorded in TESTFLIGHT.md.
+Build39 supersedes it, processed and submitted to QCPad Public Beta; observed
+Waiting for Review, notifications off. No Apple approval is claimed.
 
 ## Qualification
 
