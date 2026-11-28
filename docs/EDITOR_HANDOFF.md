@@ -14,5 +14,5 @@ still determine whether another host can connect.
 The host process check reads executable paths only, never command arguments,
 credentials or audio settings. It neither quits nor modifies the official editor.
 
-Sliders use a thick24pt filled bar, with no circular handle. Drag anywhere across
+Sliders use a thick18pt filled bar, with no circular handle. Drag anywhere across
 the44pt touch area, use arrow keys, or enter an exact parameter value.

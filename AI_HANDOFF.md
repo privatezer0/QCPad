@@ -10,7 +10,7 @@ not notarized. Actual connected TCL QCPad panel displayed the new filled bars, w
 writes and the original dirty tone/scene retained.
 
 
-Model sliders use a24pt filled rectangular bar, without a circular handle; the
+Model sliders use a18pt filled rectangular bar, without a circular handle; the
 44pt touch area and knob/slider preference remain. A disconnected editor shows
 a modal explanation and OK — Reconnect. Polling/automatic reconnect stays paused
 until acknowledgement; the new session reads fresh state and never replays edits.
