@@ -57,3 +57,20 @@ Native import/assignment, regression/restoration and actual iPad checks are reco
 in TESTING.md, with physical-touch versus DOM/API qualification distinguished.
 
 Reference: [official Cortex Control IR import workflow](https://neuraldsp.com/cortex-control).
+
+## On-device qualification
+
+Actual iPad Pro build29 passed native source read → staged import → Pi USB library
+readback, byte-identical retained-original export, system WAV picker/delegate
+checksum, export picker and Share presentation. Complete live preset SHA stayed
+unchanged. The one exact generated iPad IR was removed afterwards; independent
+native checks restored the original empty IR library and original tone, Capture/
+Downloads, EQ/I/O/MIDI controls and stopped Looper. External AirDrop/provider receipt
+and physical touch gestures were not exercised by this DOM/native-delegate test.
+
+Native probes must run as the helper service account or use an isolated archive.
+The initial root-run probe's generated IR Sources directories were root-owned,
+preventing the service from retaining new imports; this failed before USB CREATE.
+Correcting ownership only within that generated private archive (directories0700,
+files0600) allowed the actual tablet/service path to pass. No app/pedal files were
+overwritten and no protocol source change was required for this deployment fix.

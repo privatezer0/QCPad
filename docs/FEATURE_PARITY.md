@@ -10,17 +10,25 @@ Similar-looking buttons are insufficient evidence of matching behavior. Existing
 low-level pyquadcortex methods also do not constitute a QCPad feature until the
 UI, typed command boundary, validation and appropriate hardware tests exist.
 
-Final hardware restoration independently passed: all three exact generated test
+Final hardware restoration independently passed: all four exact generated test
 IRs were deleted once with native confirmation, restoring the original empty
 loadable IR library. Original Capture/Downloads records, complete live tone,
 EQ/I/O/MIDI controls and stopped Looper state match the private starting snapshots;
 only own spare entries were removed. No owner files or studio settings changed.
 
-Signed build29 is installed on iPad Pro. iPadOS twice refused launch because the
-device is locked. Therefore the new actual-iPad WAV/Files/Share check is PENDING,
-not passed; the owner was notified while packaging continued unattended. The new
-DEBUG test is ready with generated audio and full live-tone SHA checks. Browser
-and native Pi tests do not substitute for that final physical-device check.
+After the owner unlocked iPad Pro, actual build29 WAV tests passed over BLE→Pi→
+QC USB: native source reader, preview/chunks/import/library readback, exact original
+export/native checksum+byte comparison, unchanged complete live-tone SHA,1366px
+layout, system WAV import/export picker presentation, picker checksum and Share
+sheet presentation. Tests exercised native delegate/file code and DOM/API controls;
+external provider/AirDrop receipt and physical finger gestures are not claimed.
+
+The first actual-iPad attempt exposed root-owned test archive directories created
+by the privileged native probes, so source retention was denied BEFORE CREATE.
+Only the generated private IR Sources tree ownership was corrected to the normal
+helper service user, preserving0700 directories/0600 files. Retest passed under
+the actual service identity. Future probes must use that identity or isolated
+archives instead of creating root-owned state in the service's runtime cache.
 
 
 ## QCPad0.10.0(29) — local IR WAV import and retained-original export
