@@ -10,6 +10,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  var qaLabel:UILabel?
  #if DEBUG
  var qaPresetDocumentURL:URL?
+ var qaIRDocumentURL:URL?
  var qaMoveLabel:UILabel?;var qaMoveCount=0;var qaControlLabel:UILabel?;var qaControlCount=0
  #endif
  var documentCompletion:CheckedContinuation<[String:Any],Error>?;var documentKind=""
@@ -74,6 +75,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  }
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
+  if CommandLine.arguments.contains("--verify-ir-files") {Task{@MainActor in await self.verifyIRFiles()};return}
   if CommandLine.arguments.contains("--verify-file-pickers") {Task{@MainActor in await self.verifyFilePickers()};return}
   if CommandLine.arguments.contains("--verify-block-menu") {Task{@MainActor in await self.verifyBlockMenu()};return}
   if CommandLine.arguments.contains("--verify-captures-spare") {Task{@MainActor in await self.verifyCapturesSpare()};return}
@@ -127,6 +129,14 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   do{
    let result=try await web.callAsyncJavaScript(body,arguments:[:],in:nil,contentWorld:.page)
    var report=result as? [String:Any] ?? [:];report["build"]=Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion");report["date"]=ISO8601DateFormatter().string(from:Date())
+   if file=="ir-files",let url=qaIRDocumentURL{
+    let local=try readIRDocument(url);let pick=Task{try await self.pickPresetDocument(ir:true)};try await Task.sleep(nanoseconds:1_000_000_000);report["systemWAVPickerPresented"]=presentedViewController is UIDocumentPickerViewController
+    if let picker=presentedViewController as? UIDocumentPickerViewController{documentPicker(picker,didPickDocumentsAt:[url]);dismiss(animated:false)}else{finishDocument(.success(["cancelled":true]))};let picked=try await pick.value;report["systemWAVPickerChecksumMatches"]=(picked["sha256"] as? String)==(local["sha256"] as? String)
+    let exp=Task{try await self.exportPresetDocument(local,ir:true)};try await Task.sleep(nanoseconds:1_000_000_000);report["systemWAVExportPickerPresented"]=presentedViewController is UIDocumentPickerViewController
+    if let picker=presentedViewController as? UIDocumentPickerViewController{documentPickerWasCancelled(picker);dismiss(animated:false)}else{finishDocument(.success(["cancelled":true]))};_ = try await exp.value
+    let share=Task{try await self.exportPresetDocument(local.merging(["share":true]){_,new in new},ir:true)};try await Task.sleep(nanoseconds:1_000_000_000);report["systemWAVSharePresented"]=presentedViewController is UIActivityViewController
+    dismiss(animated:false);finishDocument(.success(["cancelled":true]));_ = try await share.value
+   }
    if ["preset-files","preset-files-picker"].contains(file),let url=qaPresetDocumentURL{
     let local=try readPresetDocument(url);report["localNativeFileBytes"]=local["bytes"]
     let pickerTask=Task{try await self.pickPresetDocument()};try await Task.sleep(nanoseconds:1_000_000_000)
@@ -149,6 +159,19 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func verifyFilePickers() async {
   do{guard let file=try await handle("command",["action":"presetExport"]) as? [String:Any] else{throw CPError("No export")};qaPresetDocumentURL=try makePresetDocument(file);await saveFeatureReport("preset-files-picker","return {passed:true,checks:['native preset exporter read']};")}catch{}
  }
+ func verifyIRFiles() async {await saveFeatureReport("ir-files","""
+ const checks=[];try{
+ const delay=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<180&&!state.connected;i++)await delay(150);if(!state.connected)throw Error('Not connected');
+ const before=JSON.parse((await api('command',{action:'presetExport'})).text).sha256,old=await api('command',{action:'irLibrary'});
+ await importIRFile();const name=document.querySelector('input[aria-label="Imported IR name"]');if(!name)throw Error('No preview');const expected=name.value;
+ const go=[...document.querySelectorAll('#text-content button')].find(b=>b.textContent==='Import IR');go.click();let entry;
+ for(let i=0;i<240;i++){await delay(150);if(document.querySelector('#text-title').textContent==='IR LIBRARY'&&!commandInFlight){const r=await api('command',{action:'irLibrary'});entry=r.entries.find(e=>e.name===expected);if(entry)break;}}
+ if(!entry?.exportAvailable)throw Error('IR import/source retention not confirmed');checks.push('native Files WAV reader → preview/chunks → Pi USB import and library readback');
+ const file=await api('command',{action:'irFileExport',key:entry.key,name:entry.name}),saved=await api('irFileSave',file);if(!saved.exported||saved.sha256!==file.sha256)throw Error('Native export differs');checks.push('export retained original WAV → native checksum and byte comparison');
+ const after=JSON.parse((await api('command',{action:'presetExport'})).text).sha256;if(before!==after)throw Error('Live preset changed');checks.push('complete live preset SHA unchanged');
+ await openIRLibrary();if(document.body.scrollWidth>innerWidth)throw Error('Overflow');checks.push('IR library layout fits actual iPad');return {passed:true,checks,created:entry,priorCount:old.entries.length,width:innerWidth,bodyWidth:document.body.scrollWidth};
+ }catch(e){return {passed:false,error:String(e),stack:String(e.stack)}}
+ """)}
  func verifyBlockMenu() async {await saveFeatureReport("block-menu","""
   try {const delay=ms=>new Promise(r=>setTimeout(r,ms));const end=Date.now()+60000;while(!window.CortexUI?.state.connected){if(Date.now()>end)throw Error('Not connected');await delay(80);}const checks=[],before=JSON.parse((await api('command',{action:'presetExport'})).text).sha256,block=state.rows.flatMap(r=>r.cells).find(Boolean);if(!block)throw Error('No occupied block to inspect');selection=null;renderGrid();renderParameters();if(!document.getElementById('browser').hidden)throw Error('Browser did not collapse');selectCell(block.row,block.col,true);if(document.getElementById('parameters').hidden)throw Error('Controls missing');selectCell(block.row,block.col,true);if(!document.getElementById('parameters').hidden||!document.getElementById('browser').hidden)throw Error('Second tap did not close');checks.push('toggle controls/browser; no hardware parameter write');openBlockMenu(block,innerWidth-30,innerHeight-30);if(document.querySelectorAll('[role=menuitem]').length!==2)throw Error('Menu missing');const menu=document.querySelector('[role=menu]').getBoundingClientRect();if(menu.right>innerWidth||menu.bottom>innerHeight)throw Error('Menu overflow');checks.push('Delete/Replace menu fits');[...document.querySelectorAll('[role=menuitem]')].find(e=>e.textContent==='Replace model').click();if(document.getElementById('categories').hidden)throw Error('Replace did not open effect types');category=block.category;renderBrowser();if(document.getElementById('all-categories').textContent!=='‹')throw Error('Back arrow missing');document.getElementById('all-categories').click();checks.push('replacement category navigation/back arrow; no replacement executed');if(document.querySelector('#save svg').getBoundingClientRect().width<29)throw Error('Save disk too small');checks.push('larger save disk');const downloads=await api('command',{action:'captureLibrary',folder:'cloud-2-1'});if(!downloads.total)throw Error('Downloaded captures missing');category='NEURAL CAPTURE';renderBrowser();while(!captureBrowser.started||captureBrowser.loading){if(Date.now()>end)throw Error('Capture browser timed out');await delay(80);}if(captureBrowser.entries.length<2)throw Error('Inline Capture list missing');checks.push('inline complete Capture library and local Downloads: '+downloads.total);const after=JSON.parse((await api('command',{action:'presetExport'})).text).sha256;if(before!==after)throw Error('Live tone changed');checks.push('complete live preset export SHA unchanged');return{passed:true,checks,dirty:state.dirty,width:innerWidth,bodyWidth:document.body.scrollWidth};}catch(e){return{passed:false,error:String(e)}}
  """)}
@@ -353,6 +376,20 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func store(_ p:Pairing)throws{let data=try JSONEncoder().encode(p);let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge"];let status=SecItemUpdate(query as CFDictionary,[kSecValueData as String:data] as CFDictionary);if status==errSecItemNotFound{var add=query;add[kSecValueData as String]=data;add[kSecAttrAccessible as String]=kSecAttrAccessibleWhenUnlockedThisDeviceOnly;guard SecItemAdd(add as CFDictionary,nil)==errSecSuccess else{throw CPError("Could not save pairing securely.")}}else if status != errSecSuccess{throw CPError("Could not save pairing securely.")}}
  func handle(_ action:String,_ body:[String:Any]) async throws -> Any {
   switch action {
+  case "irFilePick":
+   #if DEBUG
+   if CommandLine.arguments.contains("--verify-ir-files"){
+    var data=Data("RIFF".utf8);func u32(_ value:UInt32){var v=value.littleEndian;withUnsafeBytes(of:&v){data.append(contentsOf:$0)}};func u16(_ value:UInt16){var v=value.littleEndian;withUnsafeBytes(of:&v){data.append(contentsOf:$0)}}
+    u32(2084);data.append(Data("WAVEfmt ".utf8));u32(16);u16(1);u16(1);u32(48000);u32(96000);u16(2);u16(16);data.append(Data("data".utf8));u32(2048);u16(23000);for _ in 1..<1024{u16(0)}
+    let url=FileManager.default.temporaryDirectory.appendingPathComponent("QCPad iPad IR Test \(Int(Date().timeIntervalSince1970)).wav");try data.write(to:url);qaIRDocumentURL=url;return try readIRDocument(url)
+   }
+   #endif
+   return try await pickPresetDocument(ir:true)
+  case "irFileSave":
+   #if DEBUG
+   if CommandLine.arguments.contains("--verify-ir-files"){let url=try makeIRDocument(body);let result=try readIRDocument(url);guard let original=qaIRDocumentURL,try Data(contentsOf:url)==Data(contentsOf:original) else{throw CPError("Exported WAV differs")};return ["exported":true,"testOnlyLocalFile":true,"sha256":result["sha256"]!]}
+   #endif
+   return try await exportPresetDocument(body,ir:true)
   case "presetFilePick":
    #if DEBUG
    if CommandLine.arguments.contains("--verify-file-spare"),let url=qaPresetDocumentURL{return try readPresetDocument(url)}
@@ -444,15 +481,27 @@ extension Controller:UIDocumentPickerDelegate {
   let directory=FileManager.default.urls(for:.cachesDirectory,in:.userDomainMask)[0].appendingPathComponent("Preset Exports").appendingPathComponent(UUID().uuidString)
   try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true);let url=directory.appendingPathComponent(name);try data.write(to:url,options:.atomic);try FileManager.default.setAttributes([.protectionKey:FileProtectionType.completeUntilFirstUserAuthentication],ofItemAtPath:url.path);return url
  }
+ func readIRDocument(_ url:URL)throws->[String:Any]{
+  let allowed=url.startAccessingSecurityScopedResource();defer{if allowed{url.stopAccessingSecurityScopedResource()}}
+  let values=try url.resourceValues(forKeys:[.fileSizeKey,.isRegularFileKey]);guard values.isRegularFile==true,let size=values.fileSize,size>=44,size<=Self.maximumPresetDocumentBytes else{throw CPError("Choose a WAV smaller than 512 KB.")}
+  let data=try Data(contentsOf:url);guard data.count>=44,data.count<=Self.maximumPresetDocumentBytes,data.prefix(4)==Data("RIFF".utf8),data.subdata(in:8..<12)==Data("WAVE".utf8) else{throw CPError("Choose a WAV audio file.")}
+  return ["filename":url.lastPathComponent,"data":data.base64EncodedString(),"bytes":data.count,"sha256":SHA256.hash(data:data).map{String(format:"%02x",$0)}.joined()]
+ }
+ func makeIRDocument(_ body:[String:Any])throws->URL{
+  guard let encoded=body["data"] as? String,encoded.count<=700000,let data=Data(base64Encoded:encoded),data.count>=44,data.count<=Self.maximumPresetDocumentBytes,data.prefix(4)==Data("RIFF".utf8),data.subdata(in:8..<12)==Data("WAVE".utf8),let sha=body["sha256"] as? String,sha==SHA256.hash(data:data).map({String(format:"%02x",$0)}).joined() else{throw CPError("Invalid IR WAV export.")}
+  let invalid=CharacterSet.controlCharacters.union(CharacterSet(charactersIn:"/\\:"));var name=(body["filename"] as? String ?? "Impulse.wav").components(separatedBy:invalid).joined(separator:"_");name=String(name.prefix(80));if !name.lowercased().hasSuffix(".wav"){name+=".wav"}
+  let directory=FileManager.default.urls(for:.cachesDirectory,in:.userDomainMask)[0].appendingPathComponent("IR Exports").appendingPathComponent(UUID().uuidString)
+  try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true);let url=directory.appendingPathComponent(name);try data.write(to:url,options:.atomic);try FileManager.default.setAttributes([.protectionKey:FileProtectionType.completeUntilFirstUserAuthentication],ofItemAtPath:url.path);return url
+ }
  func finishDocument(_ result:Result<[String:Any],Error>){guard let continuation=documentCompletion else{return};documentCompletion=nil;documentKind="";continuation.resume(with:result)}
- func pickPresetDocument()async throws->[String:Any]{
+ func pickPresetDocument(ir:Bool=false)async throws->[String:Any]{
   guard documentCompletion==nil else{throw CPError("Finish the current file selection first.")}
   return try await withCheckedThrowingContinuation{continuation in
-   documentCompletion=continuation;documentKind="import";let type=UTType(exportedAs:"com.privatezero.qcpreset",conformingTo:.json);let picker=UIDocumentPickerViewController(forOpeningContentTypes:[type,.json],asCopy:true);picker.delegate=self;picker.allowsMultipleSelection=false;present(picker,animated:true)
+   documentCompletion=continuation;documentKind=ir ? "irImport":"import";let type=UTType(exportedAs:"com.privatezero.qcpreset",conformingTo:.json);let picker=UIDocumentPickerViewController(forOpeningContentTypes:ir ? [.wav]:[type,.json],asCopy:true);picker.delegate=self;picker.allowsMultipleSelection=false;present(picker,animated:true)
   }
  }
- func exportPresetDocument(_ body:[String:Any])async throws->[String:Any]{
-  guard documentCompletion==nil else{throw CPError("Finish the current file selection first.")};let url=try makePresetDocument(body)
+ func exportPresetDocument(_ body:[String:Any],ir:Bool=false)async throws->[String:Any]{
+  guard documentCompletion==nil else{throw CPError("Finish the current file selection first.")};let url=try ir ? makeIRDocument(body):makePresetDocument(body)
   return try await withCheckedThrowingContinuation{continuation in
    documentCompletion=continuation;documentKind="export"
    if body["share"] as? Bool==true{
@@ -464,6 +513,6 @@ extension Controller:UIDocumentPickerDelegate {
  func documentPickerWasCancelled(_ controller:UIDocumentPickerViewController){finishDocument(.success(["cancelled":true]))}
  func documentPicker(_ controller:UIDocumentPickerViewController,didPickDocumentsAt urls:[URL]){
   guard let url=urls.first else{finishDocument(.success(["cancelled":true]));return}
-  do{finishDocument(.success(documentKind=="import" ? try readPresetDocument(url):["exported":true]))}catch{finishDocument(.failure(error))}
+  do{finishDocument(.success(documentKind=="import" ? try readPresetDocument(url):documentKind=="irImport" ? try readIRDocument(url):["exported":true]))}catch{finishDocument(.failure(error))}
  }
 }
