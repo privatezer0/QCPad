@@ -1,3 +1,19 @@
+## QCPad0.11.0(33) — pedal-style grid and routing layout
+
+Split/merge wires now fork before the split position, return after the merge
+position and wrap through the full lower parallel row, including equal indices.
+Their geometry follows measured cell gaps and port edges after resizing, browser
+collapse, parameter opening and Directory return. Rounded legs replace the short
+column-to-column U. Native routing values and write semantics are unchanged.
+
+Unused grid ports show **+**. A lower-row unassigned input supplied by a split,
+and an unassigned output returned to its parent mixer, show disabled gray plus
+buttons. Separate branch outputs remain editable; existing assigned ports keep
+their names. Larger two-line route labels and a larger white bank/colored letter/
+preset name replace the field-style heading. Tuner, Stomps, Scenes, Tempo/Tap,
+Preferences and Gig View are at the top; the duplicate Gig button beside the
+scene gear is removed. Preset-name Directory navigation remains available.
+
 ## QCPad0.10.3(32) — red Amp and Capture borders
 
 Amp and Neural Capture blocks now share the same red category border, including

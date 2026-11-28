@@ -1,3 +1,32 @@
+## QCPad0.11.0(33) — pedal-style grid and routing layout
+
+Split/merge wires now fork before the split position, return after the merge
+position and wrap through the full lower parallel row, including equal indices.
+Their geometry follows measured cell gaps and port edges after resizing, browser
+collapse, parameter opening and Directory return. Rounded legs replace the short
+column-to-column U. Native routing values and write semantics are unchanged.
+
+Unused grid ports show **+**. A lower-row unassigned input supplied by a split,
+and an unassigned output returned to its parent mixer, show disabled gray plus
+buttons. Separate branch outputs remain editable; existing assigned ports keep
+their names. Larger two-line route labels and a larger white bank/colored letter/
+preset name replace the field-style heading. Tuner, Stomps, Scenes, Tempo/Tap,
+Preferences and Gig View are at the top; the duplicate Gig button beside the
+scene gear is removed. Preset-name Directory navigation remains available.
+
+Validation: full browser regression suite passed, plus new two-tablet geometry
+checks covering full lower-row traversal, gap anchors, edge indices, separate
+outputs, reserved/addable plus ports and redraw after layout/view changes.
+Three viewport layout tests passed. Synthetic and actual iPad Pro images reviewed.
+Signed build33 connected through PedalBridge, with 32 cells, no horizontal overflow
+(1366/1366 CSS pixels), idle prevention enabled. No pedal tone/global-setting write
+or preset recall was needed; no new transport qualification is claimed.
+
+Final build33 installed again after source cleanup and normally launched. Validated
+IPA copied to both owner Latest Version folders with full SHA256 readbacks; only
+the superseded QCPad iPad installer retired. PedalBridge unchanged. Current SHA256:
+`79b1cccbd3e542f87c99e659848e773fdbad4e5d754bedfbc06cf4457efa8121`.
+
 ## QCPad0.10.3(32) — red Amp and Capture borders
 
 Amp and Neural Capture blocks now share the same red category border, including
