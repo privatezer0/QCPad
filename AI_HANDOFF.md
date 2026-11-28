@@ -1,3 +1,18 @@
+## QCPad0.10.3(32) — red Amp and Capture borders
+
+Amp and Neural Capture blocks now share the same red category border, including
+selection and drag previews. Cab retains the distinct speaker/sound-waves symbol
+from0.10.2. This is a palette-only change; no pedal/helper/settings changes.
+
+Signed build32 installed and launched normally on iPad Pro. Reviewed both-size
+icon renders show Amp and Capture red, with the separate purple speaker Cab.
+Existing three-size layout test and signed bundle validation passed. Current
+installer mirrored/full SHA256 readback in both Latest Version folders; only its
+superseded iPad version retired, helper/unrelated installers preserved:
+`8ecee2562ae2323c2a16e5047721920a5037d8c0e067bb3b3cfcd7903f875bfd`.
+No pedal/preset or global-setting write was performed.
+
+
 ## QCPad0.10.2(31) — distinct speaker symbol
 
 Cab blocks now use an original side-profile speaker-and-sound-waves SVG instead

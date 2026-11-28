@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),letters='ABCDEFGH';
 // Letter palette sampled from Neural DSP's CorOS 4.1.1 manual Gig View reference.
 const presetColors=['#40f860','#0874e0','#f87000','#f800c0','#80d8f8','#6854f8','#f8d030','#f82420'];
-const colors={'AMP':'#ff263b','NEURAL CAPTURE':'#ededed','CAB':'#7057ff','OVERDRIVE':'#ff7b0b','DELAY':'#39dbbd','REVERB':'#25dfc8','COMPRESSOR':'#55dc68','PITCH':'#e4c748','MODULATION':'#449bf3','EQ':'#f1da40','LOOPER':'#d86dec','UTILITY':'#aaa','FX LOOP':'#b9a5dd','WAH/FILTER':'#e6ae3a','SYNTH':'#de69ca'};
+const colors={'AMP':'#ff263b','NEURAL CAPTURE':'#ff263b','CAB':'#7057ff','OVERDRIVE':'#ff7b0b','DELAY':'#39dbbd','REVERB':'#25dfc8','COMPRESSOR':'#55dc68','PITCH':'#e4c748','MODULATION':'#449bf3','EQ':'#f1da40','LOOPER':'#d86dec','UTILITY':'#aaa','FX LOOP':'#b9a5dd','WAH/FILTER':'#e6ae3a','SYNTH':'#de69ca'};
 // Original equipment silhouettes, drawn for QCPad; no vendor artwork/assets.
 const paths={
  AMP:'M8 6V4h8v2 M3 7h18v13H3z M3 11h18 M6 9h.1 M10 9h.1 M14 9h.1 M18 9h.1 M6 14h12 M6 17h12 M5 20v2 M19 20v2',

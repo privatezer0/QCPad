@@ -1,3 +1,9 @@
+## QCPad0.10.3(32) — red Amp and Capture borders
+
+Amp and Neural Capture blocks now share the same red category border, including
+selection and drag previews. Cab retains the distinct speaker/sound-waves symbol
+from0.10.2. This is a palette-only change; no pedal/helper/settings changes.
+
 ## QCPad0.10.2(31) — distinct speaker symbol
 
 Cab blocks now use an original side-profile speaker-and-sound-waves SVG instead
