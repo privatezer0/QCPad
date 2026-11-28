@@ -1,3 +1,16 @@
+## Direct iPad USB first — November 28, 2026
+
+Owner changed test order: QC stays directly attached to iPad; Mac/PedalBridge and
+Cortex Control handoff deferred. Actual iPad local control gestures pass. Found
+and fixed omitted `official_editor.py`/`edit_history.py` in the development native
+runtime; dependency closure now checked at staging and bundle validation.151Python
+tests and browser knob regression pass. Signed native/test builds and actual iPad
+install/launch pass. Direct runtime now starts, but USB DSP connection is still
+unqualified: QC USB/MIDI visible, driver service absent; awaiting Settings driver
+check. No pedal writes/spare edits or studio audio changes. TestFlight42 remains
+bridge-only and unchanged; no unqualified development installer replaces releases.
+See [direct qualification](docs/DIRECT_USB_QUALIFICATION.md).
+
 ## iPad/official-editor follow-up — November28,2026
 
 Added a deterministic connected-QC lifecycle regression: active handle closes before

@@ -16,7 +16,7 @@ out=root/'build/NativeResources/engine';out.mkdir(parents=True,exist_ok=True)
 shutil.copy2(root/'ios/python/entry.py',out/'entry.py')
 ignore=shutil.ignore_patterns('__pycache__','*.pyc')
 native_companion=out/'companion';native_companion.mkdir(exist_ok=True)
-for name in ['__init__.py','backend.py','direct_dispatch.py','model.py','editor_features.py','routing_features.py','global_eq.py','physical_io.py','advanced_features.py','library_features.py','bulk_library.py','calibration.py','looper_features.py','capture_library.py','ir_features.py','ir_files.py','two_track.py','preset_files.py']:shutil.copy2(root/'companion'/name,native_companion/name)
+for name in ['__init__.py','backend.py','official_editor.py','edit_history.py','direct_dispatch.py','model.py','editor_features.py','routing_features.py','global_eq.py','physical_io.py','advanced_features.py','library_features.py','bulk_library.py','calibration.py','looper_features.py','capture_library.py','ir_features.py','ir_files.py','two_track.py','preset_files.py']:shutil.copy2(root/'companion'/name,native_companion/name)
 for name in ['service.py','app.py']:
  p=native_companion/name
  if p.exists():p.unlink()
@@ -36,3 +36,6 @@ for package in ['protobuf','typing_extensions']:
  d=distribution(package)
  for file in d.files or []:
   if 'license' in str(file).lower() and d.locate_file(file).is_file():shutil.copy2(d.locate_file(file),licenses/(package+'-'+Path(str(file)).name))
+
+from native_runtime import validate_companion_runtime
+validate_companion_runtime(out/"companion")

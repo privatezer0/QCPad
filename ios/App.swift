@@ -35,10 +35,39 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   #if QCPAD_STORE
   mode="bridge"
   #endif
+  #if DEBUG && !QCPAD_STORE
+  if CommandLine.arguments.contains("--verify-direct-usb") {mode="usb"}
+  #endif
   applyIdlePolicy();view.backgroundColor = .black
-  let config=WKWebViewConfiguration();config.userContentController.add(self,name:"cortex");web=WKWebView(frame:.zero,configuration:config);web.allowsLinkPreview=false;web.scrollView.delaysContentTouches=false;web.navigationDelegate=self;web.uiDelegate=self;web.isOpaque=false;web.backgroundColor = .black;web.scrollView.isScrollEnabled=false;web.translatesAutoresizingMaskIntoConstraints=false;view.addSubview(web)
+  let config=WKWebViewConfiguration();config.userContentController.add(self,name:"cortex")
+  #if DEBUG
+  if CommandLine.arguments.contains("--verify-local-controls") {
+   let script="""
+   const fixtureSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k!=="qcpad.controlView")return fixtureSetItem.call(this,k,v);};
+   window.localControlFixture={connected:true,transport:'usb',firmware:'4.1.1',folder:'/synthetic/user',position:255,slot:'32H',name:'Local Controls Fixture',dirty:false,scene:0,rows:Array.from({length:4},(_,row)=>({row,input:row===0?1:0,output:row===0?3:0,cells:row===0?[{row,col:1,id:101,name:'Test Amp',category:'AMP',bypassed:false,parameters:[{index:0,name:'Gain',minimum:0,maximum:10,real:5,wire:.5,display:'5',editable:true}]}]:[]})),directory:[],stomps:[]};
+   window.CortexTestAPI=async(action,payload)=>{
+    const f=window.localControlFixture;
+    if(action==='configuration')return {paired:true,mode:'usb',directAvailable:true};
+    if(action==='state')return structuredClone(f);
+    if(action==='catalog')return [];
+    if(action==='command'){
+     if(payload.action!=='parameter')throw Error('Only local fixture parameters allowed');
+     const p=f.rows[0].cells[0].parameters[0];p.real=payload.value;p.wire=payload.value/10;p.display=payload.value.toFixed(3);
+     window.webkit.messageHandlers.cortex.postMessage({id:-1,action:'localControlValue',payload:{value:p.real}});
+     return structuredClone(f);
+    }
+    return [];
+   };
+   """
+   config.userContentController.addUserScript(WKUserScript(source:script,injectionTime:.atDocumentStart,forMainFrameOnly:true))
+  }
+  #endif
+  web=WKWebView(frame:.zero,configuration:config);web.allowsLinkPreview=false;web.scrollView.delaysContentTouches=false;web.navigationDelegate=self;web.uiDelegate=self;web.isOpaque=false;web.backgroundColor = .black;web.scrollView.isScrollEnabled=false;web.translatesAutoresizingMaskIntoConstraints=false;view.addSubview(web)
   NSLayoutConstraint.activate([web.leadingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.leadingAnchor),web.trailingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.trailingAnchor),web.topAnchor.constraint(equalTo:view.safeAreaLayoutGuide.topAnchor),web.bottomAnchor.constraint(equalTo:view.safeAreaLayoutGuide.bottomAnchor)])
   #if DEBUG
+  if CommandLine.arguments.contains("--verify-local-controls") {
+   let label=UILabel(frame:CGRect(x:12,y:4,width:240,height:20));label.text="5.000";label.accessibilityIdentifier="qcpad-local-value";label.backgroundColor = .black;label.textColor = .white;view.addSubview(label);qaControlLabel=label
+  }
   if CommandLine.arguments.contains("--verify") {
    let label=UILabel(frame:CGRect(x:12,y:4,width:300,height:16));label.font = .systemFont(ofSize:10);label.textColor = .white;label.backgroundColor = .black;label.accessibilityIdentifier="qcpad-qa-connection";label.text="Waiting for live QC state";label.isUserInteractionEnabled=false;view.addSubview(label);qaLabel=label
   }
@@ -79,6 +108,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  }
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
+  if CommandLine.arguments.contains("--verify-direct-usb") {Task{@MainActor in await self.verifyDirectUSB()};return}
   if CommandLine.arguments.contains("--verify-ir-files") {Task{@MainActor in await self.verifyIRFiles()};return}
   if CommandLine.arguments.contains("--verify-file-pickers") {Task{@MainActor in await self.verifyFilePickers()};return}
   if CommandLine.arguments.contains("--verify-block-menu") {Task{@MainActor in await self.verifyBlockMenu()};return}
@@ -452,6 +482,12 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  }
  func userContentController(_ userContentController:WKUserContentController,didReceive message:WKScriptMessage){
   guard message.frameInfo.isMainFrame,message.frameInfo.request.url?.isFileURL == true,let b=message.body as? [String:Any],let id=b["id"] as? Int,let action=b["action"] as? String else{return}
+  #if DEBUG
+  if CommandLine.arguments.contains("--verify-local-controls") {
+   if action=="localControlValue",let value=(b["payload"] as? [String:Any])?["value"] as? Double {qaControlLabel?.text=String(format:"%.3f",value)}
+   return // A local UI qualification must never reach a physical backend.
+  }
+  #endif
   Task{@MainActor in var result:Any;do{result=try await handle(action,b["payload"] as? [String:Any] ?? [:])}catch{if action=="state"{qaLabel?.text="Disconnected"};result=["error":error.localizedDescription]};if let data=try? JSONSerialization.data(withJSONObject:result,options:[.fragmentsAllowed]),let json=String(data:data,encoding:.utf8){web.evaluateJavaScript("window.CortexNative.reply(\(id),\(json))",completionHandler:nil)}}
  }
  @objc func background(){guard tunerActive else{return};Task{
@@ -476,6 +512,38 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func netServiceBrowser(_ browser:NetServiceBrowser,didFind service:NetService,moreComing:Bool){services.append(service);service.delegate=self;service.resolve(withTimeout:2)}
  func netServiceDidResolveAddress(_ s:NetService){guard let host=s.hostName,host.range(of:"^[A-Za-z0-9.-]+$",options:.regularExpression) != nil,s.port>0,s.port<65536 else{return};let id=s.name+"|"+host+"|"+String(s.port);guard !rows.contains(where:{$0["id"] as? String==id}) else{return};var row:[String:Any]=["id":id,"name":s.name,"host":host,"port":s.port];if let data=s.txtRecordData(),let raw=NetService.dictionary(fromTXTRecord:data)["dashboard"],let text=String(data:raw,encoding:.utf8),let port=Int(text),1...65535 ~= port{row["dashboard"]=port};rows.append(row)}
 }
+
+#if DEBUG
+extension Controller {
+ func verifyDirectUSB() async {
+  let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+  var report:[String:Any]=["appBuild":Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") ?? "", "selectedTransport":mode,"idleTimerDisabled":UIApplication.shared.isIdleTimerDisabled]
+  #if QCPAD_STORE
+  report["error"]="This bridge-only build cannot qualify direct USB."
+  #else
+  if let raw=CPDriverStatusJSON(){defer{CPFree(raw)};report["driverWorkspace"]=try? JSONSerialization.jsonObject(with:Data(String(cString:raw).utf8))}
+  do {
+   // State is read-only; never recall a stored preset or change a parameter.
+   var value:[String:Any]=[:]
+   for _ in 0..<40 {
+    value=try await native("state",[:]) as? [String:Any] ?? [:]
+    if value["connected"] as? Bool==true {break}
+    try await Task.sleep(nanoseconds:500_000_000)
+   }
+   for key in ["connected","transport","runtimePlatform","networkRequired","message","engine"]{report[key]=value[key]}
+   if value["connected"] as? Bool==true {
+    let data=try JSONSerialization.data(withJSONObject:value,options:.sortedKeys)
+    try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+    let backup=folder.appendingPathComponent("direct-usb-before.json");try data.write(to:backup,options:.atomic)
+    try FileManager.default.setAttributes([.posixPermissions:0o600],ofItemAtPath:backup.path)
+    report["snapshotCaptured"]=true
+   }
+  } catch {report["error"]=error.localizedDescription}
+  #endif
+  do {try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true);try JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent("direct-usb.json"),options:.atomic)}catch{}
+ }
+}
+#endif
 
 // System Files/AirDrop presentation stays local to the tablet; helpers never choose paths.
 extension Controller:UIDocumentPickerDelegate {

@@ -1,6 +1,27 @@
 import XCTest
 
 @MainActor final class ConnectionUITests:XCTestCase {
+ func testLocalKnobAndBarGestures() throws {
+  continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft
+  let app=XCUIApplication(bundleIdentifier:"com.privatezero.cortexpad");app.launchArguments=["--verify-local-controls"];app.launch()
+  let web=app.webViews.firstMatch
+  let block=web.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Row 1, position 2:")).firstMatch
+  XCTAssertTrue(block.waitForExistence(timeout:20));block.tap()
+  web.switches["Knobs"].tap()
+  let knob=web.sliders["Gain"].firstMatch;XCTAssertTrue(knob.waitForExistence(timeout:5))
+  let value=app.staticTexts["qcpad-local-value"]
+  knob.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.5)).press(forDuration:0.1,thenDragTo:knob.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:-0.5)))
+  expectation(for:NSPredicate(format:"label != %@","5.000"),evaluatedWith:value);waitForExpectations(timeout:10)
+  let raised=try XCTUnwrap(Double(value.label));XCTAssertGreaterThan(raised,5)
+  let picture=XCTAttachment(screenshot:app.screenshot());picture.name="Actual iPad local rotary control";picture.lifetime = .keepAlways;add(picture)
+  web.switches["Sliders"].tap();let bar=web.sliders["Gain"].firstMatch
+  XCTAssertTrue(bar.waitForExistence(timeout:5));XCTAssertGreaterThanOrEqual(bar.frame.height,44)
+  let before=value.label
+  bar.coordinate(withNormalizedOffset:CGVector(dx:0.8,dy:0.5)).press(forDuration:0.1,thenDragTo:bar.coordinate(withNormalizedOffset:CGVector(dx:0.2,dy:0.5)))
+  expectation(for:NSPredicate(format:"label != %@",before),evaluatedWith:value);waitForExpectations(timeout:10)
+  let lowered=try XCTUnwrap(Double(value.label));XCTAssertLessThan(lowered,raised);XCTAssertGreaterThanOrEqual(lowered,0)
+  web.switches["Knobs"].tap();XCTAssertTrue(knob.isHittable)
+ }
  func testFullRowExchangeOnAuthorizedSpare() throws {
   guard ProcessInfo.processInfo.environment["QCPAD_SPARE_WRITE_TESTS"]=="1" else{throw XCTSkip("Requires explicit owner authorization and selected new spare")}
   continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft
