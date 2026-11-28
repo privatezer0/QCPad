@@ -5,7 +5,7 @@ this run (the responsiveness fixture now acknowledges the intentional disconnect
 modal). Signed builds/export pass; Mac/Android/iPad installed in place. iPad is
 locked, so foreground native gesture/reconnect qualification is not claimed.
 No tone/save/global/audio writes. Public Store build remains bridge-only; no new
-TestFlight submission. The matching helper is0.5.1. Mac development signed,
+TestFlight submission at the time of the feature build; now public42 is submitted, Waiting for Review (docs/TESTFLIGHT.md). The matching helper is0.5.1. Mac development signed,
 not notarized. Actual connected TCL QCPad panel opened and displayed the thick filled bars without
 handles, with the original dirty tone/scene preserved. No model parameter writes.
 
