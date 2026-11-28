@@ -97,6 +97,7 @@ for(const action of ['model','move']){
  await page.evaluate(()=>CortexUI.accept({connected:false,rows:[],message:'Disconnected'}));
  await release();assert.equal(await page.evaluate(()=>CortexUI.pending),0);
  await page.evaluate(()=>{fixture.writesBlocked=true;CortexUI.accept(structuredClone(fixture));});
+ await page.getByRole('button',{name:'OK — Reconnect'}).click();
  assert.equal(await page.locator('#connection-status').textContent(),'Refresh required');
  assert.equal(await page.locator('#save').isDisabled(),true);
  const sentBefore=await page.evaluate(()=>sent.length);

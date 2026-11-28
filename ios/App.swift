@@ -433,7 +433,8 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    var u=URLComponents();u.scheme="https";u.host=host;u.port=port;guard let url=u.url else{throw CPError("Invalid helper address.")};await UIApplication.shared.open(url);return ["ok":true]
   case "configure":
    guard let link=body["link"] as? String else{throw CPError("Paste your private PedalBridge pairing link.")};let p=try Pairing(link:link);try store(p);if let bridge{await bridge.stop()};pairing=p;bridge=BridgeClient(p);return ["ok":true]
-  case "disconnect":if let bridge{await bridge.stop()};return ["ok":true]
+  case "reconnect":bridge=pairing.map{BridgeClient($0)};return ["ok":true]
+  case "disconnect":if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()};return ["ok":true]
   case "state","catalog","captures","command":
    if action=="command",body["action"] as? String=="tuner"{tunerActive=body["shown"] as? Bool ?? false}
    if mode=="usb"{let result=try await native(action,body);guard mode=="usb" else{throw CPError("Transport changed. Refresh before editing.")};return result}

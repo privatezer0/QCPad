@@ -14,7 +14,7 @@ class DirectDispatcher:
   if self.backend is None:self.backend=self.factory()
   if action=='state':
    result={**self.backend.snapshot,'transport':'usb','engine':self.engine,'runtimePlatform':sys.platform,'networkRequired':False}
-   if not result.get('connected'):result['message']=self.message
+   if not result.get('connected') and not result.get('officialEditor'):result['message']=self.message
   elif action=='catalog':result=self.backend.catalog
   elif action=='captures':result=self.backend.captures()
   elif action=='command':

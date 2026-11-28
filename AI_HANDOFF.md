@@ -1,3 +1,23 @@
+## Bar sliders and editor handoff — November28,2026
+
+0.13.3 Mac/iPad42, Android8.149Python tests and22browser files pass across
+this run (the responsiveness fixture now acknowledges the intentional disconnect
+modal). Signed builds/export pass; Mac/Android/iPad installed in place. iPad is
+locked, so foreground native gesture/reconnect qualification is not claimed.
+No tone/save/global/audio writes. Public Store build remains bridge-only; no new
+TestFlight submission. The matching helper is0.5.1. Mac development signed,
+not notarized. Actual connected TCL QCPad panel displayed the new filled bars, with no parameter
+writes and the original dirty tone/scene retained.
+
+
+Model sliders use a24pt filled rectangular bar, without a circular handle; the
+44pt touch area and knob/slider preference remain. A disconnected editor shows
+a modal explanation and OK — Reconnect. Polling/automatic reconnect stays paused
+until acknowledgement; the new session reads fresh state and never replays edits.
+Mac USB engine and Mac PedalBridge detect Cortex Control locally and yield the
+QC session while it is running. This cannot detect an official editor on another
+computer; generic connection failures say another editor *may* be using the pedal.
+
 ## Android block panel flashing — 0.13.2 (41), Android7
 
 Fixed duplicate block activation: the pointer-release handler opened the controls,

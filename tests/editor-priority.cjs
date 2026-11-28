@@ -1,0 +1,10 @@
+const {chromium}=require('@playwright/test'),assert=require('node:assert/strict'),path=require('node:path');
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});const page=await browser.newPage();
+await page.addInitScript(f=>{window.fixture=f;window.reads=0;window.releases=0;window.resumes=0;window.CortexTestAPI=async(a)=>{if(a==='configuration')return{paired:true,mode:'bridge'};if(a==='state'){reads++;return structuredClone(fixture);}if(a==='disconnect'){releases++;return{ok:true};}if(a==='reconnect'){resumes++;return{ok:true};}return[];};},require('./fixture.cjs'));
+await page.goto('file://'+path.resolve('web/index.html'));await page.waitForFunction(()=>CortexUI.state.connected);
+await page.evaluate(()=>{fixture={connected:false,officialEditor:true,rows:[],message:'Cortex Control is open. Close it, then tap OK to reconnect.'};CortexUI.accept(fixture);});
+await page.waitForFunction(()=>releases===1);assert(await page.locator('#editor-disconnected').isVisible());assert.match(await page.locator('#editor-disconnected-message').textContent(),/Cortex Control/);
+const reads=await page.evaluate(()=>window.reads);await page.evaluate(async()=>{await poll();await poll();});assert.equal(await page.evaluate(()=>window.reads),reads);assert.equal(await page.evaluate(()=>CortexUI.pending),0);
+await page.evaluate(f=>fixture=f,require('./fixture.cjs'));await page.getByRole('button',{name:'OK — Reconnect'}).click();await page.waitForFunction(()=>CortexUI.state.connected);assert(await page.locator('#editor-disconnected').isHidden());assert.equal(await page.evaluate(()=>releases),1);assert.equal(await page.evaluate(()=>resumes),1);
+await page.evaluate(()=>CortexUI.accept({connected:false,rows:[],message:'USB closed'}));assert.match(await page.locator('#editor-disconnected-message').textContent(),/may be using/);assert(await page.locator('#editor-disconnected').isVisible());
+await browser.close();console.log('Editor handoff notice, release once, paused polling, manual reconnect and generic failure wording pass.');})();

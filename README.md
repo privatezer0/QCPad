@@ -1,3 +1,10 @@
+## Latest update —0.13.3
+
+Sliders now use a thick filled bar without circular handles. An interrupted editor
+connection shows an explanation and **OK — Reconnect**; close the official editor
+before reconnecting. Mac USB/PedalBridge yield to locally running Cortex Control.
+See [editor handoff](docs/EDITOR_HANDOFF.md) for remote-host limitations.
+
 ## Beta review and platform checks
 
 QCPad0.12.1(36) is submitted to TestFlight external review: **Waiting for Review**.
