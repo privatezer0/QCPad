@@ -1,12 +1,24 @@
 # QCPad TestFlight
 
 App: **QCPad**. iPad bundle ID: `com.privatezero.cortexpad`.
-Current submission: **0.13.0 (39), Waiting for Review**.
+Current submission: **0.13.3 (42), Waiting for Review**.
 Language: English (US). Category: Music. No payment, subscription or cloud login.
 Privacy policy: `https://github.com/privatezer0/QCPad/blob/main/docs/PRIVACY.md`.
 Independent editor, not affiliated with Neural DSP.
 
-## Latest observed status - November 28, 2026
+## Latest observed status — November 28, 2026
+
+Build42 (0.13.3), source8345ada, uploaded successfully, completed Apple processing
+and was submitted to the existing QCPad Public Beta group. App Store Connect
+visibly shows **Waiting for Review**. Internal group retained automatically;
+automatic tester notifications OFF. No invitations or new public link created.
+No approval/download availability claimed; existing builds not expired or removed.
+Includes bar sliders, the top-right Knobs/Sliders selector, model panel tap fix and
+Mac official-editor priority/reconnect notice. Store build remains PedalBridge-only;
+direct iPad driver/native runtime excluded. Match helper0.5.1 for latest priority
+behavior. Existing native test limitations remain in TESTING.md.
+
+## Historical build39 status — November 28, 2026
 
 Build38 processed and was briefly submitted to QCPad Public Beta, then withdrawn
 from review after extended controls qualification found special splitter and tempo
