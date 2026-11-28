@@ -15,5 +15,5 @@ expected='2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046'
 if hashlib.sha256(wrapper.read_bytes()).hexdigest()!=expected:raise RuntimeError('Gradle wrapper checksum mismatch')
 env=dict(os.environ);env.setdefault('GRADLE_USER_HOME',str(root/'work/gradle'));env.setdefault('TMPDIR',str(root/'work/tmp'));Path(env['TMPDIR']).mkdir(parents=True,exist_ok=True)
 if not env.get('ANDROID_SDK_ROOT') and not (root/'Android/local.properties').exists():raise RuntimeError('Set ANDROID_SDK_ROOT to your installed Android SDK')
-subprocess.run(['bash','Android/gradlew','-p','Android','-Dorg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8 -Djava.io.tmpdir='+env['TMPDIR'],'assembleRelease'],env=env,check=True)
+subprocess.run(['bash','Android/gradlew','-p','Android','--no-daemon','--max-workers=1','-Dorg.gradle.jvmargs=-Xmx1024m -Dfile.encoding=UTF-8 -Djava.io.tmpdir='+env['TMPDIR'],'assembleRelease'],env=env,check=True)
 print(root/'Android/app/build/outputs/apk/release/app-release.apk')

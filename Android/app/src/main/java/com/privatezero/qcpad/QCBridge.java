@@ -6,7 +6,7 @@ final class QCBridge {
  QCBridge(PedalBridge.Store s){store=s;}
  static final Set<String> READS=new HashSet<>(Arrays.asList("refresh","select","midiSettings","slots","io","tunerState","globalEQ","physicalIO","clipboard","performanceInfo","libraryBatchPreview","libraryBatchState","libraryBatchCancel","libraryBrowse","calibrationState","looperState","librarySpecial","libraryLocate","captureLibrary","captureFolders","irLibrary","twoTrackState","presetExport","irFileExport"));
  void close(){if(socket!=null)try{socket.close();}catch(Exception ignored){}socket=null;cached=null;}
- static JSONObject line(Socket s,int maximum)throws Exception{ByteArrayOutputStream data=new ByteArrayOutputStream();InputStream in=s.getInputStream();while(data.size()<maximum){int c=in.read();if(c<0)throw new IOException("PedalBridge disconnected. Nothing was retried.");if(c==10)return new JSONObject(data.toString("UTF-8"));data.write(c);}throw new IOException("PedalBridge reply too large.");}
+ static JSONObject line(Socket s,int maximum)throws Exception{ByteArrayOutputStream data=new ByteArrayOutputStream();InputStream in=new BufferedInputStream(s.getInputStream(),16384);while(data.size()<maximum){int c=in.read();if(c<0)throw new IOException("PedalBridge disconnected. Nothing was retried.");if(c==10)return new JSONObject(data.toString("UTF-8"));data.write(c);}throw new IOException("PedalBridge reply too large.");}
  static void send(Socket s,JSONObject body)throws Exception{byte[] bytes=(body.toString()+"\n").getBytes("UTF-8");if(bytes.length>65537)throw new IOException("Request too large");s.getOutputStream().write(bytes);s.getOutputStream().flush();}
  synchronized Object request(String action,JSONObject body)throws Exception{
   try{

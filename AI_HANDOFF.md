@@ -1,3 +1,31 @@
+## Build37: clearer history controls and physical Android Bluetooth checks
+
+QCPad0.12.2 (Apple37 / Android3), November27,2026. Undo and Redo now use readable
+labels and distinct arrow icons. The safe edit history no longer discards entries
+at64; a100-step regression passes. **All-operation undo back to save/load remains
+unfinished**: structural/model/routing operations can still reset safe history.
+A candidate native-history implementation was withheld pending safe qualification.
+
+The owner confirmed actual iPad split finger dragging works. This is owner-tested,
+not a claimed XCTest gesture pass. Updated37 installed and normally launched on
+the iPad with foreground idle prevention. TestFlight37 uploaded, processed and
+submitted to QCPad Public Beta; Apple shows Waiting for Review, not approval.
+Automatic tester notifications remain off.
+
+Actual TCL Android Bluetooth reads passed helper status, full QC grid/catalog and
+five successive state reads. The app now requests Bluetooth enablement through the
+normal Android dialog and reports discovery errors. A retained high-priority GATT
+link keeps the metadata connection alive alongside editor streams; reply buffering
+avoids repeated per-byte allocations. These improve the connection path but do not
+establish a measured end-to-end edit latency improvement.
+
+StadiumPad on Android also read the same Pi's USB Stadium while iPad QCPad retained
+QC's independent lease. Two tablets/different pedals passed; each pedal still has
+one editor owner. Direct Android USB, full physical drag/write acceptance and all
+save/load-boundary undo remain pending. All native checks here were read-only;
+current unsaved QC tone, all15 effects/settings, and studio audio were preserved.
+See [details](docs/ANDROID_HISTORY37.md).
+
 ## Build36 beta review and platform acceptance - November27,2026
 
 Build36 is submitted to QCPad Public Beta and shows **Waiting for Review**.35 was

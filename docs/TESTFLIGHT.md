@@ -1,12 +1,18 @@
 # QCPad TestFlight
 
 App: **QCPad**. iPad bundle ID: `com.privatezero.cortexpad`.
-Current submission: **0.12.1 (36), Waiting for Review**.
+Current submission: **0.12.2 (37), Waiting for Review**.
 Language: English (US). Category: Music. No payment, subscription or cloud login.
 Privacy policy: `https://github.com/privatezer0/QCPad/blob/main/docs/PRIVACY.md`.
 Independent editor, not affiliated with Neural DSP.
 
-## Observed status - November 27, 2026
+## Latest observed status - November 27, 2026
+
+Build37 processed and was submitted to QCPad Public Beta. Live status is Waiting
+for Review; notifications off. No approval is claimed. See
+[build37 qualification](ANDROID_HISTORY37.md).
+
+## Historical build36 status - November 27, 2026
 
 Build 36 finished processing and was submitted to **QCPad Public Beta** for
 external Beta App Review. The actual App Store Connect list showed36 **Waiting
