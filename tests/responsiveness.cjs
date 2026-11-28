@@ -67,7 +67,7 @@ for(const action of ['model','move']){
  await move(2,4);assert.equal(await page.evaluate(()=>CortexUI.state.rows[0].cells[0].col),4);
  assert.equal(await page.evaluate(()=>fixture.rows[0].cells[0].col),1);
  await release();assert.equal(await page.evaluate(()=>CortexUI.state.rows[0].cells[0].col),4);await release();
- await page.locator('.cell[data-row="0"][data-col="4"]').click();
+ assert.equal(await page.locator('#parameters').isVisible(),true);
  await page.locator('#knobs input').first().evaluate(e=>{e.value=7;e.dispatchEvent(new Event('input'));});await gate();
  await page.locator('#knobs input').first().evaluate(e=>{e.value=9;e.dispatchEvent(new Event('input'));});
  assert.match(await page.locator('#knobs output').first().textContent(),/^9/);
@@ -89,11 +89,11 @@ for(const action of ['model','move']){
  assert.match(await page.locator('#preset-name').textContent(),/Synthetic preset 1/);
  assert.equal(await page.evaluate(()=>fixture.position),255);
  await release();
- await page.locator('#presets button').nth(2).click();await gate();
+ await page.locator('#directory-tab').click();await page.locator('#presets button').nth(2).click();await gate();
  assert.match(await page.locator('#preset-name').textContent(),/Synthetic preset 2/);
  await release();
- await page.locator('#presets button').nth(1).click();await gate();assert.equal(await page.evaluate(()=>CortexUI.state._pendingPreset),true);assert.equal(await page.evaluate(()=>CortexUI.state.rows[0].cells[0].name),'Test Amp');await release();
- await page.locator('#presets button').nth(3).click();await gate();
+ await page.locator('#directory-tab').click();await page.locator('#presets button').nth(1).click();await gate();assert.equal(await page.evaluate(()=>CortexUI.state._pendingPreset),true);assert.equal(await page.evaluate(()=>CortexUI.state.rows[0].cells[0].name),'Test Amp');await release();
+ await page.locator('#directory-tab').click();await page.locator('#presets button').nth(3).click();await gate();
  await page.evaluate(()=>CortexUI.accept({connected:false,rows:[],message:'Disconnected'}));
  await release();assert.equal(await page.evaluate(()=>CortexUI.pending),0);
  await page.evaluate(()=>{fixture.writesBlocked=true;CortexUI.accept(structuredClone(fixture));});
