@@ -14,7 +14,8 @@ import org.json.JSONTokener;
 /** Opt-in emulator acceptance: real WebView/Python, without pedal transactions. */
 public final class NativeAcceptanceInstrumentation extends Instrumentation {
     private boolean physicalReadOnly;
-    @Override public void onCreate(Bundle arguments) { super.onCreate(arguments); physicalReadOnly=arguments!=null&&"true".equals(arguments.getString("readOnlyBridge")); start(); }
+    private Bundle testArguments;
+    @Override public void onCreate(Bundle arguments) { super.onCreate(arguments); testArguments=arguments; physicalReadOnly=arguments!=null&&"true".equals(arguments.getString("readOnlyBridge")); start(); }
 
     private String inspect(MainActivity activity) throws Exception {
         CountDownLatch done = new CountDownLatch(1);
@@ -31,6 +32,7 @@ public final class NativeAcceptanceInstrumentation extends Instrumentation {
     }
 
     @Override public void onStart() {
+        if(testArguments!=null&&"true".equals(testArguments.getString("spareHistory"))){PhysicalHistory.run(this,testArguments);return;}
         if(physicalReadOnly){PhysicalBridgeReadOnly.run(this);return;}
         Bundle report = new Bundle();
         MainActivity activity = null;

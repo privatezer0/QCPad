@@ -1,3 +1,50 @@
+## Full preset history — QCPad0.13.0(39), Android5 / PedalBridge0.5.0
+
+Undo/Redo now use a private before/after journal of the complete live preset,
+including structural changes. Model add/delete/replace, full-row rearrangement,
+routing/splits, scene metadata/copy/swap, parameters, bypass, expression/scene
+assignments, footswitch assignments and preset tempo can return to the last
+QCPad Save/Load boundary. The history has no fixed64-entry limit. A new edit after
+Undo discards Redo. Library file operations, globals and disabled2-Track Looper
+are outside preset history. No cloud integration or recording was added.
+
+Actual spare qualification:94 mixed edits undone to baseline, redone, and undone
+again, comparing complete meaningful native preset fingerprints at every step.
+New-edit branching and Save/Load boundaries passed. Separate Capture add/delete/
+replace tests restored adjusted numeric settings; no Capture files changed.
+Actual Android Bluetooth host passed bypass Undo/Redo and a full-row exchange
+Undo/Redo/restoration. A delayed clean-state flag initially cleared Redo; fixed
+and retested with an explicit delay. Tests are native transport calls, not a
+claim of automated physical finger gestures.
+
+State is bound to the exact pedal/preset, retained privately on the editing host,
+and checked against live native state before applying. Unknown fields/references
+are retained. Restoring replacements first frees affected slots to avoid temporary
+DSP/physical-port duplication; Capture references load before their settings.
+Every step requires complete readback before moving the history cursor. No
+uncertain write is retried. A failed restoration blocks further edits until
+explicit Refresh establishes the actual state.2-Track remains disabled even
+through history. Missing Capture assets are refused before any destructive write.
+
+Android's launcher icon now uses the exact same tracked original master as iPad
+and Mac. There is no second approximation of the brand artwork.
+See [history details](docs/EDIT_HISTORY.md). Original11-effect tone/scene/clean state and full stored
+listing restored; only QA spare removed.146QCPad/228helper Python tests and all19
+browser regression files pass. Matching dirty history survived actual helper
+restart. Additional native gate/output/splitter/mixer, scene-following bypass,
+expression bypass, stomp label/momentary/unassign and time-signature/beat-accent
+Undo/Redo checks passed on a second verified spare. Splitter restoration uses
+measured native targets; time signature is applied before restoring all beat accents.
+Build38 was withdrawn from review after those final checks found special setter
+requirements. Build39 replaces it; see docs/TESTFLIGHT.md for observed Apple status.
+Mac/iPad39, Android5, helperMac0.5.0(20) and livePi0.5.0 installed. Final Android
+native bypass and full-row exchange Undo/Redo passed; full native baseline restored.
+The second original11-effect tone/scene/clean state and stored listing were restored;
+only the reserved QA spare was deleted. Both private receipt archives had exact
+SHA256 readbacks on Mac. Normal Android QCPad and iPad StadiumPad reconnected on
+independent USB-backed Pi leases. Five installers verified in both owner mirrors.
+
+
 ## Build37: clearer history controls and physical Android Bluetooth checks
 
 QCPad0.12.2 (Apple37 / Android3), November27,2026. Undo and Redo now use readable

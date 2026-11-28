@@ -13,8 +13,8 @@ shutil.copytree(root/'web',resources/'web',dirs_exist_ok=True)
 fixture=subprocess.check_output(['node','-e',"process.stdout.write(JSON.stringify(require('./tests/fixture.cjs')))"],text=True);(resources/'PreviewFixture.json').write_text(fixture)
 subprocess.run([str(python),'scripts/collect_licenses.py'],check=True);shutil.copytree(root/'build/BridgeLicenses',resources/'Licenses',dirs_exist_ok=True)
 for name in ['LICENSE','ACKNOWLEDGEMENTS.md']:shutil.copy2(root/name,resources/name)
-info=dict(CFBundleDisplayName='QCPad',CFBundleName='QCPad',CFBundleExecutable='QCPad',CFBundleIdentifier='com.privatezero.qcpad.mac',CFBundlePackageType='APPL',CFBundleShortVersionString='0.12.2',CFBundleVersion='37',LSMinimumSystemVersion='14.0',LSApplicationCategoryType='public.app-category.music',NSHighResolutionCapable=True,NSBluetoothAlwaysUsageDescription='Find and reconnect to your selected PedalBridge.',NSLocalNetworkUsageDescription='Find and communicate with PedalBridge on your local network.',NSBonjourServices=['_pedalbridge._tcp'])
-icon=root/'build/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png'
+info=dict(CFBundleDisplayName='QCPad',CFBundleName='QCPad',CFBundleExecutable='QCPad',CFBundleIdentifier='com.privatezero.qcpad.mac',CFBundlePackageType='APPL',CFBundleShortVersionString='0.13.0',CFBundleVersion='39',LSMinimumSystemVersion='14.0',LSApplicationCategoryType='public.app-category.music',NSHighResolutionCapable=True,NSBluetoothAlwaysUsageDescription='Find and reconnect to your selected PedalBridge.',NSLocalNetworkUsageDescription='Find and communicate with PedalBridge on your local network.',NSBonjourServices=['_pedalbridge._tcp'])
+icon=root/'resources/brand/qcpad-icon.png'
 if icon.exists():
  iconset=root/'build/Mac/QCPad.iconset';iconset.mkdir(exist_ok=True)
  for size in [16,32,128,256,512]:

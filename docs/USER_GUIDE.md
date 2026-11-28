@@ -1,7 +1,12 @@
 # QCPad User Guide - text edition
 
-QCPad 0.12.1. The illustrated PDF is delivered separately. Screenshots use a fictional example preset.
+QCPad 0.13.0. The illustrated PDF is delivered separately. Screenshots use a fictional example preset.
 
+
+Undo and Redo now include preset structure: deleting/replacing a model, moving
+blocks in a full row, routing/splits and scene edits. Step back to your last Save
+or Load; a new edit clears Redo. Requires PedalBridge0.5.0 when using a helper.
+Library files/global settings are separate from preset history. See EDIT_HISTORY.md.
 
 ## 1. QCPad User Guide
 

@@ -2,6 +2,8 @@
 from pathlib import Path
 import os,shutil,subprocess,hashlib,urllib.request
 root=Path(__file__).resolve().parents[1];os.chdir(root)
+icons=root/'Android/app/src/main/res/drawable-nodpi';icons.mkdir(parents=True,exist_ok=True)
+shutil.copy2(root/'resources/brand/qcpad-icon.png',icons/'qcpad_icon.png')
 for source,destination in [('companion','build/AndroidPython/companion'),('third_party/pyquadcortex/pyquadcortex','build/AndroidPython/pyquadcortex'),('web','web-assets/web')]:
  shutil.copytree(source,destination,dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__','*.pyc','app.py','service.py'))
 notices=root/'web-assets/Licenses';notices.mkdir(parents=True,exist_ok=True)

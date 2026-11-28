@@ -1,12 +1,23 @@
 # QCPad TestFlight
 
 App: **QCPad**. iPad bundle ID: `com.privatezero.cortexpad`.
-Current submission: **0.12.2 (37), Waiting for Review**.
+Current replacement: **0.13.0 (39), uploaded; processing pending**.
 Language: English (US). Category: Music. No payment, subscription or cloud login.
 Privacy policy: `https://github.com/privatezer0/QCPad/blob/main/docs/PRIVACY.md`.
 Independent editor, not affiliated with Neural DSP.
 
-## Latest observed status - November 27, 2026
+## Latest observed status - November 28, 2026
+
+Build38 processed and was briefly submitted to QCPad Public Beta, then withdrawn
+from review after extended controls qualification found special splitter and tempo
+write requirements. Those fixes passed native spare tests and are included in39.
+Build39 archive, signed development export and App Store Connect upload succeeded.
+Processing/external submission is pending. No approval is claimed. Build37/36 were
+not expired during this update.
+Requires PedalBridge0.5.0 for full preset history. Notes cover structural Undo/Redo,
+Capture/IR references, spare testing and disabled2-Track/cloud/direct-iPad-USB limits.
+
+## Historical build37 status - November 27, 2026
 
 Build37 processed and was submitted to QCPad Public Beta. Live status is Waiting
 for Review; notifications off. No approval is claimed. See
@@ -30,7 +41,7 @@ their separate direct implementations and documented qualification limits.
 ## What to test
 
 Requires Quad Cortex with supported CorOS 4.1.1, connected by USB to PedalBridge
-0.4.12 on Mac or Pi. Select that helper in Preferences. Test remembered Bluetooth
+0.5.0 on Mac or Pi. Select that helper in Preferences. Test remembered Bluetooth
 helper reconnection on relaunch, split/merge wire dragging, model controls,
 scenes/stomps/Gig View, librarian and experimental individual preset files.
 Use spare presets. Captures/IR audio are not bundled; keep the dependency note.
