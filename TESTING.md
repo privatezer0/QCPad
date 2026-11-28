@@ -1,3 +1,22 @@
+## Android block panel flashing — 0.13.2 (41), Android7
+
+Fixed duplicate block activation: the pointer-release handler opened the controls,
+then a delayed Android compatibility click could hit the newly rendered grid and
+toggle them closed. Grid pointer gestures now consume their compatibility clicks
+before reflow can retarget them to cells, ports or new controls. A new pointerdown
+clears that guard, so a genuine second tap still closes the panel. Keyboard and
+accessibility activation remain supported. Empty cells use the same protection.
+
+The new regression reproduced the failure before the fix and passes afterward,
+including50/350ms delayed clicks, reflow onto an input port, genuine second taps,
+another block, empty cells, keyboard and live polling. No live tone writes.
+146Python tests and21browser files pass, retaining drag/split/menu/knob coverage.
+Signed Mac/iPad41 and Android7 builds installed without clearing preferences.
+Actual TCL via scrcpy/CUA: block controls stayed open after selection and a genuine
+second tap closed them. No tone/parameter/save/recall/global writes. Three installers
+fully SHA256-readback verified in both owner mirrors. Apple gesture qualification
+limits remain; TestFlight39 is unchanged.
+
 ## Model knobs and sliders — November 28, 2026
 
 QCPad0.13.1 (Apple40 / Android6): continuous model parameters have directly
