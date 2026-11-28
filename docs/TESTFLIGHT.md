@@ -39,12 +39,16 @@ open in QCPad, not directly in Cortex Control.
 
 ## Observed status — November27,2026
 
-The QCPad app record was created and build **0.12.0 (34)** uploaded successfully.
-Apple finished processing, and the build was submitted to **QCPad Public Beta**
-for external testing. The observed status is **Waiting for Review**, not approved.
-Beta description, feedback/privacy URLs, review contact and hardware/setup notes
-were saved in App Store Connect. No app login is required. Review contact data and
-submission screenshots remain private and are not committed here.
+QCPad **0.12.1 (35)** uploaded successfully, finished processing and was submitted
+to **QCPad Public Beta** for external Beta App Review. App Store Connect visibly
+shows **Waiting for Review**. It is not approved yet. This build includes direct
+split/merge wire dragging, and is the same UI revision installed on the owner's
+iPad. [Feature and delivery details](SPLIT_DRAG_DELIVERY.md).
 
-The earlier app-record/sign-in upload blocker is resolved. Split-line touch
-repositioning is being prepared for a later build; build34 does not include it.
+The app-record/sign-in blocker is resolved. The initial0.12.0(34) submission was
+removed from review and replaced by35 at the owner's request.34 remains uploaded,
+Ready to Submit, without an active review. The beta description, feedback/privacy
+URLs, review contact and hardware/setup notes were saved in App Store Connect.
+No app login is required. Contact data, signing profiles and screenshots remain
+private. Public tester invitation links have not been enabled and no testers
+have been invited by this session.

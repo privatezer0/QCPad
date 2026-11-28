@@ -18,7 +18,9 @@ simulation: immediate preview, one release write, bounds, scene-change refusal,
 cancel, failed-write rollback, keyboard and complete model-data preservation.
 The shared browser regression suite passes. These are synthetic/native-host
 checks, not a new physical pedal write qualification during owner guitar practice.
-Build35 is being uploaded to replace build34 in TestFlight beta review.
+Build35 uploaded, finished processing and replaced build34 in external TestFlight
+review. App Store Connect shows Waiting for Review; no approval is claimed.
+The same build35 is installed and normally launched on the owner’s iPad.
 
 ## QCPad0.12.0 — Mac and Android beta hosts, portable presets
 
