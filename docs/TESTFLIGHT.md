@@ -37,10 +37,14 @@ Cloud services are not integrated. Independent2-Track Looper stays disabled;
 pedal-only IR and Capture audio downloads are unavailable. Exported preset files
 open in QCPad, not directly in Cortex Control.
 
-## Observed status
+## Observed status — November27,2026
 
-Archive succeeded locally. Xcode export/upload failed with “Error Downloading
-App Information”; its App Store Connect query returned zero matching apps. The
-Safari and separate browser sessions both required web sign-in. No app record was
-created, no upload completed, and no beta review or approval is claimed. The signed
-archive remains private and ready for the app-record/sign-in step.
+The QCPad app record was created and build **0.12.0 (34)** uploaded successfully.
+Apple finished processing, and the build was submitted to **QCPad Public Beta**
+for external testing. The observed status is **Waiting for Review**, not approved.
+Beta description, feedback/privacy URLs, review contact and hardware/setup notes
+were saved in App Store Connect. No app login is required. Review contact data and
+submission screenshots remain private and are not committed here.
+
+The earlier app-record/sign-in upload blocker is resolved. Split-line touch
+repositioning is being prepared for a later build; build34 does not include it.

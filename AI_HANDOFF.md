@@ -1,3 +1,10 @@
+## TestFlight submission — November27,2026
+
+QCPad0.12.0(34) uploaded and submitted to external Beta App Review. App Store
+Connect shows **Waiting for Review** in QCPad Public Beta; no approval claimed.
+The app-record/sign-in blocker is resolved. See docs/TESTFLIGHT.md. Split-dragging
+is the next owner-requested feature and will need a newer TestFlight build.
+
 ## Public downloads and platform delivery
 
 The repository is now public. See [platform delivery receipts](docs/PLATFORM_DELIVERY.md)
