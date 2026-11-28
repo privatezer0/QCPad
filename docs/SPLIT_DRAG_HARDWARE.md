@@ -74,3 +74,10 @@ https://github.com/privatezer0/QCPad/releases/tag/v0.12.1 .
 
 Apple build36 uploaded successfully; App Store Connect shows Processing.
 Build35 remains Waiting for Review until the replacement is ready.
+
+## Later acceptance and Apple status
+
+Build36 has now been submitted and is Waiting for Review;35 is Ready to Submit.
+[Further iPad reconnect and actual Android WebView checks](PLATFORM_ACCEPTANCE36.md)
+passed with their stated physical touch/USB/radio limits. The earlier Processing
+status above is historical. No production binary changed in that acceptance pass.

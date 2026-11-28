@@ -1,27 +1,40 @@
-## Latest upload - Apple build 36
-
-The remembered-helper reconnect fix was rebuilt as 0.12.1 (36), installed on the
-owner's Mac and iPad, and uploaded successfully. App Store Connect currently
-shows build36 **Processing**. Build35 remains **Waiting for Review** until the
-replacement is ready to submit. No build36 review submission or approval is
-claimed at this processing stage. The Store host remains PedalBridge-only.
-
-# QCPad TestFlight preparation
+# QCPad TestFlight
 
 App: **QCPad**. iPad bundle ID: `com.privatezero.cortexpad`.
-Version: **0.12.1 (35)**. Proposed SKU: `qcpad-ios`.
-Language: English (US). Category: Music. No payment/subscription or cloud login.
+Current submission: **0.12.1 (36), Waiting for Review**.
+Language: English (US). Category: Music. No payment, subscription or cloud login.
 Privacy policy: `https://github.com/privatezer0/QCPad/blob/main/docs/PRIVACY.md`.
-This is an unofficial independent editor, not affiliated with Neural DSP.
+Independent editor, not affiliated with Neural DSP.
+
+## Observed status - November 27, 2026
+
+Build 36 finished processing and was submitted to **QCPad Public Beta** for
+external Beta App Review. The actual App Store Connect list showed36 **Waiting
+for Review** and35 **Ready to Submit** afterward. 35 was removed from review to
+make room for its replacement. 34 also remains uploaded without an active review.
+No approval is claimed. Automatic tester notifications were disabled; no public
+link or tester invitations were created. Review contact/account/signing data
+remain private in Apple/local storage, never in this repository.
 
 The archive is a PedalBridge-only iPad host. It excludes experimental DriverKit
-and the embedded direct-USB engine/entitlements. Direct iPad USB is not qualified
-and is not advertised as a working TestFlight feature. The Mac and Android hosts
-retain their separate direct implementations, with the documented test boundaries.
+and the embedded direct-USB engine/entitlements. Direct iPad USB is unqualified
+and is not advertised as a working TestFlight feature. Mac and Android retain
+their separate direct implementations and documented qualification limits.
 
-## Build and upload
+## What to test
 
-With your own signed-in Apple developer account/team:
+Requires Quad Cortex with supported CorOS 4.1.1, connected by USB to PedalBridge
+0.4.12 on Mac or Pi. Select that helper in Preferences. Test remembered Bluetooth
+helper reconnection on relaunch, split/merge wire dragging, model controls,
+scenes/stomps/Gig View, librarian and experimental individual preset files.
+Use spare presets. Captures/IR audio are not bundled; keep the dependency note.
+Standalone Cortex Control file compatibility is not claimed. Independent 2-Track
+Looper is disabled; Cortex Cloud is excluded. IR export supports retained original
+WAVs imported through QCPad, not arbitrary pedal-only audio extraction.
+
+[Current platform acceptance and remaining limits](PLATFORM_ACCEPTANCE36.md).
+
+## Build with your own Apple account
 
 ```sh
 QCPAD_DISTRIBUTION=1 CORTEXPAD_TEAM_ID=YOUR_TEAM python3 scripts/prepare_project.py
@@ -30,33 +43,6 @@ xcodebuild -project QCPadStore.xcodeproj -scheme CortexPad -configuration Releas
   -derivedDataPath build/StoreDerived -allowProvisioningUpdates archive
 ```
 
-Create the QCPad iOS app record in App Store Connect using that bundle ID, then
-upload/distribute the archive with Xcode Organizer. Supply owner review contact
-information directly in App Store Connect, not in this public repository. Follow
-Apple's current agreements/authentication steps personally when required.
-
-## Suggested beta testing notes
-
-Requires Quad Cortex with the supported CorOS4.1.1 and PedalBridge0.4.12 on Mac
-or Pi, connected to the pedal by USB. Select the helper in QCPad Preferences.
-Test grid/model controls, scenes/stomps/Gig View, librarian operations and
-individual `.qcpreset` import/export with dependency notes. Use spare presets.
-Cloud services are not integrated. Independent2-Track Looper stays disabled;
-pedal-only IR and Capture audio downloads are unavailable. Exported preset files
-open in QCPad, not directly in Cortex Control.
-
-## Observed status — November27,2026
-
-QCPad **0.12.1 (35)** uploaded successfully, finished processing and was submitted
-to **QCPad Public Beta** for external Beta App Review. App Store Connect visibly
-shows **Waiting for Review**. It is not approved yet. This build includes direct
-split/merge wire dragging, and is the same UI revision installed on the owner's
-iPad. [Feature and delivery details](SPLIT_DRAG_DELIVERY.md).
-
-The app-record/sign-in blocker is resolved. The initial0.12.0(34) submission was
-removed from review and replaced by35 at the owner's request.34 remains uploaded,
-Ready to Submit, without an active review. The beta description, feedback/privacy
-URLs, review contact and hardware/setup notes were saved in App Store Connect.
-No app login is required. Contact data, signing profiles and screenshots remain
-private. Public tester invitation links have not been enabled and no testers
-have been invited by this session.
+Create your own matching App Store Connect app record and upload/distribute with
+Xcode. Supply review contact and signing information directly to Apple, never in
+public source. Follow any account/agreement steps personally when required.

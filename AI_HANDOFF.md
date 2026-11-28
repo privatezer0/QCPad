@@ -1,3 +1,14 @@
+## Build36 beta review and platform acceptance - November27,2026
+
+Build36 is submitted to QCPad Public Beta and shows **Waiting for Review**.35 was
+removed from review and is Ready to Submit. Physical iPad automatic reconnect,
+lease release and complete native tone/state preservation pass; final app left
+open/connected. Actual Android emulator WebView/native-host checks pass at two
+tablet sizes, including transport persistence and Python worker startup/stop.
+No physical Android tablet is connected and iPad XCTest touch initialization
+remains blocked; no physical gesture/USB/BLE pass is inferred. Production binaries
+are unchanged. [Results and repeatable test](docs/PLATFORM_ACCEPTANCE36.md).
+
 ## Live split qualification and remembered helper reconnect — Apple build 36
 
 Four actual Mac→Bluetooth→Pi→USB→QC split/merge drags passed on a newly allocated

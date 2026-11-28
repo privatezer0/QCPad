@@ -1,3 +1,10 @@
+## Beta review and platform checks
+
+QCPad0.12.1(36) is submitted to TestFlight external review: **Waiting for Review**.
+iPad automatic reconnect/tone preservation and Android native-emulator checks
+passed; physical Android and iPad touch qualification remain pending.
+[Current results and limits](docs/PLATFORM_ACCEPTANCE36.md).
+
 ## Latest Apple host update — 0.12.1 (36)
 
 Mac and iPad now reconnect to the remembered Bluetooth helper without requiring
