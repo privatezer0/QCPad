@@ -1,3 +1,10 @@
+## QCPad0.10.2(31) — distinct speaker symbol
+
+Cab blocks now use an original side-profile speaker-and-sound-waves SVG instead
+of a cabinet enclosure, distinguishing them from Amp and Capture equipment.
+Original two-size icon previews inspected; existing three-size layout test passes.
+This is artwork only: no helper/protocol, preset or pedal-control changes.
+
 ## QCPad0.10.1(30) — recognizable equipment icons
 
 Original SVG drawings now distinguish amp heads, combo-amp Neural Captures,

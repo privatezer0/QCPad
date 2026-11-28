@@ -1,3 +1,17 @@
+## QCPad0.10.2(31) — distinct speaker symbol
+
+Cab blocks now use an original side-profile speaker-and-sound-waves SVG instead
+of a cabinet enclosure, distinguishing them from Amp and Capture equipment.
+Original two-size icon previews inspected; existing three-size layout test passes.
+This is artwork only: no helper/protocol, preset or pedal-control changes.
+
+Signed build31 installed and launched normally on iPad Pro. Bundle validation,
+reviewed two-size icon renders and three-size layout checks passed. No pedal write
+was performed. Current iPad installer mirrored with full SHA256 readbacks to both
+Latest Version folders; only its superseded version retired:
+`18d70bda1d87a91a64323e8c43d4d9a78c87a635a8ffa78e66f9f82f0fb3fe34`.
+
+
 ## QCPad0.10.1(30) — recognizable equipment icons
 
 Original SVG drawings now distinguish amp heads, combo-amp Neural Captures,
