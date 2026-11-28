@@ -1,3 +1,16 @@
+## Live split qualification and remembered helper reconnect — Apple build 36
+
+Four actual Mac→Bluetooth→Pi→USB→QC split/merge drags passed on a newly allocated
+spare, preserving all 15 effects and settings. Original full native content, scene,
+clean state, stored slot list and Global EQ/I/O/MIDI controls were verified restored;
+only the test spare was removed. Mac relaunch exposed cached-peripheral discovery
+failure; the fix verifies the remembered helper first and discovers services on an
+already connected peripheral. Two clean relaunches now connect automatically.
+Apple build36 installed on Mac/iPad; Android remains code2. Physical iPad touch
+automation timed out before gestures; Android emulator/absent-USB checks pass but
+physical Android and Mac direct USB remain unqualified. Full browser regression
+passes. [Detailed checks and limits](docs/SPLIT_DRAG_HARDWARE.md).
+
 ## Split and merge touch dragging — QCPad0.12.1(35)
 
 Grab either routing leg (or its small junction handle) and drag horizontally to

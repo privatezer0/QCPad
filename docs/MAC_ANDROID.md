@@ -13,12 +13,13 @@ all platforms. The current native protocol target is CorOS 4.1.1.
 | iPad development build | Experimental M-series DriverKit route; still unqualified | Bluetooth to Mac/Pi helper |
 | iPad TestFlight build | Excludes the unqualified experimental driver | PedalBridge only |
 
-**Qualification:** shared browser/transaction tests, Mac WebKit layout renders,
-Mac worker startup and Android emulator/native Python startup are tested. These
-are not physical Mac/Android USB, radio, latency or full model-write qualification.
-No owner's pedal was edited for this platform work. Direct Android USB remains
-experimental and refuses an unrecognized QC HID descriptor. Older 32-bit Android
-devices are not included in this initial build.
+**Qualification:** Mac Bluetooth→Pi→QC USB split/merge editing and two remembered
+helper relaunches are physically tested on Apple build36. See
+[spare/restoration record](SPLIT_DRAG_HARDWARE.md). Shared browser/transaction tests,
+Mac WebKit layouts and worker startup, and Android emulator/Python startup pass.
+Physical direct Mac/Android USB and Android radio qualification remain pending.
+Direct Android USB is experimental and refuses an unrecognized QC HID descriptor.
+Older 32-bit Android devices are not supported.
 
 ## Install
 

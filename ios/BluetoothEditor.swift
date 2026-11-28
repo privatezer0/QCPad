@@ -52,7 +52,7 @@ private func bluetoothError(_ message:String)->NSError {NSError(domain:"PedalBri
         if p.state == .connected,let value=details[id] {return value}
         return try await withCheckedThrowingContinuation {continuation in
             let first=connecting[id]==nil;connecting[id,default:[]].append(continuation)
-            if first {p.delegate=self;if connectedIDs.contains(id),p.state == .connected {p.discoverServices([Self.service])}else{central.connect(p)}
+            if first {p.delegate=self;if p.state == .connected {p.discoverServices([Self.service])}else{central.connect(p)}
                 Task {try? await Task.sleep(nanoseconds:12_000_000_000);if self.connecting[id] != nil {self.fail(p,error:bluetoothError("Bluetooth connection timed out."));self.central.cancelPeripheralConnection(p)}}}
         }
     }
@@ -82,8 +82,18 @@ private func bluetoothError(_ message:String)->NSError {NSError(domain:"PedalBri
     }
     private func resolve(_ requested:UUID,pin:String)async throws->UUID {
         if let value=details.first(where:{$0.value.pin==pin && peripherals[$0.key]?.state == .connected}) {return value.key}
-        let started=Date();search()
+        let started=Date();search();var triedRemembered=false
         for _ in 0..<24 {
+            // CoreBluetooth can retain a peripheral across app relaunch without
+            // emitting another advertisement. Verify the saved identity first;
+            // discovery still handles a changed peripheral identifier.
+            if !triedRemembered,central.state == .poweredOn {
+                triedRemembered=true
+                if peripherals[requested] != nil || !central.retrievePeripherals(withIdentifiers:[requested]).isEmpty {
+                    if let info=try? await information(requested),info.pin==pin {stopSearch();return requested}
+                    if multiplexers[requested]==nil,let p=peripherals[requested]{central.cancelPeripheralConnection(p)}
+                }
+            }
             for helper in helpers where (lastSeen[helper.id] ?? .distantPast)>=started {
                 if let info=try? await information(helper.id),info.pin==pin {stopSearch();return helper.id}
                 if multiplexers[helper.id]==nil,let p=peripherals[helper.id]{central.cancelPeripheralConnection(p)}
