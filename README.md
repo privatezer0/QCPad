@@ -1,3 +1,18 @@
+## Split and merge touch dragging — QCPad0.12.1(35)
+
+Grab either routing leg (or its small junction handle) and drag horizontally to
+move the split or merge point. The wire follows the finger; releasing snaps to
+the nearest valid block gap. Split cannot cross the merge, and merge cannot cross
+the split. Separate-output branches retain their separate output. Keyboard left/
+right works on the focused junction. Tap SPLIT / MIX for the existing full panel.
+
+Only release sends one existing typed `split` command. The confirmed preset, scene,
+connection and original branch must still match the finger-down context before
+sending. Cancellation sends nothing. Pending display is separate from native
+state and rolls back on a rejected/unconfirmed transaction; no write is replayed.
+The helper retains native context, private backup, full model/stomp preservation
+and readback checks. No new low-level command or helper update is required.
+
 ## QCPad0.12.0 — Mac and Android beta hosts, portable presets
 
 Free and open source (MIT). New Apple-silicon Mac and Android10+ 64-bit hosts use

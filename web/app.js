@@ -53,6 +53,7 @@ function command(data){
   if(data.gestureContext&&(data.gestureContext.folder!==actual.folder||data.gestureContext.position!==actual.position||data.gestureContext.scene!==actual.scene||actual.rows.flatMap(r=>r.cells||[]).find(b=>b.row===data.row&&b.col===data.col)?.id!==data.gestureContext.model))throw new Error('The preset or dragged block changed. Move canceled.');
   if(scope.model!==undefined&&scope.model!==(actual.rows.flatMap(r=>r.cells||[]).find(b=>b.row===data.row&&b.col===data.col)?.id||0))throw new Error('The block changed before this edit. Edit canceled.');
   if(scope.targetModel!==undefined&&scope.targetModel!==(actual.rows.flatMap(r=>r.cells||[]).find(b=>b.row===data.toRow&&b.col===data.toCol)?.id||0))throw new Error('The destination changed. Move canceled.');
+  if(data.branchContext){const c=data.branchContext,r=actual.rows.find(r=>r.row===data.row);if(c.connection!==actual._connectionID||c.folder!==actual.folder||c.position!==actual.position||c.scene!==actual.scene||JSON.stringify(c.branch)!==JSON.stringify(r?.branch))throw new Error('The preset, scene or split changed during the drag. Move canceled.');}
   const current={folder:actual.folder,position:actual.position,scene:actual.scene,connection:actual._connectionID};
   if(Number.isInteger(data.row)&&Number.isInteger(data.col)){const block=actual.rows.flatMap(r=>r.cells||[]).find(b=>b.row===data.row&&b.col===data.col);current.model=block?.id||0;if(['parameter','sceneMode','expression'].includes(data.action)){const param=block?.parameters.find(p=>p.index===data.index);current.value=param?.wire;current.sceneMode=param?.sceneMode||false;current.expression=param?.expression||0;current.expressionMinimum=param?.expressionMinimum||0;current.expressionMaximum=param?.expressionMaximum||0;}if(data.action==='move')current.targetModel=actual.rows.flatMap(r=>r.cells||[]).find(b=>b.row===data.toRow&&b.col===data.toCol)?.id||0;}
   if(['laneParameter','split','routing'].includes(data.action)){const r=actual.rows.find(r=>r.row===data.row);current.controlSignature=r?.controls?.[data.control]?.signature;current.branch=r?.branch;current.rowInput=r?.input;current.rowOutput=r?.output;}
@@ -197,15 +198,17 @@ function openGig(){renderGig();if(!$('gig-dialog').open)$('gig-dialog').showModa
   return b;
  }));
 }
-let routingSession=null,laneJobs=new Map();
+let routingSession=null,laneJobs=new Map(),branchGesture=null;
 // Native indices place the fork before its cell and the return after its cell.
 // Both legs wrap around the whole parallel row, including equal split/mix indices.
 function renderBranches(){
- const grid=$('signal-grid'),rect=grid.getBoundingClientRect();grid.querySelector('.routing-overlay')?.remove();if(!rect.width||!rect.height||grid.hidden)return;
+ if(branchGesture)return;
+ const grid=$('signal-grid'),rect=grid.getBoundingClientRect();grid.querySelector('.routing-overlay')?.remove();grid.querySelector('.branch-interactions')?.remove();if(!rect.width||!rect.height||grid.hidden)return;
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.classList.add('routing-overlay');svg.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);svg.setAttribute('aria-hidden','true');
+ const touch=document.createElementNS(ns,'svg');touch.classList.add('branch-interactions');touch.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);
  const bounds=e=>{const b=e.getBoundingClientRect();return{x:b.left-rect.left,y:b.top-rect.top,w:b.width,h:b.height,cx:b.left-rect.left+b.width/2,cy:b.top-rect.top+b.height/2};};
  const rows=[...grid.querySelectorAll('.grid-row')].map(e=>({input:bounds(e.querySelector('.route')),output:bounds(e.querySelectorAll('.route')[1]),cells:[...e.querySelectorAll('.cell')].map(bounds)}));
- const path=(d,kind)=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('class',kind);svg.append(p);};
+ const path=(d,kind)=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('class',kind);svg.append(p);return p;};
  for(let row=0;row<rows.length;row++){
   const r=rows[row],info=state.rows.find(r=>r.row===row),parent=row%2?state.rows.find(r=>r.row===row-1):null;
   if(info?.cells?.length||info?.input||info?.output||parent?.branch?.split>=0)path(`M${r.input.x+r.input.w} ${r.cells[0].cy} H${r.output.x}`,'signal-line');
@@ -216,10 +219,31 @@ function renderBranches(){
   const split=Math.max(0,Math.min(7,info.branch.split)),mix=info.branch.mix,x=before(split),y=a.cells[0].cy,y2=b.cells[0].cy,left=b.input.x+b.input.w,right=b.output.x;
   // Route through free space between rows; keep the split and return legs distinct.
   const bend=y+(y2-y)*.30,back=y+(y2-y)*.62,radius=Math.min(9,(y2-y)*.08,(x-left)/3);
-  path(`M${x} ${y} V${bend-radius} Q${x} ${bend} ${x-radius} ${bend} H${left+radius} Q${left} ${bend} ${left} ${bend+radius} V${y2}`,'branch-path split-wire');
-  if(mix>=0){const join=after(Math.min(7,mix)),r=Math.min(9,(y2-y)*.08,(right-join)/3);path(`M${right} ${y2} V${back+r} Q${right} ${back} ${right-r} ${back} H${join+r} Q${join} ${back} ${join} ${back-r} V${y}`,'branch-path merge-wire');}
+  const fork=path(`M${x} ${y} V${bend-radius} Q${x} ${bend} ${x-radius} ${bend} H${left+radius} Q${left} ${bend} ${left} ${bend+radius} V${y2}`,'branch-path split-wire');
+  branchTouch(touch,fork,info,'split',Array.from({length:8},(_,i)=>before(i)),y,{left,right,y,y2,bend,back},ns);
+  if(mix>=0){const join=after(Math.min(7,mix)),r=Math.min(9,(y2-y)*.08,(right-join)/3);const merge=path(`M${right} ${y2} V${back+r} Q${right} ${back} ${right-r} ${back} H${join+r} Q${join} ${back} ${join} ${back-r} V${y}`,'branch-path merge-wire');branchTouch(touch,merge,info,'mix',Array.from({length:8},(_,i)=>after(i)),y,{left,right,y,y2,bend,back},ns);}
  }
- grid.append(svg);
+ grid.append(svg,touch);
+}
+// Wide transparent stroke catches a finger anywhere on either leg. Only the
+// released, snapped intention reaches the existing guarded native split action.
+function branchTouch(svg,wire,info,kind,positions,y,g,ns){
+ const original=structuredClone(info.branch),value=original[kind],min=kind==='mix'?original.split:0,max=kind==='split'&&original.mix>=0?original.mix:7;
+ const context={folder:state.folder,position:state.position,scene:state.scene,connection:state._connectionID,branch:original};
+ const group=document.createElementNS(ns,'g'),hit=document.createElementNS(ns,'path'),handle=document.createElementNS(ns,'circle');group.dataset.row=info.row;group.dataset.kind=kind;
+ hit.classList.add('branch-hit');hit.setAttribute('d',wire.getAttribute('d'));hit.setAttribute('tabindex','0');hit.setAttribute('role','slider');hit.setAttribute('aria-label',`Row ${info.row+1} ${kind==='split'?'split':'merge'} position`);hit.setAttribute('aria-valuemin',min+1);hit.setAttribute('aria-valuemax',max+1);hit.setAttribute('aria-valuenow',value+1);hit.setAttribute('aria-valuetext',`${kind==='split'?'Before':'After'} block ${value+1}`);
+ const title=document.createElementNS(ns,'title');title.textContent='Drag to move '+(kind==='split'?'split':'merge')+' point';hit.append(title);
+ handle.classList.add('branch-handle');handle.setAttribute('cx',positions[value]);handle.setAttribute('cy',y);handle.setAttribute('r','4');group.append(hit,handle);svg.append(group);
+ const blocked=()=>!state.connected||state.writesBlocked||waitingForTone()||presentation.pending.some(p=>p.data.action==='split'&&p.data.row===info.row);
+ hit.setAttribute('aria-disabled',blocked()?'true':'false');if(blocked())hit.setAttribute('tabindex','-1');
+ let start=null,target=value;
+ const draw=x=>{const {left,right,y,y2,bend,back}=g,r=Math.max(0,Math.min(9,(y2-y)*.08,(kind==='split'?x-left:right-x)/3));const d=kind==='split'?`M${x} ${y} V${bend-r} Q${x} ${bend} ${x-r} ${bend} H${left+r} Q${left} ${bend} ${left} ${bend+r} V${y2}`:`M${right} ${y2} V${back+r} Q${right} ${back} ${right-r} ${back} H${x+r} Q${x} ${back} ${x} ${back-r} V${y}`;wire.setAttribute('d',d);hit.setAttribute('d',d);handle.setAttribute('cx',x);};
+ const submit=next=>{if(next===value){renderGrid();return;}command({action:'split',row:info.row,split:kind==='split'?next:original.split,mix:kind==='mix'?next:original.mix,branchContext:context}).catch(()=>{});};
+ hit.onpointerdown=e=>{if(branchGesture||blocked()||!e.isPrimary||e.button!==0)return;e.preventDefault();e.stopPropagation();start={id:e.pointerId,x:e.clientX,offset:e.clientX-svg.getBoundingClientRect().left-positions[value]};target=value;branchGesture={row:info.row,kind};gestures++;group.classList.add('dragging');hit.setPointerCapture(e.pointerId);};
+ hit.onpointermove=e=>{if(!start||e.pointerId!==start.id)return;e.preventDefault();const x=Math.max(positions[min],Math.min(positions[max],e.clientX-svg.getBoundingClientRect().left-start.offset));target=min;for(let i=min+1;i<=max;i++)if(Math.abs(positions[i]-x)<Math.abs(positions[target]-x))target=i;draw(x);hit.setAttribute('aria-valuenow',target+1);};
+ const finish=e=>{if(!start||e.pointerId!==start.id)return;e.preventDefault();const id=start.id;start=null;branchGesture=null;gestures=Math.max(0,gestures-1);try{if(hit.hasPointerCapture(id))hit.releasePointerCapture(id);}catch{}if(e.type==='pointerup')submit(target);else renderGrid();};
+ hit.onpointerup=finish;hit.onpointercancel=finish;hit.onlostpointercapture=e=>{if(start)finish({pointerId:e.pointerId,type:'pointercancel',preventDefault(){}});};hit.oncontextmenu=e=>e.preventDefault();hit.onclick=e=>{e.preventDefault();e.stopPropagation();};
+ hit.onkeydown=e=>{if(blocked()||branchGesture)return;const delta=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(delta){e.preventDefault();submit(Math.max(min,Math.min(max,value+delta)));}};
 }
 let branchFrame=0;new ResizeObserver(()=>{cancelAnimationFrame(branchFrame);branchFrame=requestAnimationFrame(renderBranches);}).observe($('signal-grid'));
 function scheduleLane(row,kind,p,value){const key=`${row}:${kind}:${p.index}`;let job=laneJobs.get(key);if(!job){job={value:null};laneJobs.set(key,job);}job.value=value;if(job.busy)return;job.busy=true;

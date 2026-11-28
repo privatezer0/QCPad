@@ -136,3 +136,12 @@ footer{height:23px;flex:0 0 23px;font-size:10px}
 /* Smaller landscape Android tablets retain every control without horizontal overflow. */
 @media(max-width:950px){header{gap:8px;padding:6px 8px}#connection{min-width:170px;gap:5px}#device-name{font-size:13px;max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#connection-status{font-size:9px;max-width:92px}nav{gap:5px}nav button{min-width:82px;font-size:13px}.header-actions{gap:4px}.header-actions button{width:29px;height:29px}#editor,#directory{grid-template-columns:200px minmax(0,1fr)}#performance-toolbar button{font-size:10px;padding:0 8px;gap:5px}#preset-name{font-size:23px}.preset-title{margin-left:6px}#scenes button{width:24px;min-width:24px;font-size:14px}.grid-row{grid-template-columns:52px repeat(8,minmax(0,1fr)) 52px}.route{font-size:12px}.route strong{font-size:17px}}
 @media(max-height:680px){header{height:46px;flex-basis:46px}#performance-toolbar{height:38px;flex-basis:38px}.preset-bar{height:58px;flex-basis:58px}#parameters{flex-basis:168px}.parameter-title{height:32px}#knobs{height:101px}.parameter-footer{height:32px}.route{min-height:40px;gap:0;padding:3px 1px;border-radius:9px}.route-add{font-size:26px}.cell .block-icon{width:min(44px,85%);height:40px;border-radius:10px}.cell:empty:before{width:min(44px,85%);height:40px}.branch-button{top:-4px;padding:1px 5px;font-size:8px}.parameter{padding:5px}.parameter-title h2{font-size:14px}.parameter-title button{padding:3px 8px}}
+
+/* Finger-sized routing targets above the grid; visual wires stay behind blocks. */
+#signal-grid{touch-action:none}
+.branch-interactions{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.branch-hit{fill:none;stroke:transparent;stroke-width:28;pointer-events:stroke;touch-action:none;cursor:ew-resize;outline:none}
+.branch-hit[aria-disabled=true]{pointer-events:none;cursor:default}
+.branch-handle{fill:#171c21;stroke:#c7d0d4;stroke-width:2;pointer-events:none}
+.branch-hit:focus-visible+ .branch-handle,.branch-interactions .dragging .branch-handle{fill:#adf05d;stroke:#fff;stroke-width:3}
+.branch-interactions .dragging .branch-hit{stroke:#adf05d18}

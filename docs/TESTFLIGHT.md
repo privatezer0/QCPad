@@ -1,7 +1,7 @@
 # QCPad TestFlight preparation
 
 App: **QCPad**. iPad bundle ID: `com.privatezero.cortexpad`.
-Version: **0.12.0 (34)**. Proposed SKU: `qcpad-ios`.
+Version: **0.12.1 (35)**. Proposed SKU: `qcpad-ios`.
 Language: English (US). Category: Music. No payment/subscription or cloud login.
 Privacy policy: `https://github.com/privatezer0/QCPad/blob/main/docs/PRIVACY.md`.
 This is an unofficial independent editor, not affiliated with Neural DSP.

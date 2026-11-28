@@ -31,6 +31,7 @@ class PendingPresentation {
    if(d.action==='model'&&!b){const targetRow=row(d.row);targetRow.cells.push({row:d.row,col:d.col,id:d.model,name:d._preview?.name||'Applying model',category:d._preview?.category||'UTILITY',parameters:[],bypassed:false});}
    if(d.action==='capture'&&b){b.name=d._preview?.name||'Applying capture';b.category='NEURAL CAPTURE';b.parameters=[];}
    if(d.action==='capture'&&!b)row(d.row).cells.push({row:d.row,col:d.col,id:14000,name:d._preview?.name||'Applying capture',category:'NEURAL CAPTURE',parameters:[],bypassed:false});
+   if(d.action==='split')row(d.row).branch={split:d.split,mix:d.mix};
    if(d.action==='routing'){const row=s.rows.find(r=>r.row===d.row);if(row)for(const k of ['input','output'])if(d[k]!==undefined)row[k]=d[k];}
    if(d.action==='move'&&b){const target=cell(d.toRow,d.toCol);for(const r of s.rows)r.cells=r.cells.filter(c=>c!==b&&c!==target);if(target){target.row=d.row;target.col=d.col;row(d.row).cells.push(target);}b.row=d.toRow;b.col=d.toCol;row(d.toRow).cells.push(b);}
   }
