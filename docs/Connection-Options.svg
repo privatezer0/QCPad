@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1280" viewBox="0 0 1800 1280"><defs><linearGradient id="bg" x2="0.7" y2="1"><stop stop-color="#171d27"/><stop offset="1" stop-color="#070b11"/></linearGradient><linearGradient id="panel" x2="1" y2="1"><stop stop-color="#202936"/><stop offset="1" stop-color="#151b25"/></linearGradient><marker id="arrow" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto-start-reverse"><path d="M1 1l5 3.5L1 8" stroke="#75f59e" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrowBack" markerWidth="9" markerHeight="9" refX="2" refY="4.5" orient="auto"><path d="M7 1L2 4.5L7 8" stroke="#75f59e" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="1800" height="1280" fill="url(#bg)"/>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#f4f7fb}.muted{fill:#b1bfce}.green{fill:#75f59e}.outline{stroke:#dbe4ef;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}.wire{stroke:#75f59e;stroke-width:4;fill:none;marker-start:url(#arrowBack);marker-end:url(#arrow)}</style>
+<text x="85" y="83" font-size="52" class="" text-anchor="start" font-weight="750">QCPad · Connect your way</text>
+<text x="87" y="128" font-size="26" class="muted" text-anchor="start" font-weight="400">iPad, Android and Mac • Beta connection overview</text>
+<rect x="60" y="174" width="1680" height="450" rx="24" fill="url(#panel)" stroke="#394656" stroke-width="2"/>
+<text x="95" y="221" font-size="25" class="green" text-anchor="start" font-weight="700">01  WIRELESS CONTROL WITH PEDALBRIDGE</text>
+<rect x="100" y="280" width="390" height="242" rx="24" fill="#111925" stroke="#4a5c70" stroke-width="2"/>
+<g transform="translate(246 303) scale(0.9)" class="outline"><path d="M8 2h84q6 0 6 6v68q0 6-6 6H8q-6 0-6-6V8q0-6 6-6z M48 73h8"/></g>
+<text x="295" y="432" font-size="28" class="" text-anchor="middle" font-weight="700">QCPad on your tablet</text>
+<text x="295" y="475" font-size="26" class="muted" text-anchor="middle" font-weight="400">iPad or Android</text>
+<rect x="710" y="262" width="420" height="282" rx="24" fill="#111925" stroke="#5b9773" stroke-width="2"/>
+<text x="920" y="310" font-size="33" class="" text-anchor="middle" font-weight="750">PedalBridge</text>
+<g transform="translate(772 337) scale(0.85)" class="outline"><path d="M7 2h86v57H7z M42 60v13 M58 60v13 M30 75h40 M18 15h64v33H18z"/></g>
+<g transform="translate(973 332) scale(0.85)" class="outline"><path d="M20 4h60q8 0 8 8v60q0 8-8 8H20q-8 0-8-8V12q0-8 8-8z M35 24h30v30H35z M20 14h8 M20 24h8 M20 34h8 M20 44h8 M20 54h8 M20 64h8 M72 12h8v18h-8z M72 42h8v22h-8z"/></g>
+<text x="920" y="382" font-size="20" class="muted" text-anchor="middle" font-weight="700">OR</text>
+<text x="815" y="461" font-size="26" class="" text-anchor="middle" font-weight="600">Mac</text>
+<text x="1017" y="461" font-size="25" class="" text-anchor="middle" font-weight="600">Raspberry Pi 5</text>
+<text x="920" y="511" font-size="22" class="muted" text-anchor="middle" font-weight="400">Choose one helper</text>
+<rect x="1375" y="290" width="300" height="224" rx="24" fill="#111925" stroke="#a85e6c" stroke-width="2"/>
+<g transform="translate(1465 321) scale(1.2)" class="outline"><path d="M4 14h92v58H4z M18 22h64v25H18z M18 59h.1 M39 59h.1 M60 59h.1 M81 59h.1 M18 9h64"/></g>
+<text x="1525" y="465" font-size="30" class="" text-anchor="middle" font-weight="700">Quad Cortex</text>
+<path class="wire" d="M520 402H679"/><path class="wire" d="M1160 402H1342"/>
+<text x="599" y="367" font-size="24" class="green" text-anchor="middle" font-weight="600">Bluetooth</text>
+<text x="1250" y="367" font-size="25" class="green" text-anchor="middle" font-weight="600">USB</text>
+<text x="95" y="588" font-size="25" class="muted" text-anchor="start" font-weight="400">Mac: use your computer   •   Pi: a small, headless helper you can take to rehearsals and gigs</text>
+<rect x="60" y="655" width="1680" height="539" rx="24" fill="url(#panel)" stroke="#394656" stroke-width="2"/>
+<text x="95" y="701" font-size="25" class="green" text-anchor="start" font-weight="700">02  DIRECT USB</text>
+<rect x="100" y="748" width="950" height="270" rx="24" fill="#111925" stroke="#4a5c70" stroke-width="2"/>
+<text x="130" y="791" font-size="26" class="muted" text-anchor="start" font-weight="400">QCPad running on:</text>
+<g transform="translate(205 819) scale(0.83)" class="outline"><path d="M8 2h84q6 0 6 6v68q0 6-6 6H8q-6 0-6-6V8q0-6 6-6z M48 73h8"/></g>
+<g transform="translate(505 819) scale(0.83)" class="outline"><path d="M8 2h84q6 0 6 6v68q0 6-6 6H8q-6 0-6-6V8q0-6 6-6z M48 73h8"/></g>
+<g transform="translate(822 818) scale(0.83)" class="outline"><path d="M7 2h86v57H7z M42 60v13 M58 60v13 M30 75h40 M18 15h64v33H18z"/></g>
+<text x="246" y="943" font-size="27" class="" text-anchor="middle" font-weight="700">M-series iPad</text>
+<text x="546" y="943" font-size="27" class="" text-anchor="middle" font-weight="700">Android</text>
+<text x="864" y="943" font-size="27" class="" text-anchor="middle" font-weight="700">Mac</text>
+<text x="246" y="982" font-size="21" class="muted" text-anchor="middle" font-weight="400">DriverKit required</text>
+<text x="546" y="982" font-size="21" class="muted" text-anchor="middle" font-weight="400">USB host / OTG</text>
+<text x="864" y="982" font-size="21" class="muted" text-anchor="middle" font-weight="400">Apple silicon build</text>
+<rect x="1375" y="788" width="300" height="224" rx="24" fill="#111925" stroke="#a85e6c" stroke-width="2"/>
+<g transform="translate(1465 819) scale(1.2)" class="outline"><path d="M4 14h92v58H4z M18 22h64v25H18z M18 59h.1 M39 59h.1 M60 59h.1 M81 59h.1 M18 9h64"/></g>
+<text x="1525" y="963" font-size="30" class="" text-anchor="middle" font-weight="700">Quad Cortex</text>
+<path class="wire" d="M1080 900H1342"/>
+<text x="1210" y="865" font-size="25" class="green" text-anchor="middle" font-weight="600">USB cable</text>
+<text x="100" y="1070" font-size="24" class="muted" text-anchor="start" font-weight="400">iPad direct USB: M-series hardware, enabled driver and distribution approval are required.</text>
+<text x="100" y="1110" font-size="24" class="muted" text-anchor="start" font-weight="400">Android direct USB: a compatible USB host tablet, cable/adapter and USB permission are required.</text>
+<text x="100" y="1150" font-size="24" class="green" text-anchor="start" font-weight="400">Direct tablet USB is experimental; device compatibility and reliability are still being tested.</text>
+<text x="85" y="1242" font-size="24" class="muted" text-anchor="start" font-weight="400">Bluetooth to PedalBridge leaves your tablet’s Wi-Fi available for your normal network.</text>
+</svg>

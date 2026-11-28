@@ -1,6 +1,6 @@
 # QCPad
 
-- Work, caches and builds on external Alian. Read privatezer0/Handoff before continuing. Preserve unrelated owner projects and audio settings.
+- Work, caches and builds on external Alian. Owner sessions with access must read privatezer0/Handoff before continuing. Public contributors should use the sanitized README, AI_HANDOFF.md and TESTING.md in this repository. Preserve unrelated owner projects and audio settings.
 - Preserve all owner presets and unsaved edits. Back up the live grid privately before hardware edits. Use a newly verified EMPTY spare slot for tests, never saved owner presets. Restore test changes. Never use read_preset for live inspection: it recalls a stored preset and discards edits. Use read_current_preset.
 - Full editing is Quad Cortex USB HID. Normal iPad public APIs expose MIDI, not this full editor transport. Do not present a Mac bridge as standalone USB editing. DriverKit requires M-series iPads, driver entitlement and user enablement; do not weaken system protections or claim it works without testing.
 - Exact source-credit/MIT notices for vendored pyquadcortex must remain. CorOS4.1.1 is not the upstream measured profile: record each local hardware check, never falsely mark upstream operations verified.

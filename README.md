@@ -1,3 +1,23 @@
+## QCPad0.12.0 — Mac and Android beta hosts, portable presets
+
+Free and open source (MIT). New Apple-silicon Mac and Android10+ 64-bit hosts use
+the same editor UI as iPad. Both provide Direct USB and remembered PedalBridge
+selection. Direct Android USB is experimental; physical Mac/Android USB and radio
+qualification remains pending. Existing iPad direct-USB/2-Track/IR limits remain.
+
+Individual `.qcpreset` exports now include a readable Capture/IR dependency note,
+both inside the file and as a sidecar. Import the same file with QCPad on another
+platform into an empty slot; assets must already exist on the destination pedal.
+No audio is bundled and Cortex Control standalone-file compatibility is not claimed.
+PedalBridge0.4.12 supplies the note for bridged exports.
+
+See [Mac/Android installation, builds and qualification](docs/MAC_ANDROID.md).
+
+![QCPad connection options](docs/Connection-Options.svg)
+The bridge-only iPad App Store archive succeeds; **TestFlight upload is blocked**
+until a QCPad App Store Connect app record is created in a signed-in account.
+No build has been uploaded or approved in this increment.
+
 ## QCPad0.11.0(33) — pedal-style grid and routing layout
 
 Split/merge wires now fork before the split position, return after the merge

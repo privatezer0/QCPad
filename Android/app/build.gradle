@@ -1,0 +1,17 @@
+plugins { id 'com.android.application'; id 'com.chaquo.python' }
+def signingFile=System.getenv('QCPAD_ANDROID_SIGNING_FILE')
+def localSigning=new Properties()
+if(signingFile) { file(signingFile).withInputStream { localSigning.load(it) } }
+android {
+ namespace 'com.privatezero.qcpad'
+ compileSdk 35
+ defaultConfig { applicationId 'com.privatezero.qcpad'; minSdk 29; targetSdk 35; versionCode 1; versionName '0.12.0'; ndk { abiFilters 'arm64-v8a','x86_64' } }
+ sourceSets { main { assets.srcDirs=['../../web-assets']; python.srcDirs=['src/main/python','../../build/AndroidPython'] } }
+ signingConfigs { if(signingFile) { personal { storeFile file(localSigning.getProperty('storeFile')); storePassword localSigning.getProperty('storePassword'); keyAlias localSigning.getProperty('keyAlias'); keyPassword localSigning.getProperty('keyPassword') } } }
+ buildTypes { release { minifyEnabled false; signingConfig signingFile ? signingConfigs.personal : signingConfigs.debug } }
+}
+chaquopy {
+ defaultConfig { version='3.13'; buildPython System.getenv('QCPAD_BUILD_PYTHON') ?: '/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13'; pip { install 'protobuf==7.36.2'; install 'typing_extensions==4.16.0' } }
+}
+
+dependencies { implementation 'androidx.core:core:1.15.0' }

@@ -3,7 +3,7 @@ import os,pathlib,plistlib,subprocess
 root=pathlib.Path(__file__).resolve().parent.parent
 app=root/'build/dist/CortexPad Bridge.app'
 info=app/'Contents/Info.plist';p=plistlib.loads(info.read_bytes());p.update(CFBundleShortVersionString='0.1.0',CFBundleVersion='1',NSLocalNetworkUsageDescription='CortexPad Bridge accepts encrypted connections from your paired iPad to control your USB-connected Quad Cortex.',LSApplicationCategoryType='public.app-category.music');info.write_bytes(plistlib.dumps(p))
-identity=os.environ.get('APPLE_SIGNING_IDENTITY','Apple Development: JASOA ALLEN CARNELL (ZS9744RKX5)')
+identity=os.environ.get('APPLE_SIGNING_IDENTITY','Apple Development')
 def sign(path):subprocess.run(['/usr/bin/codesign','--force','--sign',identity,'--options','runtime','--timestamp=none',str(path)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 files=[]
 for path in app.rglob('*'):

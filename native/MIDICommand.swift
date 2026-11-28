@@ -19,6 +19,10 @@ case "tap":cc(44,127)
 case "tuner":guard(0...1).contains(value) else{fail("Invalid tuner state")};cc(45,value==1 ? 127:0)
 case "gig":guard(0...1).contains(value) else{fail("Invalid gig state")};cc(46,value==1 ? 127:0)
 case "mode":guard(0...2).contains(value) else{fail("Invalid mode slot")};cc(47,UInt8(value))
+case "looperEditor":guard(0...1).contains(value) else{fail("Invalid looper state")};cc(48,value==1 ? 127:0)
+case "looperRecord","looperPlay","looperUndo","looperDuplicate","looperOneShot","looperHalf","looperPunch","looperReverse":
+ let controls:[String:UInt8]=["looperRecord":53,"looperPlay":54,"looperUndo":56,"looperDuplicate":49,"looperOneShot":50,"looperHalf":51,"looperPunch":52,"looperReverse":55];cc(controls[action]!,127)
+case "looperRecordRelease","looperPunchRelease":cc(action=="looperRecordRelease" ? 53:52,0)
 case "preset":guard(0...255).contains(value),args.count>2,let setlist=Int(args[2]),(0...12).contains(setlist) else{fail("Invalid preset/setlist")};cc(32,UInt8(setlist));cc(0,UInt8(value/128));send([0xc0|channel,UInt8(value%128)])
 default:fail("Unsupported MIDI command")
 }

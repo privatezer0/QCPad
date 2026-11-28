@@ -30,3 +30,11 @@ Preset A–H letter colors follow the [official CorOS 4.1.1 manual Gig View refe
 The installed Cortex Control's Global EQ model definitions were consulted to
 identify the official control ranges and frequency taper. QCPad uses its own UI
 code and artwork; no Neural DSP application resources or binaries are distributed.
+
+## Mac and Android hosts
+
+- Chaquopy Python SDK17.2 (MIT): https://github.com/chaquo/chaquopy — Android Python runtime and Java bridge.
+- AndroidX Core (Apache2.0): https://developer.android.com/jetpack/androidx — narrowly scoped file sharing.
+- Gradle wrapper (Apache2.0): https://github.com/gradle/gradle — fetched and checksum-verified by the build script, not vendored as a binary.
+- Android BLE transport/store derived from StadiumPad (MIT), retaining its private local identity and no-replay behavior.
+- AppKit/WebKit/Core Bluetooth/CoreMIDI are Apple system frameworks. No Neural DSP artwork is included.

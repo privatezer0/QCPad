@@ -11,7 +11,7 @@ class NativeEngineTest(unittest.TestCase):
   try:
    with tempfile.TemporaryDirectory() as directory,patch.dict(os.environ,{'CORTEXPAD_NATIVE_DATA':directory}),patch.dict(sys.modules,{'_cortexusb':fake}),patch('socket.socket',side_effect=AssertionError('Native editor must not create a socket')):
     spec.loader.exec_module(module)
-    self.assertIsNone(module.backend)
+    self.assertIsNone(module.editor.backend)
     for _ in range(20):
      state=json.loads(module.dispatch('state','{}'))
      if 'M-series' in state.get('message',''):break
@@ -22,5 +22,5 @@ class NativeEngineTest(unittest.TestCase):
     module.dispatch('stop','{}')
   finally:
    session.open_device=original
-   if getattr(module,'backend',None):module.backend.stop()
+   if getattr(getattr(module,'editor',None),'backend',None):module.editor.backend.stop()
 if __name__=='__main__':unittest.main()

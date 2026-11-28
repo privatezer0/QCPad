@@ -31,7 +31,11 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  override var supportedInterfaceOrientations:UIInterfaceOrientationMask{.landscape}
  override var prefersStatusBarHidden:Bool{true}
  override func viewDidLoad(){
-  super.viewDidLoad();applyIdlePolicy();view.backgroundColor = .black
+  super.viewDidLoad();
+  #if QCPAD_STORE
+  mode="bridge"
+  #endif
+  applyIdlePolicy();view.backgroundColor = .black
   let config=WKWebViewConfiguration();config.userContentController.add(self,name:"cortex");web=WKWebView(frame:.zero,configuration:config);web.allowsLinkPreview=false;web.scrollView.delaysContentTouches=false;web.navigationDelegate=self;web.uiDelegate=self;web.isOpaque=false;web.backgroundColor = .black;web.scrollView.isScrollEnabled=false;web.translatesAutoresizingMaskIntoConstraints=false;view.addSubview(web)
   NSLayoutConstraint.activate([web.leadingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.leadingAnchor),web.trailingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.trailingAnchor),web.topAnchor.constraint(equalTo:view.safeAreaLayoutGuide.topAnchor),web.bottomAnchor.constraint(equalTo:view.safeAreaLayoutGuide.bottomAnchor)])
   #if DEBUG
@@ -376,6 +380,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  func store(_ p:Pairing)throws{let data=try JSONEncoder().encode(p);let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge"];let status=SecItemUpdate(query as CFDictionary,[kSecValueData as String:data] as CFDictionary);if status==errSecItemNotFound{var add=query;add[kSecValueData as String]=data;add[kSecAttrAccessible as String]=kSecAttrAccessibleWhenUnlockedThisDeviceOnly;guard SecItemAdd(add as CFDictionary,nil)==errSecSuccess else{throw CPError("Could not save pairing securely.")}}else if status != errSecSuccess{throw CPError("Could not save pairing securely.")}}
  func handle(_ action:String,_ body:[String:Any]) async throws -> Any {
   switch action {
+  case "presetDependencyExport":return try await exportDependencyDocument(body)
   case "irFilePick":
    #if DEBUG
    if CommandLine.arguments.contains("--verify-ir-files"){
@@ -400,7 +405,12 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    if CommandLine.arguments.contains("--verify-file-spare"){qaPresetDocumentURL=try makePresetDocument(body);return ["exported":true,"testOnlyLocalFile":true]}
    #endif
    return try await exportPresetDocument(body)
-  case "configuration":return ["paired":pairing != nil,"mode":mode,"host":pairing?.host ?? "","helper":pairing.map{"PedalBridge · "+String($0.pin.prefix(4))} ?? ""] as [String:Any]
+  case "configuration":
+   #if QCPAD_STORE
+   return ["paired":pairing != nil,"mode":"bridge","directAvailable":false,"helper":pairing.map{"PedalBridge · "+String($0.pin.prefix(4))} ?? ""] as [String:Any]
+   #else
+   return ["paired":pairing != nil,"mode":mode,"host":pairing?.host ?? "","helper":pairing.map{"PedalBridge · "+String($0.pin.prefix(4))} ?? ""] as [String:Any]
+  #endif
   case "transport":
    guard let value=body["mode"] as? String,["usb","bridge"].contains(value) else{throw CPError("Choose USB or PedalBridge.")}
    if mode=="usb",value != mode{_ = try await native("stop",[:])}
@@ -475,6 +485,11 @@ extension Controller:UIDocumentPickerDelegate {
   let data=try Data(contentsOf:url);guard data.count<=Self.maximumPresetDocumentBytes,let text=String(data:data,encoding:.utf8) else{throw CPError("Preset files must contain UTF-8 text.")}
   return ["filename":url.lastPathComponent,"text":text,"bytes":data.count,"sha256":SHA256.hash(data:data).map{String(format:"%02x",$0)}.joined()]
  }
+ func makeDependencyDocument(_ body:[String:Any])throws->URL{
+  guard let text=body["text"] as? String,let data=text.data(using:.utf8),data.count<=128*1024 else{throw CPError("Invalid dependency note.")}
+  let supplied=body["filename"] as? String ?? "Preset - Dependencies.txt",invalid=CharacterSet.controlCharacters.union(CharacterSet(charactersIn:"/\\:"));let name=String(supplied.components(separatedBy:invalid).joined(separator:"_").prefix(100))
+  let directory=FileManager.default.temporaryDirectory.appendingPathComponent("QCPad Export "+UUID().uuidString);try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true);let url=directory.appendingPathComponent(name.hasSuffix(".txt") ? name:name+".txt");try data.write(to:url,options:.atomic);return url
+ }
  func makePresetDocument(_ body:[String:Any])throws->URL{
   guard let text=body["text"] as? String,let data=text.data(using:.utf8),data.count<=Self.maximumPresetDocumentBytes,let object=try JSONSerialization.jsonObject(with:data) as? [String:Any],object["format"] as? String=="QCPadPreset" else{throw CPError("Invalid QCPad preset export.")}
   let supplied=(body["filename"] as? String ?? "Preset.qcpreset");let invalid=CharacterSet.controlCharacters.union(CharacterSet(charactersIn:"/\\:"));var name=supplied.components(separatedBy:invalid).joined(separator:"_");name=String(name.prefix(80));if !name.lowercased().hasSuffix(".qcpreset"){name+=".qcpreset"}
@@ -500,14 +515,18 @@ extension Controller:UIDocumentPickerDelegate {
    documentCompletion=continuation;documentKind=ir ? "irImport":"import";let type=UTType(exportedAs:"com.privatezero.qcpreset",conformingTo:.json);let picker=UIDocumentPickerViewController(forOpeningContentTypes:ir ? [.wav]:[type,.json],asCopy:true);picker.delegate=self;picker.allowsMultipleSelection=false;present(picker,animated:true)
   }
  }
+ func exportDependencyDocument(_ body:[String:Any])async throws->[String:Any]{
+  guard documentCompletion==nil else{throw CPError("Finish the current file selection first.")};let url=try makeDependencyDocument(body)
+  return try await withCheckedThrowingContinuation{continuation in documentCompletion=continuation;documentKind="export";let picker=UIDocumentPickerViewController(forExporting:[url],asCopy:true);picker.delegate=self;present(picker,animated:true)}
+ }
  func exportPresetDocument(_ body:[String:Any],ir:Bool=false)async throws->[String:Any]{
   guard documentCompletion==nil else{throw CPError("Finish the current file selection first.")};let url=try ir ? makeIRDocument(body):makePresetDocument(body)
   return try await withCheckedThrowingContinuation{continuation in
    documentCompletion=continuation;documentKind="export"
    if body["share"] as? Bool==true{
-    let activity=UIActivityViewController(activityItems:[url],applicationActivities:nil);activity.popoverPresentationController?.sourceView=view;activity.popoverPresentationController?.sourceRect=CGRect(x:view.bounds.midX,y:view.bounds.midY,width:1,height:1)
+    let extra=try? (body["dependencyText"] as? String).map{try makeDependencyDocument(["filename":body["dependencyFilename"] ?? "Dependencies.txt","text":$0])};let urls=[url]+(extra.map{[$0]} ?? []);let activity=UIActivityViewController(activityItems:urls,applicationActivities:nil);activity.popoverPresentationController?.sourceView=view;activity.popoverPresentationController?.sourceRect=CGRect(x:view.bounds.midX,y:view.bounds.midY,width:1,height:1)
     activity.completionWithItemsHandler={_,completed,_,error in Task{@MainActor in if let error{self.finishDocument(.failure(error))}else{self.finishDocument(.success(["exported":completed,"cancelled":!completed]))}}};present(activity,animated:true)
-   }else{let picker=UIDocumentPickerViewController(forExporting:[url],asCopy:true);picker.delegate=self;present(picker,animated:true)}
+   }else{let extra=try? (body["dependencyText"] as? String).map{try makeDependencyDocument(["filename":body["dependencyFilename"] ?? "Dependencies.txt","text":$0])};let picker=UIDocumentPickerViewController(forExporting:[url]+(extra.map{[$0]} ?? []),asCopy:true);picker.delegate=self;present(picker,animated:true)}
   }
  }
  func documentPickerWasCancelled(_ controller:UIDocumentPickerViewController){finishDocument(.success(["cancelled":true]))}

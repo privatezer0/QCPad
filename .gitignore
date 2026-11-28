@@ -9,3 +9,12 @@ __pycache__/
 xcuserdata/
 
 CortexPad.xcodeproj/xcshareddata/xcschemes/QCPadConnection.xcscheme
+
+Android/.gradle/
+Android/local.properties
+Android/**/build/
+Android/**/*.jks
+Android/gradle/wrapper/gradle-wrapper.jar
+web-assets/
+
+QCPadStore.xcodeproj/
