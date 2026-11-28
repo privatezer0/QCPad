@@ -1,0 +1,25 @@
+# Public platform delivery — November27,2026
+
+Source repository is public; full-history secret scanning found no credentials.
+StadiumPad’s single generic API-key match was ordinary schema documentation,
+reviewed as a false positive. Private keys, accounts, runtime configuration,
+owner preset/capture/audio files and local diagnostic reports remain excluded.
+
+Downloads: [v0.12.0](https://github.com/privatezer0/QCPad/releases/tag/v0.12.0).
+
+| Installer | SHA256 |
+| --- | --- |
+| [QCPad-Mac-0.12.0-arm64.zip](https://github.com/privatezer0/QCPad/releases/download/v0.12.0/QCPad-Mac-0.12.0-arm64.zip) | `5fc6557b86ec086b8d79fe08334a498a1466a98bbaba83d8a5dfbbe3f542b8c0` |
+| [QCPad-Android-0.12.0.apk](https://github.com/privatezer0/QCPad/releases/download/v0.12.0/QCPad-Android-0.12.0.apk) | `3cd880e02a84725af6f36ca6231b45ee59605f36013a5d241cd00236d38e89c3` |
+
+All listed packages were fully SHA256 read back in both owner installer mirrors.
+Mac applications are development signed, not notarized.
+
+Mac app installed in Applications; native WebKit layout and Android emulator
+Python/USB-absent initialization/stop checks pass. No physical Mac/Android
+USB/BLE editing is claimed. Android direct USB is experimental.129 Python tests
+and shared browser regression tests pass, including small-tablet layouts.
+Dependency notes accompany preset exports and are embedded in the preset envelope.
+The Pi helper was not restarted during owner practice. iPad remains on build33;
+TestFlight archive34 is ready, but upload is blocked pending the App Store Connect
+app record and web sign-in. No beta submission or approval is claimed.

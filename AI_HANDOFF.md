@@ -1,3 +1,8 @@
+## Public downloads and platform delivery
+
+The repository is now public. See [platform delivery receipts](docs/PLATFORM_DELIVERY.md)
+for Mac/Android or Mac/Pi downloads, checksums and actual qualification limits.
+
 ## QCPad0.12.0 — Mac and Android beta hosts, portable presets
 
 Free and open source (MIT). New Apple-silicon Mac and Android10+ 64-bit hosts use
