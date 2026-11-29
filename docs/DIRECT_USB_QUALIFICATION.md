@@ -105,3 +105,12 @@ before claiming success. No preset/parameter/save/library/studio-audio writes
 have been attempted. Spare-preset knob/bar/readback/restoration checks remain
 pending a direct editor connection. No public/TestFlight or validated owner
 installer is replaced by this unqualified diagnostic build.
+
+Full43 owner development IPA refreshed from the validated full archive on
+November28,2026. SHA256:
+`dd7827850319e3a83acd37379371d4b1630fe485e07611817085a53bca86d4fd`.
+Complete readback matches in both owner installer mirrors; their inventory and
+checksum entries now identify full43/driver10 rather than the historical
+bridge-only42. Private rollback copies stay outside the share. This is a development
+IPA for the owner's registered device, not an App Store/TestFlight upload or public
+installer. The working full app and physical QC-to-iPad cable remain preserved.
