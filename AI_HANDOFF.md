@@ -1,3 +1,14 @@
+## DriverKit distribution request — November28,2026
+
+An owner-authorized request for the full QCPad iPad USB driver was submitted to
+Apple Developer and a submission confirmation was observed. It describes a free,
+MIT-licensed, open source independent editor, supplies exact USB matching and
+app/driver identifiers, disclaims manufacturer affiliation/vendor-ID ownership,
+and asks if manufacturer authorization is required. Approval is pending; do not
+claim Store USB distribution is enabled or that full43 was uploaded. Existing
+owner full43/driver10 development app is retained. Private confirmation/contact
+records remain outside this public repository.
+
 ## Current direct USB result — November28,2026
 
 The current full owner build43/driver10 has passed actual M-series iPad USB
