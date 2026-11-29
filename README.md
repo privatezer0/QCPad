@@ -1,3 +1,11 @@
+## Create a split by dragging — development build50
+
+Drag **+ SPLIT** from above a signal row onto the block you want to branch around.
+The preview follows your finger. Release to add a split before that block and a
+merge after it, then drag either visible endpoint to widen or shorten the path.
+The parallel row must be available. Cancelling the drag leaves the preset alone.
+Tap **SPLIT / MIX** when you want the detailed splitter and mixer settings.
+
 ## Direct iPad USB controls qualified — owner development build43
 
 The full iPad app retains the native editor, driver10, USB/MIDI, PedalBridge and
@@ -50,7 +58,7 @@ all original effects, settings, scene and slots were verified restored.
 
 ## Split and merge touch dragging — QCPad0.12.1(35)
 
-Grab either routing leg (or its small junction handle) and drag horizontally to
+Grab either routing leg (or its visible junction handle) and drag horizontally to
 move the split or merge point. The wire follows the finger; releasing snaps to
 the nearest valid block gap. Split cannot cross the merge, and merge cannot cross
 the split. Separate-output branches retain their separate output. Keyboard left/

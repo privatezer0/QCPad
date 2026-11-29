@@ -1,3 +1,45 @@
+## Graphical split creation — build50, November29,2026
+
+Drag a row's + SPLIT button onto a block to create a split immediately before
+that block and a merge immediately after it. A live branch preview and highlighted
+drop target follow the finger. Move either existing endpoint directly afterward;
+tapping the row button still opens detailed routing controls when needed. No
+mandatory before/after dropdown setup. Placement does not move or replace effects.
+
+Touch fixtures at three tablet sizes, including an open parameter panel, verify
+live preview without a write, one guarded drop, single-block endpoints, scene
+invalidation, cancel/outside drops, busy lower-row refusal, pending/rejected writes
+and keyboard access to detailed controls. The capture remains on the source button;
+drop hit-testing uses actual cell bounds so the preview cannot intercept a drop.
+Native branch context/model-preservation checks and no-replay behavior are retained.
+Actual drag-to-create touch confirmation is pending after the build50 install.
+
+Build49 actual direct-iPad checks are now complete for representative BASS rotary
+and slider gestures and separate fork/merge movement: owner confirms the pedal
+followed and the panel stayed open. Native observations independently include both
+control styles with otherSettingsPreservedtrue; history confirms split moved and
+returned and merge moved from after6 to after5, with identical complete effect
+signatures/settings. Final fresh session ledger and report confirm original tone,
+location, dirty state and saved presets all restored. No existing preset overwritten.
+This does not claim every device/model/control or full beta readiness.
+
+## Actual build49 direct-iPad controls confirmed — November29,2026
+
+Owner performed real BASS slider and rotary-knob gestures on the current verified
+empty spare with QC directly attached to the M-series iPad. Fresh native records
+contain changed observations for both sliders and knobs, with every observation's
+otherSettingsPreserved flag true. Owner confirms the panel remained open and the
+pedal followed both views. This closes the representative physical knob/bar check
+that wireless XCTest could not perform; it is owner-assisted hardware evidence,
+not browser-fixture or automated-XCTest evidence. No other pedal parameters or
+saved owner presets were changed by these gestures. Original live tone is retained
+in the active guarded qualification session for final restoration.
+
+Visible splitter-handle qualification is next on the same spare. Current split
+and final restoration remain pending. Inspect its private ledger before any app
+restart, installation or recall; never treat this control result as beta completion
+or permission to bypass preservation checks. Source remains build49/driver10.
+
 ## Build49 installed; owner touch check active — November29,2026
 
 After the owner's charge/pause, the prior session ledger and restoration result

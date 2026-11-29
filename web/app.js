@@ -147,7 +147,7 @@ function selectCell(row,col,toggle=false){tracePanel('select-cell',{row,col,togg
 function renderGrid(){$('editor').classList.toggle('browser-collapsed',!selection);$('browser').hidden=!selection;const grid=$('signal-grid');grid.replaceChildren();for(let row=0;row<4;row++){const info=state.rows.find(r=>r.row===row)||{input:0,output:0,cells:[]};const line=document.createElement('div');line.className='grid-row'+(!info.cells.length?' empty':'');line.append(routeButton(info,row,true));
  for(let col=0;col<8;col++){const b=info.cells.find(b=>b.col===col),cell=document.createElement('button');cell.className='cell';cell.dataset.row=row;cell.dataset.col=col;cell.title=b?b.name:'Add block';cell.setAttribute('aria-label',`Row ${row+1}, position ${col+1}: ${b?.name||'empty'}`);cell.classList.toggle('selected',selection?.row===row&&selection?.col===col);cell.classList.toggle('bypassed',!!b?.bypassed);cell.classList.toggle('move-pending',presentation.pending.some(p=>p.data.action==='move'&&p.data.toRow===row&&p.data.toCol===col));if(b)cell.append(icon(b.category));// Pointer release already handles selection; Android may send a later compatibility click.
  cell.onclick=e=>{if(isConsumedGridClick(e)){e.preventDefault();return;}if(e.detail===0)selectCell(row,col,true);};cell.disabled=!state.connected;drag(cell,b);line.append(cell);}
- line.append(routeButton(info,row,false));if(row%2===0){const branch=document.createElement('button');branch.className='branch-button';branch.textContent=info.branch?.split>=0?'SPLIT / MIX':'＋ SPLIT';branch.setAttribute('aria-label','Row '+(row+1)+' splitter and mixer');branch.onclick=()=>routing(row,'splitter');branch.disabled=!state.connected;line.append(branch);}grid.append(line);}renderBranches();}
+ line.append(routeButton(info,row,false));if(row%2===0){const branch=document.createElement('button');branch.className='branch-button';branch.textContent=info.branch?.split>=0?'SPLIT / MIX':'＋ SPLIT';branch.setAttribute('aria-label','Row '+(row+1)+' splitter and mixer');branch.disabled=!state.connected;splitSource(branch,row,info);line.append(branch);}grid.append(line);}renderBranches();}
 function drag(cell,block){if(!block){emptyCellTouch(cell);return;}let start=null,timer,active=false,target=null,ghost=null,suppressClick=false,menuShown=false;
  const clearTarget=()=>{target?.classList.remove('drop-target');target=null;};
  const begin=e=>{if(active||!start)return;clearTimeout(timer);active=true;dragging=true;suppressClick=true;cell.setPointerCapture(start.id);cell.classList.add('drag-source');ghost=document.createElement('div');ghost.className='drag-ghost';ghost.append(icon(block.category));document.body.append(ghost);move(e);};
@@ -259,22 +259,23 @@ function openGig(){renderGig();if(!$('gig-dialog').open)$('gig-dialog').showModa
   return b;
  }));
 }
-let routingSession=null,laneJobs=new Map(),branchGesture=null;
+let routingSession=null,laneJobs=new Map(),branchGesture=null,splitPlacement=null;
 // Native indices place the fork before its cell and the return after its cell.
 // Both legs wrap around the whole parallel row, including equal split/mix indices.
 function renderBranches(){
  if(branchGesture)return;
  const grid=$('signal-grid'),rect=grid.getBoundingClientRect();grid.querySelector('.routing-overlay')?.remove();grid.querySelector('.branch-interactions')?.remove();if(!rect.width||!rect.height||grid.hidden)return;
+ const branchRows=state.rows.map(r=>splitPlacement?.row===r.row&&splitPlacement.col!==null?{...r,branch:{split:splitPlacement.col,mix:splitPlacement.col}}:r);
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.classList.add('routing-overlay');svg.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);svg.setAttribute('aria-hidden','true');
- const touch=document.createElementNS(ns,'svg');touch.classList.add('branch-interactions');touch.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);
+ const touch=document.createElementNS(ns,'svg');touch.classList.add('branch-interactions');if(splitPlacement)touch.classList.add('placement-preview');touch.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);
  const bounds=e=>{const b=e.getBoundingClientRect();return{x:b.left-rect.left,y:b.top-rect.top,w:b.width,h:b.height,cx:b.left-rect.left+b.width/2,cy:b.top-rect.top+b.height/2};};
  const rows=[...grid.querySelectorAll('.grid-row')].map(e=>({input:bounds(e.querySelector('.route')),output:bounds(e.querySelectorAll('.route')[1]),cells:[...e.querySelectorAll('.cell')].map(bounds)}));
  const path=(d,kind)=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('class',kind);svg.append(p);return p;};
  for(let row=0;row<rows.length;row++){
-  const r=rows[row],info=state.rows.find(r=>r.row===row),parent=row%2?state.rows.find(r=>r.row===row-1):null;
+  const r=rows[row],info=branchRows.find(r=>r.row===row),parent=row%2?branchRows.find(r=>r.row===row-1):null;
   if(info?.cells?.length||info?.input||info?.output||parent?.branch?.split>=0)path(`M${r.input.x+r.input.w} ${r.cells[0].cy} H${r.output.x}`,'signal-line');
  }
- for(const info of state.rows){if(info.row%2||!(info.branch?.split>=0))continue;const a=rows[info.row],b=rows[info.row+1];if(!a||!b)continue;
+ for(const info of branchRows){if(info.row%2||!(info.branch?.split>=0))continue;const a=rows[info.row],b=rows[info.row+1];if(!a||!b)continue;
   const before=i=>i===0?(a.input.x+a.input.w+a.cells[0].cx)/2:(a.cells[i-1].cx+a.cells[i].cx)/2;
   const after=i=>i===7?(a.cells[7].cx+a.output.x)/2:(a.cells[i].cx+a.cells[i+1].cx)/2;
   const split=Math.max(0,Math.min(7,info.branch.split)),mix=info.branch.mix,x=before(split),y=a.cells[0].cy,y2=b.cells[0].cy,left=b.input.x+b.input.w,right=b.output.x;
@@ -285,6 +286,41 @@ function renderBranches(){
   if(mix>=0){const join=after(Math.min(7,mix)),r=Math.min(9,(y2-y)*.08,(right-join)/3);const merge=path(`M${right} ${y2} V${back+r} Q${right} ${back} ${right-r} ${back} H${join+r} Q${join} ${back} ${join} ${back-r} V${y}`,'branch-path merge-wire');branchTouch(touch,merge,info,'mix',Array.from({length:8},(_,i)=>after(i)),y,{left,right,y,y2,bend,back},ns);}
  }
  grid.append(svg,touch);
+}
+// Drag a split from its row onto a block: preview first, one guarded write on drop.
+function splitSource(button,row,info){
+ let start=null,active=false,target=null,ghost=null,suppressUntil=0;
+ button.title=info.branch?.split>=0?'Split and mixer settings':'Drag onto a block to add a split before it and a merge after it';
+ button.setAttribute('aria-description',button.title);
+ const available=()=>state.connected&&!state.writesBlocked&&!waitingForTone()&&!branchGesture&&!splitPlacement&&!presentation.pending.some(p=>p.data.action==='split'&&p.data.row===row);
+ const clearTarget=()=>{target?.classList.remove('split-drop');target=null;};
+ const move=e=>{
+  if(!active)return;ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+  const next=[...$('signal-grid').querySelectorAll(`.cell[data-row="${row}"]`)].find(cell=>{const r=cell.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;});clearTarget();
+  if(next){target=next;target.classList.add('split-drop');}
+  splitPlacement={row,col:target?+target.dataset.col:null};ghost.textContent=target?'Split around block '+(+target.dataset.col+1):'Drop on a block in this row';renderBranches();
+ };
+ button.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||!available())return;
+  e.preventDefault();start={id:e.pointerId,x:e.clientX,y:e.clientY,context:{folder:state.folder,position:state.position,scene:state.scene,connection:state._connectionID,branch:structuredClone(info.branch)}};gestures++;button.setPointerCapture(e.pointerId);
+ };
+ button.onpointermove=e=>{
+  if(!start||e.pointerId!==start.id)return;e.preventDefault();
+  if(!active&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>7){
+   const lower=state.rows.find(r=>r.row===row+1);
+   if(info.branch?.split>=0||lower?.cells?.length||lower?.input){return;}
+   active=true;ghost=document.createElement('div');ghost.className='split-placement-ghost';document.body.append(ghost);button.classList.add('placing-split');
+  }move(e);
+ };
+ const finish=e=>{
+  if(!start||e.pointerId!==start.id)return;e.preventDefault();const origin=start,wasActive=active,col=target?+target.dataset.col:null,moved=Math.hypot((e.clientX??origin.x)-origin.x,(e.clientY??origin.y)-origin.y)>7;
+  start=null;active=false;splitPlacement=null;ghost?.remove();ghost=null;clearTarget();button.classList.remove('placing-split');gestures=Math.max(0,gestures-1);suppressUntil=performance.now()+750;
+  try{if(button.hasPointerCapture(origin.id))button.releasePointerCapture(origin.id);}catch{}
+  if(e.type==='pointerup'&&wasActive&&col!==null){command({action:'split',row,split:col,mix:col,branchContext:origin.context}).catch(()=>{});}
+  else{renderGrid();if(e.type==='pointerup'&&!moved)routing(row,'splitter');else if(e.type==='pointerup'&&moved&&!wasActive)toast(info.branch?.split>=0?'Drag the existing split or merge handle to move it.':'The lower row is in use. Use an empty parallel row to add a split.');}
+ };
+ button.onpointerup=finish;button.onpointercancel=finish;button.onlostpointercapture=e=>{if(start)finish({pointerId:e.pointerId,type:'pointercancel',preventDefault(){}});};
+ button.onclick=e=>{e.preventDefault();if(performance.now()>=suppressUntil&&e.detail===0)routing(row,'splitter');};button.oncontextmenu=e=>e.preventDefault();
 }
 // Wide transparent stroke catches a finger anywhere on either leg. Only the
 // released, snapped intention reaches the existing guarded native split action.
