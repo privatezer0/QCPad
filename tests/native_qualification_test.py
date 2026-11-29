@@ -86,7 +86,9 @@ class QualificationTests(unittest.TestCase):
    e,q=self.setup_session(td);q.dispatch({'operation':'begin'});e.backend.native_id='replacement'
    with self.assertRaisesRegex(RuntimeError,'identity changed'):q.dispatch({'operation':'finish'})
    e.backend.native_id='connection';e.backend.preset.chains[0].models[0].params[1].param_values[0].float_value=.7
-   with self.assertRaisesRegex(RuntimeError,'unrelated'):q.dispatch({'operation':'observe','view':'sliders'})
+   before=len(e.calls)
+   with self.assertRaisesRegex(RuntimeError,'test was checking BASS.*Finish USB test'):q.dispatch({'operation':'observe','view':'sliders'})
+   self.assertEqual(len(e.calls),before,'A paused observation must not replay or restore an edit')
  def test_restoration_refuses_another_loaded_preset(self):
   with tempfile.TemporaryDirectory() as td:
    e,q=self.setup_session(td);q.dispatch({'operation':'begin'});e.backend.snapshot['position']=4;before=len(e.calls)

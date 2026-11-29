@@ -121,7 +121,7 @@ class ControlQualification:
   c=next((c for r in b.snapshot['rows'] for c in r['cells'] if (c['row'],c['col'],c['id'])==(row,col,model)),None)
   p=next((p for p in (c or {}).get('parameters',[]) if p['index']==s['index']),None)
   if not p:raise RuntimeError('Test parameter identity changed.')
-  if self.remainder(b,b.preset)!=s['remainder']:raise RuntimeError('An unrelated native setting changed; stop and preserve backups.')
+  if self.remainder(b,b.preset)!=s['remainder']:raise RuntimeError('USB test paused: the test was checking '+p['name']+', but a different control or setting changed. Tap Finish USB test to restore your original tone. Your backups are preserved.')
   previous=s['observations'][-1] if s['observations'] else None
   value=dict(view=view,wire=p['wire'],real=p['real'],fingerprint=State.capture(b).fingerprint,otherSettingsPreserved=True,changed=previous is not None and abs(p['wire']-previous['wire'])>1e-7)
   s['observations'].append(value);self.record(b,dict(stage='observed',observations=s['observations']));return value

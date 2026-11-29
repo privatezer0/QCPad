@@ -1,3 +1,22 @@
+## Owner panel confirmation and qualification warning — November29,2026
+
+Owner reports build48 panel remained open while adjusting a knob. Its native
+private spare/history comparison shows only the VOLUME parameter changed; the
+manual qualification was narrowly tracking BASS. The preservation observer
+correctly rejected that difference, but its technical warning was confusing and
+propagated through a parameter request that had already succeeded on the pedal.
+This was not evidence of an unrelated effect being altered. Existing saved owner
+presets remain untouched; current active test spare must still be finished through
+the guarded cleanup before installing or restarting anything.
+
+Build49 source makes this opt-in DEBUG observer pause, retain the successful edit
+acknowledgment, and give plain-language BASS/different-control/Finish USB test
+instructions. Native preservation, fingerprint and restoration guards are retained;
+no retries, automatic rollback or broader masking were added.170 Python checks
+pass, including mismatch refusal with no additional commands. Build/install status
+and fresh restoration must be checked independently. This does not qualify every
+control or the outstanding actual splitter-handle gestures.
+
 ## Panel stability, startup search and visible split handles — November29,2026
 
 Full build48 keeps driver10, the embedded on-device editor and every existing

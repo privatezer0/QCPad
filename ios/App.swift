@@ -10,6 +10,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  var qaLabel:UILabel?
  #if DEBUG
  var qaFinishButton:UIButton?;var qaFinishing=false
+ var qaObservationPaused=false
  var qaDirectInfo:[String:Any]?;var qaDirectKnobs=0;var qaDirectSliders=0;var qaDirectName:UILabel?;var qaDirectGeometry:UILabel?
  var qaPresetDocumentURL:URL?
  var qaIRDocumentURL:URL?
@@ -535,11 +536,19 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    if action=="command",body["action"] as? String=="tuner"{tunerActive=body["shown"] as? Bool ?? false}
    if mode=="usb"{let result=try await native(action,body);guard mode=="usb" else{throw CPError("Transport changed. Refresh before editing.")}
     #if DEBUG
-    if qaDirectInfo != nil,action=="command",body["action"] as? String=="parameter" {
+    if qaDirectInfo != nil,!qaObservationPaused,action=="command",body["action"] as? String=="parameter" {
      let style=(try? await web.evaluateJavaScript("controlView")) as? String ?? "unknown"
-     let proof=try await native("qualification",["operation":"observe","view":style]) as? [String:Any]
-     if proof?["changed"] as? Bool==true {if style=="knobs"{qaDirectKnobs+=1}else if style=="sliders"{qaDirectSliders+=1}}
-     qaControlLabel?.text="\(qaDirectKnobs)/\(qaDirectSliders)"
+     do {
+      let proof=try await native("qualification",["operation":"observe","view":style]) as? [String:Any]
+      if proof?["changed"] as? Bool==true {if style=="knobs"{qaDirectKnobs+=1}else if style=="sliders"{qaDirectSliders+=1}}
+      qaControlLabel?.text="\(qaDirectKnobs)/\(qaDirectSliders)"
+     } catch {
+      // The edit already succeeded. A test-observation failure must not turn
+      // that acknowledged edit into a UI rollback or an invitation to retry.
+      qaObservationPaused=true;qaLabel?.text="Test paused · Finish USB test"
+      recordQualificationStatus(["operation":"observe","error":error.localizedDescription])
+      _=try? await web.callAsyncJavaScript("toast(message)",arguments:["message":error.localizedDescription],in:nil,contentWorld:.page)
+     }
     }
     #endif
     if action=="state",var snapshot=result as? [String:Any]{snapshot["_routeChanged"]=reportedTransport != nil && reportedTransport != mode;reportedTransport=mode;return snapshot}
