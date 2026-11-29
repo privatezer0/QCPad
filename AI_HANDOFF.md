@@ -1,3 +1,21 @@
+## Reconnect confirmed; visible button; three-route iOS smoke — build53
+
+Owner confirms normal build52 now shows Searching after OK and reconnects without
+another Search tap. The enabled button was visually ambiguous without focus; build53
+adds a permanent2px green border and44px minimum height. Unfocused computed-style
+check confirms enabled state/green border/height, with retained private screenshot.
+Editor-priority and delayed-reconnect browser regressions pass. Full Release/Debug53
+validated; driver10 and all existing features retained. Full iOS smoke is in progress,
+not complete. docs/IOS_SMOKE_2026-11-29.md separates direct USB, Mac PedalBridge and
+Pi PedalBridge. Android waits until all three iOS runs complete.
+
+Owner added later first-run acceptance on an extra Mac and regular iPad A16 and
+on the existing Pi after a private backup and reset/reflash. No extra Pi available;
+Pi Zero arrives later and exact model remains unconfirmed. Those onboarding and
+helper distribution tasks are queued AFTER iOS and Android, not started here.
+PedalBridge macOS is a directly distributed signed installer, Pi a direct image;
+PedalBridge does not use App Store/TestFlight. Preserve current Pi until that phase.
+
 ## Fresh searching window after OK reconnect — build52, November29,2026
 
 Owner's normal-build51 cable check recovered automatically after OK without a
