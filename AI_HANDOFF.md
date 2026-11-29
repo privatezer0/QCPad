@@ -1,3 +1,35 @@
+## Long-press split deletion qualified — build51, November29,2026
+
+Hold either split/merge handle still for450ms to open Delete split. Moving more
+than7px cancels the timer while endpoint dragging remains immediate. Menu opening
+sends no edit. Delete removes only the branch through the guarded typed split
+command; it retains upper/lower-row blocks and their settings. Escape or tapping
+outside dismisses safely. Compatibility clicks after outside dismissal are consumed
+so a control underneath cannot accidentally open. Keyboard/context-menu access and
+stale scene/preset/connection checks are retained.
+
+Three-size real-browser touch checks cover both handles, drag/hold separation,
+cancel, menu dismissal, explicit single deletion, stale context, refused edit rollback
+and retained lower-row effects. The full browser suite passes. Full signed Debug
+and normal Release51 validated with all existing runtime/features and driver10.
+Owner physically created and deleted a split on build51 with direct QC-to-iPad USB.
+Fresh native history records creation and deletion; branch returned to -1/-1 and
+complete normalized native tone matched the spare baseline, including all effect
+signatures. Fresh final session ledger/report confirm original tone, location,
+scene/dirty state and existing saved presets restored. No active spare remains.
+
+Earlier build50 drag-to-create was confirmed by the owner and private native
+pre-edit receipts show same-block3/3 endpoints with unchanged effect signatures.
+Normal release51 installation/smoke and connection/reconnection checks are next;
+Android parity follows iOS, then PedalBridge distribution. Last24-hour changes and
+APK-specific qualification are tracked in docs/ANDROID_IOS_PARITY.md.
+
+Full iOS USB Store export was rechecked today and still fails because Apple has
+not granted the required DriverKit/USB transport Store-profile capabilities. No
+approval email was found. That gate is separate from PedalBridge's directly signed
+macOS installer and downloadable Pi image. Do not start PedalBridge changes before
+finishing the tablets. No new TestFlight submission is claimed by this build.
+
 ## Graphical split creation — build50, November29,2026
 
 Drag a row's + SPLIT button onto a block to create a split immediately before

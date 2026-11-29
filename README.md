@@ -4,7 +4,8 @@ Drag **+ SPLIT** from above a signal row onto the block you want to branch aroun
 The preview follows your finger. Release to add a split before that block and a
 merge after it, then drag either visible endpoint to widen or shorten the path.
 The parallel row must be available. Cancelling the drag leaves the preset alone.
-Tap **SPLIT / MIX** when you want the detailed splitter and mixer settings.
+Hold either endpoint to open **Delete split**; deleting the path keeps the blocks
+and their settings. Tap **SPLIT / MIX** for detailed splitter and mixer settings.
 
 ## Direct iPad USB controls qualified — owner development build43
 
