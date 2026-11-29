@@ -1,3 +1,17 @@
+## Additional Mac USB preservation check — November 28, 2026
+
+With both pedals attached to the Mac, QCPad's native Mac USB backend completed
+30 consecutive live-preset reads. All complete normalized preset fingerprints
+matched; no pedal writes occurred. Reads measured 30–54 ms (33 ms average), which
+measures native reads rather than end-to-end UI edit latency. The direct ownership
+lease was released afterward so the installed Mac helper could reacquire QC.
+
+Looper X already contained recorded material. Its state, length, undo/redo and
+playback flags remained unchanged; recording, Punch and clearing were intentionally
+not exercised against that existing buffer. This is a short read-stability check,
+not a claim of overnight soak, new iPad direct qualification or full beta readiness.
+QCPad45 and its full USB driver remain unchanged.
+
 ## iPad Files export → Mac QCPad import — November28,2026
 
 Actual full-build45 iPad UI exported a newly verified source spare through Save
