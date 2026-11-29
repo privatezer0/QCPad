@@ -1,3 +1,28 @@
+## Direct iPad USB controls qualified — owner development build43
+
+The full iPad app retains the native editor, driver10, USB/MIDI, PedalBridge and
+all existing editor/library features. Actual Quad Cortex → M-series iPad USB
+editing passed with no network/helper: UIKit rotary and bar-slider gestures on
+one amp BASS parameter changed native readback from4.1128 to3.92/2.14, then
+4.00/1.00. All other native settings were preserved. The exact original tone,
+location, scene, dirty/unsaved state and existing saved presets were restored;
+only a newly verified empty test spare was saved. This qualifies representative
+continuous controls, not every model or the deferred official-editor handoff.
+
+The opt-in DEBUG qualification captures native backups, scopes to device/preset/
+scene/model identity, uses unique short spare names, persists recovery data before
+later setup checks, and validates linked scene values when scene following is off.
+Normal signed full Release43 is installed and launched on the owner iPad, with
+one embedded driver10 and all native/web modules validated. Both owner installer
+mirrors were copied and fully SHA-256 compared.
+XCTest performs real UIKit gestures; a read-only layout probe supplies current
+control bounds when WebKit does not expose a rotary AX slider. Qualification is
+blocked in Release.158Python regressions and the actual iPad hardware test pass.
+Public TestFlight42 remains a separate bridge-only distribution build; never use
+it to replace the owner's full development installation. No TestFlight upload in
+this increment. StadiumPad selector placement does not change QCPad's upper-right
+Knobs/Sliders switch.
+
 ## Latest update —0.13.3
 
 Sliders now use a thick filled bar without circular handles. The Knobs/Sliders toggle sits in the upper-right of the control panel. An interrupted editor

@@ -4,6 +4,7 @@ from native_runtime import validate_companion_runtime
 app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
 assert (app/'Frameworks/Python.framework/Python').is_file(),'Linked Python runtime must be embedded'
 assert (app/'engine/entry.py').is_file(),'Direct editor engine is missing'
+assert (app/'engine/qualification.py').is_file(),'Native qualification module required by entry is missing'
 validate_companion_runtime(app/'engine/companion')
 if int(info['CFBundleVersion'])>=26:
  assert (app/'engine/companion/bulk_library.py').is_file(),'Bulk librarian engine missing'

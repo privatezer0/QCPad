@@ -53,6 +53,13 @@ static void initialize(const char *bundle,const char *data){
  PyEval_SaveThread();
 }
 char *CPNativeJSON(const char *action,const char *payload,const char *bundle,const char *data){@autoreleasepool{static dispatch_once_t once;dispatch_once(&once,^{initialize(bundle,data);});
+ if(!strcmp(action,"qualification")){
+#if DEBUG
+  if(![NSProcessInfo.processInfo.arguments containsObject:@"--verify-direct-controls"])return strdup("{\"error\":\"Native qualification requires the explicit DEBUG test launch.\"}");
+#else
+  return strdup("{\"error\":\"Native qualification is unavailable in Release builds.\"}");
+#endif
+ }
  if(initializationError){NSData *d=[NSJSONSerialization dataWithJSONObject:@{@"error":initializationError} options:0 error:nil];return strdup([[NSString alloc]initWithData:d encoding:NSUTF8StringEncoding].UTF8String);}
  PyGILState_STATE gil=PyGILState_Ensure();PyObject *result=PyObject_CallFunction(dispatchFunction,"ss",action,payload);char *text=NULL;if(result){const char *s=PyUnicode_AsUTF8(result);if(s)text=strdup(s);Py_DECREF(result);}if(!text){NSString *error=pythonError();NSData *d=[NSJSONSerialization dataWithJSONObject:@{@"error":error} options:0 error:nil];text=strdup([[NSString alloc]initWithData:d encoding:NSUTF8StringEncoding].UTF8String);}PyGILState_Release(gil);return text;
 }}

@@ -9,6 +9,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  var web:WKWebView!;var pairing:Pairing?;var bridge:BridgeClient?;var tunerActive=false
  var qaLabel:UILabel?
  #if DEBUG
+ var qaDirectInfo:[String:Any]?;var qaDirectKnobs=0;var qaDirectSliders=0;var qaDirectName:UILabel?;var qaDirectGeometry:UILabel?
  var qaPresetDocumentURL:URL?
  var qaIRDocumentURL:URL?
  var qaMoveLabel:UILabel?;var qaMoveCount=0;var qaControlLabel:UILabel?;var qaControlCount=0
@@ -36,7 +37,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   mode="bridge"
   #endif
   #if DEBUG && !QCPAD_STORE
-  if CommandLine.arguments.contains("--verify-direct-usb") {mode="usb"}
+  if CommandLine.arguments.contains("--verify-direct-usb") || CommandLine.arguments.contains("--verify-direct-controls") {mode="usb"}
   #endif
   applyIdlePolicy();view.backgroundColor = .black
   let config=WKWebViewConfiguration();config.userContentController.add(self,name:"cortex")
@@ -65,6 +66,13 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   web=WKWebView(frame:.zero,configuration:config);web.allowsLinkPreview=false;web.scrollView.delaysContentTouches=false;web.navigationDelegate=self;web.uiDelegate=self;web.isOpaque=false;web.backgroundColor = .black;web.scrollView.isScrollEnabled=false;web.translatesAutoresizingMaskIntoConstraints=false;view.addSubview(web)
   NSLayoutConstraint.activate([web.leadingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.leadingAnchor),web.trailingAnchor.constraint(equalTo:view.safeAreaLayoutGuide.trailingAnchor),web.topAnchor.constraint(equalTo:view.safeAreaLayoutGuide.topAnchor),web.bottomAnchor.constraint(equalTo:view.safeAreaLayoutGuide.bottomAnchor)])
   #if DEBUG
+  if CommandLine.arguments.contains("--verify-direct-controls") {
+   let stage=UILabel(frame:CGRect(x:12,y:4,width:240,height:20));stage.text="Preparing USB spare";stage.accessibilityIdentifier="qcpad-direct-stage";stage.textColor = .white;stage.backgroundColor = .black;view.addSubview(stage);qaLabel=stage
+   let value=UILabel(frame:CGRect(x:255,y:4,width:200,height:20));value.text="0/0";value.accessibilityIdentifier="qcpad-direct-confirmed";value.textColor = .white;value.backgroundColor = .black;view.addSubview(value);qaControlLabel=value
+   let name=UILabel(frame:CGRect(x:460,y:4,width:170,height:20));name.accessibilityIdentifier="qcpad-direct-name";name.textColor = .white;name.backgroundColor = .black;view.addSubview(name);qaDirectName=name
+   let geometry=UILabel(frame:CGRect(x:860,y:4,width:120,height:20));geometry.accessibilityIdentifier="qcpad-direct-geometry";geometry.textColor = .white;geometry.backgroundColor = .black;view.addSubview(geometry);qaDirectGeometry=geometry
+   let finish=UIButton(type:.system);finish.frame=CGRect(x:650,y:0,width:200,height:28);finish.setTitle("Finish USB test",for:.normal);finish.accessibilityIdentifier="qcpad-direct-finish";finish.addAction(UIAction{[weak self] _ in Task{@MainActor in await self?.finishDirectControls()}},for:.touchUpInside);view.addSubview(finish)
+  }
   if CommandLine.arguments.contains("--verify-local-controls") {
    let label=UILabel(frame:CGRect(x:12,y:4,width:240,height:20));label.text="5.000";label.accessibilityIdentifier="qcpad-local-value";label.backgroundColor = .black;label.textColor = .white;view.addSubview(label);qaControlLabel=label
   }
@@ -108,6 +116,8 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  }
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
+  if CommandLine.arguments.contains("--recover-direct-controls") {Task{@MainActor in await self.recoverDirectControls()};return}
+  if CommandLine.arguments.contains("--verify-direct-controls") {Task{@MainActor in await self.prepareDirectControls()};return}
   if CommandLine.arguments.contains("--verify-direct-usb") {Task{@MainActor in await self.verifyDirectUSB()};return}
   if CommandLine.arguments.contains("--verify-ir-files") {Task{@MainActor in await self.verifyIRFiles()};return}
   if CommandLine.arguments.contains("--verify-file-pickers") {Task{@MainActor in await self.verifyFilePickers()};return}
@@ -467,7 +477,17 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   case "disconnect":if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()};return ["ok":true]
   case "state","catalog","captures","command":
    if action=="command",body["action"] as? String=="tuner"{tunerActive=body["shown"] as? Bool ?? false}
-   if mode=="usb"{let result=try await native(action,body);guard mode=="usb" else{throw CPError("Transport changed. Refresh before editing.")};return result}
+   if mode=="usb"{let result=try await native(action,body);guard mode=="usb" else{throw CPError("Transport changed. Refresh before editing.")}
+    #if DEBUG
+    if qaDirectInfo != nil,action=="command",body["action"] as? String=="parameter" {
+     let style=(try? await web.evaluateJavaScript("controlView")) as? String ?? "unknown"
+     let proof=try await native("qualification",["operation":"observe","view":style]) as? [String:Any]
+     if proof?["changed"] as? Bool==true {if style=="knobs"{qaDirectKnobs+=1}else if style=="sliders"{qaDirectSliders+=1}}
+     qaControlLabel?.text="\(qaDirectKnobs)/\(qaDirectSliders)"
+    }
+    #endif
+    return result}
+
    guard let bridge else{if action=="state"{return ["connected":false,"transport":"bridge","rows":[],"message":"Choose a nearby PedalBridge in Connection settings."] as [String:Any]};throw CPError("Choose PedalBridge first.")}
    let result=try await bridge.request(action,body)
    if let snapshot=result as? [String:Any],snapshot["rows"] != nil{qaLabel?.text=snapshot["connected"] as? Bool==true ? "Connected via PedalBridge":"Disconnected"}
@@ -515,6 +535,54 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 
 #if DEBUG
 extension Controller {
+ func recoverDirectControls() async {
+  do {
+   var connected=false
+   for _ in 0..<120 {let value=try await native("state",[:]) as? [String:Any] ?? [:];if value["connected"] as? Bool==true {connected=true;break};try await Task.sleep(nanoseconds:500_000_000)}
+   guard connected else{throw CPError("Direct USB did not connect for recovery.")}
+   guard let result=try await native("qualification",["operation":"recover"]) as? [String:Any],result["toneRestored"] as? Bool==true,result["locationRestored"] as? Bool==true,result["dirtyPreserved"] as? Bool==true,result["savedPresetsPreserved"] as? Bool==true else{throw CPError("Recovery readback is incomplete.")}
+   _=try await handle("transport",["mode":"usb"])
+   _=try await web.callAsyncJavaScript("accept(await api('state'));",arguments:[:],in:nil,contentWorld:.page)
+   qaLabel?.text="Original tone restored"
+  } catch {qaLabel?.text="Recovery stopped: \(error.localizedDescription)"}
+ }
+ func prepareDirectControls() async {
+  do {
+   var connected=false
+   for _ in 0..<120 {let value=try await native("state",[:]) as? [String:Any] ?? [:];if value["connected"] as? Bool==true {connected=true;break};try await Task.sleep(nanoseconds:500_000_000)}
+   guard connected else{throw CPError("Direct USB did not connect; no preset changed.")}
+   guard let info=try await native("qualification",["operation":"begin"]) as? [String:Any],let row=info["row"] as? Int,let col=info["col"] as? Int,let page=info["page"] as? Int else{throw CPError("Spare preparation did not complete.")}
+   qaDirectInfo=info;qaDirectName?.text=info["name"] as? String
+   qaDirectName?.accessibilityValue="Row \(row+1), position \(col+1):"
+   _=try await web.callAsyncJavaScript("accept(await api('state'));selection=null;renderGrid();renderParameters();",arguments:["row":row,"col":col,"page":page],in:nil,contentWorld:.page)
+   qaLabel?.text="USB spare ready"
+   Task{@MainActor [weak self] in
+    while let self,let info=self.qaDirectInfo {
+     // Read layout only. XCTest performs the real UIKit touches; this never
+     // dispatches a synthetic DOM event or writes a parameter.
+     if let rect=try? await self.web.callAsyncJavaScript("""
+      const b=selected();if(!b||b.row!==row||b.col!==col)return null;
+      const root=[...document.querySelectorAll('#knobs .parameter')].find(e=>e.querySelector('label')?.textContent===name);
+      const el=root?.querySelector(controlView==='knobs'?'.knob':'input[type=range]');
+      if(!el||getComputedStyle(el).display==='none')return null;
+      const r=el.getBoundingClientRect();if(r.width<20||r.height<20)return null;
+      return {x:r.x,y:r.y,width:r.width,height:r.height,view:controlView};
+      """,arguments:["name":info["name"] ?? "","row":info["row"] ?? -1,"col":info["col"] ?? -1],in:nil,contentWorld:.page) as? [String:Any],let bytes=try? JSONSerialization.data(withJSONObject:rect),let value=String(data:bytes,encoding:.utf8) {
+      self.qaDirectGeometry?.text=rect["view"] as? String;self.qaDirectGeometry?.accessibilityValue=value
+     }
+     try? await Task.sleep(nanoseconds:200_000_000)
+    }
+   }
+  } catch {qaLabel?.text="USB test stopped: \(error.localizedDescription)"}
+ }
+ func finishDirectControls() async {
+  do {
+   guard let result=try await native("qualification",["operation":"finish"]) as? [String:Any],result["toneRestored"] as? Bool==true,result["locationRestored"] as? Bool==true,result["dirtyPreserved"] as? Bool==true,result["savedPresetsPreserved"] as? Bool==true else{throw CPError("Original restoration is not fully confirmed.")}
+   _ = try await handle("transport",["mode":"usb"])
+   qaDirectInfo=nil;_ = try await web.callAsyncJavaScript("accept(await api('state'));selection=null;renderGrid();renderParameters();",arguments:[:],in:nil,contentWorld:.page)
+   qaLabel?.text="Original tone restored"
+  } catch {qaLabel?.text="Restoration stopped: \(error.localizedDescription)"}
+ }
  func verifyDirectUSB() async {
   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
   var report:[String:Any]=["capturedAt":ISO8601DateFormatter().string(from:Date()),"appBuild":Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") ?? "", "selectedTransport":mode,"idleTimerDisabled":UIApplication.shared.isIdleTimerDisabled]

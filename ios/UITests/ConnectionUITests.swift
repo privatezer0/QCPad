@@ -1,6 +1,43 @@
 import XCTest
 
 @MainActor final class ConnectionUITests:XCTestCase {
+ func testDirectUSBKnobAndBarOnNewSpare() throws {
+  guard ProcessInfo.processInfo.environment["QCPAD_SPARE_WRITE_TESTS"]=="1" else{throw XCTSkip("Explicit spare hardware qualification required")}
+  continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft
+  let app=XCUIApplication(bundleIdentifier:"com.privatezero.cortexpad");app.launchArguments=["--verify-direct-controls"];app.launch()
+  let stage=app.staticTexts["qcpad-direct-stage"],confirmed=app.staticTexts["qcpad-direct-confirmed"]
+  addTeardownBlock {
+   if app.buttons["qcpad-direct-finish"].exists,stage.label != "Original tone restored" {
+    app.buttons["qcpad-direct-finish"].tap()
+    let restored=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label == %@ OR label BEGINSWITH %@","Original tone restored","Restoration stopped:"),object:stage)
+    _=XCTWaiter.wait(for:[restored],timeout:120)
+    XCTAssertEqual(stage.label,"Original tone restored")
+   }
+  }
+  expectation(for:NSPredicate(format:"label == %@ OR label BEGINSWITH %@","USB spare ready","USB test stopped:"),evaluatedWith:stage);waitForExpectations(timeout:100)
+  XCTAssertEqual(stage.label,"USB spare ready")
+  let web=app.webViews.firstMatch
+  let block=web.buttons.matching(NSPredicate(format:"label BEGINSWITH %@",app.staticTexts["qcpad-direct-name"].value as? String ?? "No authorized cell")).firstMatch
+  XCTAssertTrue(block.waitForExistence(timeout:10));block.tap()
+  XCTAssertTrue(web.switches["Knobs"].waitForExistence(timeout:10))
+  if web.switches["Knobs"].value as? String != "1" {web.switches["Knobs"].tap()}
+  let geometry=app.staticTexts["qcpad-direct-geometry"]
+  func point(_ style:String,_ dx:Double,_ dy:Double)throws->XCUICoordinate {
+   let ready=XCTNSPredicateExpectation(predicate:NSPredicate(format:"label == %@",style),object:geometry)
+   XCTAssertEqual(XCTWaiter.wait(for:[ready],timeout:10),.completed)
+   let json=try XCTUnwrap((geometry.value as? String)?.data(using:.utf8)),r=try XCTUnwrap(JSONSerialization.jsonObject(with:json) as? [String:Any])
+   let x=try XCTUnwrap(r["x"] as? Double),y=try XCTUnwrap(r["y"] as? Double),w=try XCTUnwrap(r["width"] as? Double),h=try XCTUnwrap(r["height"] as? Double)
+   XCTAssertGreaterThanOrEqual(h,44)
+   return web.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:x+dx*w,dy:y+dy*h))
+  }
+  try point("knobs",0.5,0.5).press(forDuration:0.1,thenDragTo:point("knobs",0.5,1.0))
+  expectation(for:NSPredicate(format:"NOT label BEGINSWITH %@","0/"),evaluatedWith:confirmed);waitForExpectations(timeout:25)
+  let picture=XCTAttachment(screenshot:app.screenshot());picture.name="Direct USB knob and pedal readback";picture.lifetime = .keepAlways;add(picture)
+  web.switches["Sliders"].tap()
+  try point("sliders",0.4,0.5).press(forDuration:0.1,thenDragTo:point("sliders",0.1,0.5))
+  expectation(for:NSPredicate(format:"NOT label ENDSWITH %@","/0"),evaluatedWith:confirmed);waitForExpectations(timeout:25)
+  app.buttons["qcpad-direct-finish"].tap();expectation(for:NSPredicate(format:"label == %@","Original tone restored"),evaluatedWith:stage);waitForExpectations(timeout:60)
+ }
  func testLocalKnobAndBarGestures() throws {
   continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft
   let app=XCUIApplication(bundleIdentifier:"com.privatezero.cortexpad");app.launchArguments=["--verify-local-controls"];app.launch()
