@@ -1,3 +1,12 @@
+## iPad connection recovery — build54
+
+Automatic mode tries direct USB first, then the remembered PedalBridge. If that
+helper cannot reach your previously connected Quad Cortex, QCPad can find a
+unique nearby helper with the same pedal. Your manual connection override stays
+in control. Ordinary idle connection loss retries in the background; competing
+editors or an interrupted edit still require review and OK. Interrupted edits
+are never replayed. Android-native parity remains in progress.
+
 ## Create a split by dragging — development build50
 
 Drag **+ SPLIT** from above a signal row onto the block you want to branch around.

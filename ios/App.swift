@@ -23,6 +23,47 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  var reportedTransport:String?
  var activeCommands=0
  var lastUSBCheck=Date.distantPast
+ var helperRecovery:Task<Void,Never>?
+ var lastHelperSearch=Date.distantPast
+ var connectionChoiceRevision=0
+ func findReadyHelperIfAutomatic(){
+  guard mode=="bridge",activeCommands==0,helperRecovery==nil,
+   (UserDefaults.standard.string(forKey:"QCPad.TransportPreference") ?? "auto")=="auto",
+   Date().timeIntervalSince(lastHelperSearch)>10 else{return}
+  lastHelperSearch=Date();let revision=connectionChoiceRevision,preferred=pairing?.pin,expectedDevice=UserDefaults.standard.string(forKey:"QCPad.QCDeviceIdentity")
+  helperRecovery=Task{@MainActor in
+   defer{helperRecovery=nil}
+   let hub=BluetoothEditorHub.shared;hub.search()
+   try? await Task.sleep(nanoseconds:2_000_000_000)
+   var choices:[String:Pairing]=[:],available:[AutomaticHelperChoice.Availability]=[]
+   for helper in hub.helpers.prefix(4){
+    guard connectionChoiceRevision==revision,mode=="bridge",activeCommands==0 else{hub.stopSearch();return}
+    guard let info=try? await hub.information(helper.id) else{continue}
+    let p=Pairing(host:helper.id.uuidString,port:info.psm,pin:info.pin,token:String(repeating:"0",count:40))
+    let probe=BridgeClient(p)
+    if let status=try? await probe.settings([:]),let qc=status["quadCortex"] as? [String:Any]{
+     choices[info.pin]=p
+     available.append(.init(identity:info.pin,connected:qc["connected"] as? Bool==true,blocked:qc["blocked"] as? Bool==true,device:qc["device"] as? String ?? ""))
+    }
+    await probe.stop()
+   }
+   hub.stopSearch()
+   guard connectionChoiceRevision==revision,mode=="bridge",activeCommands==0,
+    (UserDefaults.standard.string(forKey:"QCPad.TransportPreference") ?? "auto")=="auto",
+    let identity=AutomaticHelperChoice.pick(automatic:true,preferred:preferred,expectedDevice:expectedDevice,available:available),let p=choices[identity] else{return}
+   let next=BridgeClient(p,expectedDevice:expectedDevice)
+   do{
+    try await next.refreshToken()
+    guard connectionChoiceRevision==revision,mode=="bridge",activeCommands==0 else{await next.stop();return}
+    let saved=await next.pair
+    if let bridge{await bridge.stop()}
+    guard connectionChoiceRevision==revision,mode=="bridge",activeCommands==0,
+     (UserDefaults.standard.string(forKey:"QCPad.TransportPreference") ?? "auto")=="auto" else{await next.stop();return}
+    try store(saved)
+    pairing=saved;bridge=next
+   }catch{await next.stop()}
+  }
+ }
  // Called only by idle state/configuration reads, never by a write or its retry.
  func preferAttachedUSB() async {
   guard activeCommands==0 else{return}
@@ -164,6 +205,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
     }
    }
   }
+  if CommandLine.arguments.contains("--verify-auto-helper-recovery") {Task{@MainActor in await self.verifyAutoHelperRecovery()};return}
   if CommandLine.arguments.contains("--verify-route-smoke") {Task{@MainActor in
    if CommandLine.arguments.contains("--verify-direct-controls"){await self.prepareDirectControls()}
    await self.verifyRouteSmoke()
@@ -493,7 +535,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    guard CommandLine.arguments.contains("--verify-route-smoke") else{throw CPError("Smoke journal is available only in the armed qualification run.")}
    let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
    try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
-   let path=folder.appendingPathComponent("route-library-journal.json")
+   let path=folder.appendingPathComponent(body["kind"] as? String=="performance" ? "route-performance-journal.json":"route-library-journal.json")
    try JSONSerialization.data(withJSONObject:body,options:.sortedKeys).write(to:path,options:.atomic)
    try FileManager.default.setAttributes([.posixPermissions:0o600],ofItemAtPath:path.path)
    return ["recorded":true]
@@ -532,6 +574,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   #endif
   case "transport":
    guard let value=body["mode"] as? String,["auto","usb","bridge"].contains(value) else{throw CPError("Choose USB or PedalBridge.")}
+   connectionChoiceRevision+=1
    UserDefaults.standard.set(value,forKey:"QCPad.TransportPreference")
    if value=="auto"{lastUSBCheck = .distantPast;await preferAttachedUSB();return ["ok":true]}
    if mode=="usb",value != mode{_ = try await native("stop",[:])}
@@ -540,12 +583,13 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    BluetoothEditorHub.shared.search();try await Task.sleep(nanoseconds:3_000_000_000)
    return BluetoothEditorHub.shared.helpers.map{["id":$0.id.uuidString,"name":$0.name]}
   case "chooseBluetooth":
+   connectionChoiceRevision+=1
    guard let text=body["id"] as? String,let id=UUID(uuidString:text) else{throw CPError("Choose a nearby PedalBridge.")}
    let info=try await BluetoothEditorHub.shared.information(id)
    let p=Pairing(host:id.uuidString,port:info.psm,pin:info.pin,token:String(repeating:"0",count:40))
    let client=BridgeClient(p);try await client.refreshToken();let saved=await client.pair;try store(saved)
    if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()}
-   pairing=saved;bridge=client;mode="bridge";UserDefaults.standard.set("bridge",forKey:"QCPad.TransportPreference");UserDefaults.standard.set(mode,forKey:"QCPad.Transport");BluetoothEditorHub.shared.stopSearch();return ["ok":true]
+   pairing=saved;bridge=client;mode="bridge";if (UserDefaults.standard.string(forKey:"QCPad.TransportPreference") ?? "auto") != "auto"{UserDefaults.standard.set("bridge",forKey:"QCPad.TransportPreference")};UserDefaults.standard.set(mode,forKey:"QCPad.Transport");BluetoothEditorHub.shared.stopSearch();return ["ok":true]
   case "bridgeSettings":
    guard let bridge else{throw CPError("Choose PedalBridge first.")};return try await bridge.settings(body)
   case "discover":return await discovery.search()
@@ -553,6 +597,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    guard let id=body["id"] as? String,let row=discovery.rows.first(where:{$0["id"] as? String==id}),let host=row["host"] as? String,let port=row["dashboard"] as? Int else{throw CPError("Find this helper again before opening its dashboard.")}
    var u=URLComponents();u.scheme="https";u.host=host;u.port=port;guard let url=u.url else{throw CPError("Invalid helper address.")};await UIApplication.shared.open(url);return ["ok":true]
   case "configure":
+   connectionChoiceRevision+=1
    guard let link=body["link"] as? String else{throw CPError("Paste your private PedalBridge pairing link.")};let p=try Pairing(link:link);try store(p);if let bridge{await bridge.stop()};pairing=p;bridge=BridgeClient(p);return ["ok":true]
   case "reconnect":lastUSBCheck = .distantPast;await preferAttachedUSB();bridge=pairing.map{BridgeClient($0)};return ["ok":true]
   case "disconnect":if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()};return ["ok":true]
@@ -579,15 +624,20 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
     if action=="state",var snapshot=result as? [String:Any]{snapshot["_routeChanged"]=reportedTransport != nil && reportedTransport != mode;reportedTransport=mode;return snapshot}
     return result}
 
-   guard let bridge else{if action=="state"{let changed=reportedTransport != nil && reportedTransport != mode;reportedTransport=mode;return ["connected":false,"transport":"bridge","rows":[],"_routeChanged":changed,"message":"Choose a nearby PedalBridge in Connection settings."] as [String:Any]};throw CPError("Choose PedalBridge first.")}
-   let result=try await bridge.request(action,body)
+   guard let bridge else{if action=="state"{findReadyHelperIfAutomatic();let changed=reportedTransport != nil && reportedTransport != mode;reportedTransport=mode;return ["connected":false,"transport":"bridge","rows":[],"_routeChanged":changed,"message":"Searching for a nearby PedalBridge with Quad Cortex. You can also choose one in Preferences."] as [String:Any]};throw CPError("Choose PedalBridge first.")}
+   let result:Any
+   do{result=try await bridge.request(action,body)}catch{
+    if action=="state",self.bridge === bridge,!error.localizedDescription.contains("Another tablet"),!error.localizedDescription.contains("Another editor"),!error.localizedDescription.contains("identity changed"){findReadyHelperIfAutomatic()}
+    throw error
+   }
    if let snapshot=result as? [String:Any],snapshot["rows"] != nil{qaLabel?.text=snapshot["connected"] as? Bool==true ? "Connected via PedalBridge":"Disconnected"}
    guard mode=="bridge",self.bridge === bridge else{throw CPError("PedalBridge connection changed. Refresh before editing.")}
+   if let snapshot=result as? [String:Any],snapshot["connected"] as? Bool==true,let device=await bridge.deviceIdentity{UserDefaults.standard.set(device,forKey:"QCPad.QCDeviceIdentity")}
    #if DEBUG
    if action=="command",body["action"] as? String=="move",let snapshot=result as? [String:Any],snapshot["rows"] != nil,qaMoveLabel != nil{qaMoveCount+=1;qaMoveLabel?.text="Confirmed moves \(qaMoveCount)"}
    if action=="command",let operation=body["action"] as? String,["laneParameter","globalEQSet"].contains(operation),qaControlLabel != nil{qaControlCount+=1;qaControlLabel?.text="Confirmed controls \(qaControlCount)"}
    #endif
-   if action=="state",var snapshot=result as? [String:Any]{snapshot["_routeChanged"]=reportedTransport != nil && reportedTransport != mode;reportedTransport=mode;return snapshot}
+   if action=="state",var snapshot=result as? [String:Any]{let route=mode+":"+(pairing?.pin ?? "");snapshot["_routeChanged"]=reportedTransport != nil && reportedTransport != route;reportedTransport=route;return snapshot}
    return result
   default:throw CPError("Unsupported request.")
   }
@@ -638,6 +688,38 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 
 #if DEBUG
 extension Controller {
+ func verifyAutoHelperRecovery() async {
+  let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+  do{
+   let file=FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("QCPad/Live Backups/direct-controls-session.json")
+   guard let expected=try JSONSerialization.jsonObject(with:Data(contentsOf:file)) as? [String:Any],expected["restored"] as? Bool==false else{throw CPError("Protected active spare required.")}
+   guard let at=CommandLine.arguments.firstIndex(of:"--recovery-source-pin"),CommandLine.arguments.count>at+1 else{throw CPError("Explicit source helper identity required.")}
+   let pin=CommandLine.arguments[at+1],hub=BluetoothEditorHub.shared
+   guard let initial=try await handle("state",[:]) as? [String:Any],initial["connected"] as? Bool==true,initial["folder"] as? String==expected["folder"] as? String,initial["position"] as? Int==expected["spare"] as? Int,initial["name"] as? String==expected["name"] as? String else{throw CPError("Start on the unchanged protected spare before recovery testing.")}
+   hub.search();try await Task.sleep(nanoseconds:2_000_000_000)
+   var source:UUID?
+   for helper in hub.helpers{if let info=try? await hub.information(helper.id),info.pin==pin{source=helper.id;break}}
+   hub.stopSearch();guard let source else{throw CPError("Source helper not nearby.")}
+   _=try await handle("chooseBluetooth",["id":source.uuidString])
+   guard let status=try await handle("bridgeSettings",[:]) as? [String:Any],status["kind"] as? String=="mac",let qc=status["quadCortex"] as? [String:Any],qc["connected"] as? Bool==false else{throw CPError("Recovery source must be the Mac helper without QC attached.")}
+   _=try await handle("transport",["mode":"auto"])
+   let deadline=Date().addingTimeInterval(90)
+   while Date()<deadline{
+    if let s=try? await handle("state",[:]) as? [String:Any],s["connected"] as? Bool==true{
+     guard mode=="bridge",s["folder"] as? String==expected["folder"] as? String,s["position"] as? Int==expected["spare"] as? Int,s["name"] as? String==expected["name"] as? String else{throw CPError("Recovered connection did not match the protected spare.")}
+     guard let ready=try await handle("bridgeSettings",[:]) as? [String:Any],ready["kind"] as? String=="pi" else{throw CPError("Recovery did not select the Pi.")}
+     guard let snapshot=try await handle("command",["action":"presetExport"]) as? [String:Any],let text=snapshot["text"] as? String else{throw CPError("Recovery readback missing.")}
+     try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+     try text.write(to:folder.appendingPathComponent("automatic-helper-snapshot.qcpreset"),atomically:true,encoding:.utf8)
+     let report:[String:Any]=["passed":true,"build":Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") ?? "","from":"mac","to":"pi","preference":"auto","scopePreserved":true,"editorWrites":0]
+     try JSONSerialization.data(withJSONObject:report).write(to:folder.appendingPathComponent("automatic-helper-recovery.json"),options:.atomic)
+     return
+    }
+    try await Task.sleep(nanoseconds:500_000_000)
+   }
+   throw CPError("Automatic helper recovery timed out.")
+  }catch{recordQualificationStatus(["operation":"automatic-helper-recovery","error":error.localizedDescription])}
+ }
  func verifyRouteSmoke() async {
   do {
    let file=FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("QCPad/Live Backups/direct-controls-session.json")
@@ -650,6 +732,7 @@ extension Controller {
    guard ["direct-usb","mac-ble","pi-ble"].contains(route) else{throw CPError("Unknown smoke route.")}
    expected["route"]=route
    expected["library"]=CommandLine.arguments.contains("--smoke-library")
+   if let at=CommandLine.arguments.firstIndex(of:"--restore-smoke-mode"),CommandLine.arguments.count>at+1,let value=Int(CommandLine.arguments[at+1]),(0...2).contains(value){expected["restoreMode"]=value}
    guard let url=Bundle.main.url(forResource:"RouteSmoke",withExtension:"js") else{throw CPError("Smoke resource missing; prepare with QCPAD_UI_TESTS=1.")}
    let script=try String(contentsOf:url,encoding:.utf8)
    _=try await web.callAsyncJavaScript("window.routeSmokeExpected=expected;",arguments:["expected":expected],in:nil,contentWorld:.page)

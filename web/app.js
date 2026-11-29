@@ -43,24 +43,27 @@ function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTi
 const presentation=new PendingPresentation();let presentationEpoch=0,acknowledgments=0,commandInFlight=0;
 function waitingForTone(){return presentation.pending.some(p=>['recall','scene','model','capture'].includes(p.data.action));}
 function repaint(){renderState(presentation.project());}
-let reconnectRequired=false,releaseConnection=Promise.resolve();
-function connectionInterrupted(message){
- if(reconnectRequired)return;
+let reconnectRequired=false,automaticRecovery=false,automaticReconnectStarted=false,releaseConnection=Promise.resolve();
+function connectionInterrupted(message,recover=false){
+ if(reconnectRequired){if(!recover){automaticRecovery=false;$('editor-disconnected-message').textContent=message;}return;}
  reconnectRequired=true;
+ automaticRecovery=recover;automaticReconnectStarted=false;
  $('editor-disconnected-message').textContent=message;
  $('editor-disconnected').showModal();
  // Release the native session/bridge lease; never replay an interrupted edit.
- releaseConnection=api('disconnect').catch(()=>{});
+ releaseConnection=api('disconnect').catch(()=>{}).then(async()=>{if(recover){await api('reconnect');automaticReconnectStarted=true;}}).catch(()=>{});
 }
 $('editor-disconnected').addEventListener('cancel',e=>e.preventDefault());
-$('editor-reconnect').onclick=async()=>{const button=$('editor-reconnect');button.disabled=true;try{await releaseConnection;await api('reconnect');catalog=[];selection=null;lastViewHash='';$('editor-disconnected').close();reconnectRequired=false;beginConnectionSearch();await poll();}catch(e){$('editor-disconnected-message').textContent=e.message;}finally{button.disabled=false;}};
+$('editor-reconnect').onclick=async()=>{const button=$('editor-reconnect');button.disabled=true;automaticRecovery=false;try{await releaseConnection;if(!automaticReconnectStarted)await api('reconnect');catalog=[];selection=null;lastViewHash='';$('editor-disconnected').close();reconnectRequired=false;beginConnectionSearch();await poll();}catch(e){$('editor-disconnected-message').textContent=e.message;}finally{button.disabled=false;}};
 function accept(s){
  const previous=presentation.confirmed;
  if(s.connected||s.officialEditor||s.directEditor){startup.settled=true;clearTimeout(startupTimer);}
  if(s._routeChanged){catalog=[];captures=[];selection=null;lastViewHash='';}
- const editorBusy=s.officialEditor||s.directEditor||/^Another editor is using Quad Cortex/.test(s.message||'')||/Cortex Control is open/.test(s.message||'');
+ const editorBusy=s.officialEditor||s.directEditor||/^Another editor is using Quad Cortex/.test(s.message||'')||/Cortex Control is open|Another tablet owns Quad Cortex/.test(s.message||'');
  if(editorBusy)s={...s,message:'Another editor is using Quad Cortex. Close any other editors on this system or other devices connected to the pedal, then tap OK to reconnect. Interrupted edits will not be resent.'};
- if(editorBusy || previous.connected&&!s.connected&&!s._routeChanged)connectionInterrupted(editorBusy?s.message:'The pedal connection ended. Close any other editors on this system or other devices connected to the pedal, then tap OK to reconnect. Interrupted edits will not be resent.');
+ if(editorBusy)connectionInterrupted(s.message);
+ else if(previous.connected&&!s.connected&&!s._routeChanged){const recover=!commandInFlight&&!presentation.pending.length;connectionInterrupted(recover?'The pedal connection ended. Reconnecting automatically… Check the USB cable and that your PedalBridge is powered on. You can also tap OK to search again. Interrupted edits will not be resent.':'The pedal connection ended during an edit. Check the pedal and cable, then tap OK to reconnect and review its current settings. Interrupted edits will not be resent.',recover);}
+ if(s.connected&&automaticRecovery){automaticRecovery=false;automaticReconnectStarted=false;reconnectRequired=false;$('editor-disconnected').close();catalog=[];captures=[];selection=null;}
  if(!s.connected||previous.connected&&previous._connectionID!==s._connectionID){presentation.clear();presentation.cache.clear();presentationEpoch++;commandFailure++;}
  presentation.confirmed=s;presentation.remember(s);repaint();
 }
@@ -391,7 +394,7 @@ $('helper-refresh').onclick=refreshHelper;$('helper-restart').onclick=async()=>{
 $('wifi-scan').onclick=async()=>{try{const s=await helperRequest({action:'scan'});const rows=s.network?.networks||[];$('wifi-network').replaceChildren(...rows.map(n=>new Option(n.ssid,n.ssid)));}catch(e){$('helper-message').textContent=e.message;}};
 $('wifi-connect').onclick=async()=>{try{const password=$('wifi-password').value;$('wifi-password').value='';await helperRequest({action:'connect',ssid:$('wifi-network').value,password});$('helper-message').textContent='Wi-Fi settings updated.';}catch(e){$('helper-message').textContent=e.message;}};
 $('dashboard-enabled').onchange=async()=>{try{await helperRequest({action:'dashboard',enabled:$('dashboard-enabled').checked});}catch(e){$('helper-message').textContent=e.message;}};
-async function poll(){if(reconnectRequired||polling||commandInFlight||presentation.pending.length||editing)return;polling=true;const version=acknowledgments,epoch=presentationEpoch;try{const s=await api('state');if(version!==acknowledgments||epoch!==presentationEpoch)return;accept(s);if(s.connected&&s.transport!=='midi'&&!catalog.length){catalog=await api('catalog');renderBrowser();}}catch(e){if(version===acknowledgments&&epoch===presentationEpoch)accept({connected:false,transport:'bridge',rows:[],message:e.message});}finally{polling=false;}}
+async function poll(){if(reconnectRequired&&!automaticRecovery||polling||commandInFlight||presentation.pending.length||editing)return;polling=true;const version=acknowledgments,epoch=presentationEpoch;try{if(automaticRecovery)await releaseConnection;const s=await api('state');if(version!==acknowledgments||epoch!==presentationEpoch)return;accept(s);if(s.connected&&s.transport!=='midi'&&!catalog.length){catalog=await api('catalog');renderBrowser();}}catch(e){if(version===acknowledgments&&epoch===presentationEpoch)accept({connected:false,transport:'bridge',rows:[],message:e.message});}finally{polling=false;}}
 setInterval(poll,250);beginConnectionSearch();poll();renderGrid();renderScenes();window.addEventListener('load',async()=>{try{await api('configuration');}catch{}});window.CortexUI={get panelEvents(){return panelEvents;},get state(){return state;},get selection(){return selection;},get confirmed(){return presentation.confirmed;},get pending(){return presentation.pending.length;},accept,icon};
 
 async function findBridges(){const button=$('find-bridges'),box=$('found-bridges');button.disabled=true;box.textContent='Searching nearby Bluetooth helpers…';try{const rows=await api('bluetoothHelpers');box.replaceChildren();if(!rows.length)box.textContent='No nearby PedalBridge found. Check that the helper and Bluetooth are on.';for(const r of rows){const b=document.createElement('button');b.textContent=r.name;b.setAttribute('aria-label','Connect to '+r.name);b.onclick=async()=>{b.disabled=true;try{await api('chooseBluetooth',{id:r.id});catalog=[];selection=null;lastViewHash='';$('connect-dialog').close();await poll();}catch(e){$('connection-detail').textContent=e.message;}finally{b.disabled=false;}};box.append(b);}}catch(e){box.textContent=e.message;}finally{button.disabled=false;}}

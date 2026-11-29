@@ -1700,3 +1700,24 @@ SHA256`5d070a74d5890f249c4d5238296e228a88defb77ad580d4fea8e7dd18b9d5f9e`.
 Full readbacks passed in both established Latest Version mirrors before retiring
 only the affected0.4.0 preview. Installed and launched normally on the Pro. No
 TestFlight upload or new native full-USB qualification is implied.
+
+## iPad automatic helper recovery checks
+
+Run `node tests/automatic-recovery.cjs` for idle recovery without another search,
+manual competing-editor acknowledgement and absence of edit replay. The full
+`npm test` also verifies that an interrupted unconfirmed edit invalidates queued
+work and remains subject to review.
+
+The native selection policy can be checked on a Mac with:
+
+```sh
+mkdir -p work/qa
+swiftc ios/AutomaticHelper.swift tests/AutomaticHelperTests.swift -o work/qa/helper-policy-tests
+work/qa/helper-policy-tests
+```
+
+It covers preferred, unique, ambiguous, manual, blocked and wrong/unknown device
+identities. These local tests do not qualify Bluetooth hardware. Actual iPad54
+Mac-without-QC to Pi-with-the-same-QC recovery passed with zero editor writes
+and an independently verified complete native spare fingerprint. See the dated
+iOS smoke ledger for remaining route/release limitations.

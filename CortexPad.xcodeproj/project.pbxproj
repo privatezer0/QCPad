@@ -1,5 +1,6 @@
 // !$*UTF8*$!
-{archiveVersion = 1; classes = {}; objectVersion = 56; objects = {6FDD0E5421F66DE3B8165A5A = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "ios/NativeEditor.m"; sourceTree = "<group>";};
+{archiveVersion = 1; classes = {}; objectVersion = 56; objects = {43AC9DB470E1FA127ACA5B32 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ios/AutomaticHelper.swift"; sourceTree = "<group>";};
+6FDD0E5421F66DE3B8165A5A = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "ios/NativeEditor.m"; sourceTree = "<group>";};
 D413B77475FF56B88DF07C78 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ios/BluetoothEditor.swift"; sourceTree = "<group>";};
 3AE29BA0ABF6861062337DD3 = {isa = PBXFileReference; lastKnownFileType = folder; path = "build/NativeResources/engine"; sourceTree = "<group>";};
 30154677C73C3B4CB3B0F6DA = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = "work/python-ios/Python.xcframework"; sourceTree = "<group>";};
@@ -9,6 +10,7 @@ ABE8825281AACAFAFEF478F2 = {isa = PBXFileReference; lastKnownFileType = sourceco
 6D123AE8AB04EEE632CC6C18 = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>";};
 48428AD6A415B10F65BD6264 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "build/Resources/Assets.xcassets"; sourceTree = "<group>";};
 8450ADF1A5B2EB5C741D062A = {isa = PBXFileReference; lastKnownFileType = wrapper.plug-in; path = "ios/Settings.bundle"; sourceTree = "<group>";};
+D1DEF13883930270AFDD9B69 = {isa=PBXBuildFile;fileRef=43AC9DB470E1FA127ACA5B32;};
 CD1BA1C9604B794D71CD3CB4 = {isa=PBXBuildFile;fileRef=ABE8825281AACAFAFEF478F2;};
 3A20F995D4CE6F3385094425 = {isa=PBXBuildFile;fileRef=4E234F85C5B80451741D6DF2;};
 8999CB8E81E97A17E9BF54F0 = {isa=PBXBuildFile;fileRef=4B5E57F6EB2F42B9039B3D1E;};
@@ -21,7 +23,8 @@ F2274E453799692D5A85DCAE = {isa=PBXBuildFile;fileRef=6FDD0E5421F66DE3B8165A5A;};
 5AC1AC8BF5385AB128815F71 = {isa=PBXBuildFile;fileRef=D413B77475FF56B88DF07C78;};
 E11ACFDE0D5D62AD8834932A = {isa=PBXBuildFile;fileRef=3AE29BA0ABF6861062337DD3;};
 79D44F8DD2F04C7BD5A47B7A = {isa=PBXBuildFile;fileRef=30154677C73C3B4CB3B0F6DA;};
-878A52FC5FF6A57D50B7B870 = {isa=PBXSourcesBuildPhase;buildActionMask=2147483647;files=(CD1BA1C9604B794D71CD3CB4,3A20F995D4CE6F3385094425,F2274E453799692D5A85DCAE,5AC1AC8BF5385AB128815F71,);runOnlyForDeploymentPostprocessing=0;};
+878A52FC5FF6A57D50B7B870 = {isa=PBXSourcesBuildPhase;buildActionMask=2147483647;files=(CD1BA1C9604B794D71CD3CB4,3A20F995D4CE6F3385094425,F2274E453799692D5A85DCAE,5AC1AC8BF5385AB128815F71,D1DEF13883930270AFDD9B69,);runOnlyForDeploymentPostprocessing=0;};
+CBD50204D714F2E78431963E = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "ios/RouteSmoke.js"; sourceTree = "<group>";};
 41D311A605520FC7B8B9A980 = {isa=PBXResourcesBuildPhase;buildActionMask=2147483647;files=(8999CB8E81E97A17E9BF54F0,D0A5FA21083DD21639A08076,F2687002D4A70A82C8684105,6382C397875CED4448D6D015,E11ACFDE0D5D62AD8834932A,);runOnlyForDeploymentPostprocessing=0;};
 E2AA269EB967A8853A258BFA = {isa=PBXFrameworksBuildPhase;buildActionMask=2147483647;files=(79D44F8DD2F04C7BD5A47B7A,);runOnlyForDeploymentPostprocessing=0;};
 D92C6A81B2FF50096BCDA808 = {isa=PBXShellScriptBuildPhase;buildActionMask=2147483647;files=();inputPaths=();outputPaths=();name="Embed protocol runtime and USB driver";runOnlyForDeploymentPostprocessing=0;shellPath=/bin/bash;shellScript="bash \"$PROJECT_DIR/scripts/embed_native_python.sh\"";alwaysOutOfDate=1;};
@@ -30,6 +33,6 @@ E020E3C67BD0C31227720BD8 = {isa = XCBuildConfiguration; name = Release; buildSet
 86D70A8B0431CAF3048DAB39 = {isa = XCConfigurationList; buildConfigurations = (1A03BD2FD107C453F3183E30,E020E3C67BD0C31227720BD8,); defaultConfigurationName = Release; defaultConfigurationIsVisible = 0;};
 A8792157CB4F27FB949C035F = {isa = PBXFileReference; explicitFileType = wrapper.application; path = CortexPad.app; sourceTree = BUILT_PRODUCTS_DIR;};
 34A04005BCAF206EEC990BD9 = {isa = PBXNativeTarget; name = CortexPad; productName = CortexPad; productReference = A8792157CB4F27FB949C035F; productType = "com.apple.product-type.application"; buildConfigurationList = 86D70A8B0431CAF3048DAB39; buildPhases = (878A52FC5FF6A57D50B7B870,E2AA269EB967A8853A258BFA,41D311A605520FC7B8B9A980,D92C6A81B2FF50096BCDA808,FA64FA5B9E216CA0BF54F105,); buildRules = (); dependencies = ();};
-AD936FCBED631FA67E05C3EA = {isa = PBXGroup; children = (ABE8825281AACAFAFEF478F2,4E234F85C5B80451741D6DF2,D413B77475FF56B88DF07C78,6FDD0E5421F66DE3B8165A5A,3AE29BA0ABF6861062337DD3,30154677C73C3B4CB3B0F6DA,4B5E57F6EB2F42B9039B3D1E,6D123AE8AB04EEE632CC6C18,48428AD6A415B10F65BD6264,8450ADF1A5B2EB5C741D062A,A8792157CB4F27FB949C035F,); sourceTree = "<group>";};
+AD936FCBED631FA67E05C3EA = {isa = PBXGroup; children = (ABE8825281AACAFAFEF478F2,4E234F85C5B80451741D6DF2,D413B77475FF56B88DF07C78,43AC9DB470E1FA127ACA5B32,6FDD0E5421F66DE3B8165A5A,3AE29BA0ABF6861062337DD3,30154677C73C3B4CB3B0F6DA,4B5E57F6EB2F42B9039B3D1E,6D123AE8AB04EEE632CC6C18,48428AD6A415B10F65BD6264,8450ADF1A5B2EB5C741D062A,CBD50204D714F2E78431963E,A8792157CB4F27FB949C035F,); sourceTree = "<group>";};
 244210E48437B6556980A702 = {isa = PBXProject; attributes = {LastUpgradeCheck = 2600;}; buildConfigurationList = 86D70A8B0431CAF3048DAB39; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en,Base,); mainGroup = AD936FCBED631FA67E05C3EA; projectDirPath = ""; projectRoot = ""; targets = (34A04005BCAF206EEC990BD9,);};
 }; rootObject = 244210E48437B6556980A702;}

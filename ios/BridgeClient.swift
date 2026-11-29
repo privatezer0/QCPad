@@ -25,9 +25,10 @@ final class NetworkDiagnostic:@unchecked Sendable {
  func read()->[String:String]{lock.lock();defer{lock.unlock()};return values}
 }
 actor BridgeClient {
- var pair:Pairing;var bluetoothStream:BluetoothEditorStream?;var connection:NWConnection?;var pending=Data();var cachedState:[String:Any]?;var connectionID=UUID().uuidString;var number=0;var lastFailure:[String:String]=[:];var invalidated=false;var busy=false;var waiters:[CheckedContinuation<Void,Never>]=[]
+ var pair:Pairing;var deviceIdentity:String?;var bluetoothStream:BluetoothEditorStream?;var connection:NWConnection?;var pending=Data();var cachedState:[String:Any]?;var connectionID=UUID().uuidString;var number=0;var lastFailure:[String:String]=[:];var invalidated=false;var busy=false;var waiters:[CheckedContinuation<Void,Never>]=[]
  let queue=DispatchQueue(label:"QCPad.PedalBridge");let networkReport=NetworkDiagnostic()
- init(_ pair:Pairing){self.pair=pair}
+ let expectedDeviceIdentity:String?
+ init(_ pair:Pairing,expectedDevice:String?=nil){self.pair=pair;expectedDeviceIdentity=expectedDevice}
  func acquire()async{if !busy{busy=true;return};await withCheckedContinuation{waiters.append($0)}}
  func release(){if waiters.isEmpty{busy=false}else{waiters.removeFirst().resume()}}
  func diagnostics()->[String:String]{lastFailure}
@@ -66,8 +67,9 @@ actor BridgeClient {
   for attempt in 0..<8 {
    try await openSocket();try await send(["protocol":1,"token":pair.token,"channel":"qcstatus"]);let status=try await line();await disconnect()
    guard status["ok"] as? Bool==true,status["connected"] as? Bool==true,let device=status["device"] as? String,let generation=status["generation"] as? String else{throw CPError(status["message"] as? String ?? status["error"] as? String ?? "PedalBridge is waiting for Quad Cortex USB.")}
+   guard expectedDeviceIdentity==nil || device==expectedDeviceIdentity else{throw CPError("Quad Cortex changed during automatic recovery. Choose the pedal connection in Preferences before editing.")}
    try await openSocket();try await send(["protocol":1,"token":pair.token,"channel":"qc","compactState":true,"session":UUID().uuidString,"device":device,"generation":generation]);let hello=try await line()
-   if hello["ok"] as? Bool==true{connectionID=UUID().uuidString;return}
+   if hello["ok"] as? Bool==true{deviceIdentity=device;connectionID=UUID().uuidString;return}
    let message=hello["error"] as? String ?? "Quad Cortex connection refused."
    await disconnect()
    if message=="Another tablet owns Quad Cortex; disconnect it first",attempt<7{try await Task.sleep(nanoseconds:200_000_000);continue}

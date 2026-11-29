@@ -65,3 +65,17 @@ is available: back up the current Pi privately, then reset/reflash only in the
 helper phase after both tablet builds. Test automatic discovery/USB detection,
 BLE selection, Pi Wi-Fi setup and remembered relaunch without copied settings
 or required terminal commands. Do not alter the current Pi during iOS smoke.
+
+### November29, iOS54: forgiving connection recovery
+
+Port the native Automatic helper recovery policy: retain a ready preferred
+helper; on failure, probe nearby helper QC status without an editor write/lease,
+then select only a unique ready helper matching the last confirmed QC identity.
+Respect explicit USB/bridge overrides, stop stale discovery after manual choice,
+keep USB first, and remember the recovered helper. Helper selection must preserve
+an existing Automatic preference. Match the native handshake identity guard.
+The shared page now retries ordinary idle disconnections automatically; competing
+editors and interrupted/unconfirmed edits remain manual review/OK with no replay.
+iOS54 actual Mac-unavailable→Pi recovery passed with exact native spare readback.
+Android native policy and actual hardware recovery are still pending; do not infer
+that updating the shared page implements the Android host behavior.
