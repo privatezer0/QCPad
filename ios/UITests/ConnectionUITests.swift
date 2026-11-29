@@ -1,6 +1,34 @@
 import XCTest
 
 @MainActor final class ConnectionUITests:XCTestCase {
+ func testActualIPadPresetExportPicker() throws {
+  guard let expected=ProcessInfo.processInfo.environment["QCPAD_TEST_EXPORT_SPARE"],expected.hasPrefix("QC USB ") else{throw XCTSkip("A native-verified spare must be supplied")}
+  continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft
+  let app=XCUIApplication(bundleIdentifier:"com.privatezero.cortexpad");app.launchArguments=["--verify"];app.launch()
+  expectation(for:NSPredicate(format:"label == %@","Connected via PedalBridge"),evaluatedWith:app.staticTexts["qcpad-qa-connection"]);waitForExpectations(timeout:60)
+  let web=app.webViews.firstMatch
+  XCTAssertTrue(web.buttons.matching(NSPredicate(format:"label CONTAINS %@",expected)).firstMatch.waitForExistence(timeout:30),"Export only the prepared source spare")
+  web.buttons["Performance and tools"].tap()
+  web.buttons["Export current preset"].tap()
+  XCTAssertTrue(web.buttons["Save to Files"].waitForExistence(timeout:30));web.buttons["Save to Files"].tap()
+  XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout:15))
+  let location=app.cells["DOC.sidebar.item.On My iPad"]
+  XCTAssertTrue(location.waitForExistence(timeout:10));location.tap()
+  let folder=app.cells.containing(.staticText,identifier:"QCPad").firstMatch
+  for _ in 0..<6 {if folder.exists{break};app.collectionViews["File View"].swipeUp()}
+  if !folder.exists{print("EXPORT_LOCATION_TREE_BEGIN\n"+app.debugDescription+"\nEXPORT_LOCATION_TREE_END")}
+  XCTAssertTrue(folder.exists);folder.tap()
+  let save=app.buttons["Save"].firstMatch;XCTAssertTrue(save.waitForExistence(timeout:10));save.tap()
+  // Repeating this test replaces only its explicitly named spare export files.
+  for _ in 0..<2 {
+   if app.buttons["Replace All"].waitForExistence(timeout:2){app.buttons["Replace All"].tap()}
+   else if app.buttons["Replace"].exists{app.buttons["Replace"].tap()}
+  }
+  let picker=app.navigationBars["DOCSidebarView"]
+  expectation(for:NSPredicate(format:"exists == false"),evaluatedWith:picker);waitForExpectations(timeout:20)
+  let attachment=XCTAttachment(screenshot:app.screenshot());attachment.name="Actual preset and dependency note saved";attachment.lifetime = .keepAlways;add(attachment)
+  app.terminate()
+ }
  func testSavedMacHelperReadOnlyReconnect() throws {
   guard let pin=ProcessInfo.processInfo.environment["QCPAD_TEST_HELPER_PIN"],!pin.isEmpty else{throw XCTSkip("Select a known owner helper explicitly")}
   continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft

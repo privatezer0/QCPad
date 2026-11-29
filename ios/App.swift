@@ -549,7 +549,18 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    return // A local UI qualification must never reach a physical backend.
   }
   #endif
-  Task{@MainActor in var result:Any;do{result=try await handle(action,b["payload"] as? [String:Any] ?? [:])}catch{if action=="state"{qaLabel?.text="Disconnected"};result=["error":error.localizedDescription]};if let data=try? JSONSerialization.data(withJSONObject:result,options:[.fragmentsAllowed]),let json=String(data:data,encoding:.utf8){web.evaluateJavaScript("window.CortexNative.reply(\(id),\(json))",completionHandler:nil)}}
+  Task{@MainActor in var result:Any;do{result=try await handle(action,b["payload"] as? [String:Any] ?? [:])}catch{
+   if action=="state"{qaLabel?.text="Disconnected"}
+   #if DEBUG
+   if CommandLine.arguments.contains("--verify") {
+    let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0],url=folder.appendingPathComponent("qualification-errors.json")
+    var errors=(try? JSONSerialization.jsonObject(with:Data(contentsOf:url))) as? [[String:String]] ?? []
+    errors.append(["action":action,"operation":((b["payload"] as? [String:Any])?["action"] as? String) ?? "","error":error.localizedDescription])
+    try? JSONSerialization.data(withJSONObject:Array(errors.suffix(20)),options:.prettyPrinted).write(to:url,options:.atomic)
+   }
+   #endif
+   result=["error":error.localizedDescription]
+  };if let data=try? JSONSerialization.data(withJSONObject:result,options:[.fragmentsAllowed]),let json=String(data:data,encoding:.utf8){web.evaluateJavaScript("window.CortexNative.reply(\(id),\(json))",completionHandler:nil)}}
  }
  @objc func background(){guard tunerActive else{return};Task{
   var body:[String:Any]=["action":"tuner","shown":false]

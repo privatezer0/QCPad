@@ -59,3 +59,11 @@ not admitted merely because a file names them.
 Private native test files, raw presets and recordings must never be committed.
 See `TESTING.md` for actual device qualification, file-picker/share-sheet coverage
 and the limits of external Files-provider/AirDrop testing.
+
+## Actual cross-platform check
+
+Full iPad45 Save to Files export, a USB file copy to Mac and Mac45 Open/import into
+a different empty slot passed on CorOS4.1.1. The actual saved payload/checksum and
+the imported native settings were compared; original unsaved tone/location restored.
+The dependency note was saved alongside the file. This does not qualify AirDrop,
+iCloud, Android or missing-asset scenarios; see TESTING.md for scope and limits.

@@ -1,3 +1,32 @@
+## iPad Files export → Mac QCPad import — November28,2026
+
+Actual full-build45 iPad UI exported a newly verified source spare through Save
+to Files → On My iPad → QCPad, including the dependency text note. A repeated
+save also completed. The saved .qcpreset was copied from the iPad container over
+USB to the Mac; its SHA-256 and complete native payload equal the captured source.
+This is an actual file transfer, not a synthetic picker cancellation or an in-memory
+export substituted for the user file. AirDrop/iCloud delivery was not exercised.
+
+The installed Mac45 app then opened that file through its standard Open dialog,
+previewed11 blocks/eight scenes and imported through Import & open preset into a
+different, independently verified empty slot. Fresh native pedal readback confirmed
+the complete normalized preset content (with only the intentional new name), plus
+unchanged unrelated saved entries. The original tone, location, scene and dirty
+state were restored afterward. Only the two newly allocated test spares remain;
+no existing saved preset was overwritten. Raw documents/proofs remain private.
+
+The physical export XCTest now waits for the actual Files picker to dismiss,
+scrolls the local container list and handles replacing its own named test exports.
+An earlier harness assertion expected a transient toast hidden by the export
+modal; independent saved-file checks proved that save completed. One initial
+helper connection ended before the picker; later exports/reconnects passed but
+that single event is not diagnosed or claimed fixed. Continue the stability/soak
+gates. DEBUG --verify can retain20 bounded action/operation/error diagnostics in
+the app Documents folder, without request bodies, tokens or preset contents.
+Normal full signed Release45 is reinstalled after qualification; all features and
+driver10 retained. This run partially qualifies QCL-07/08/09, not other platforms,
+helpers, corruption/disconnect cases or standalone official-editor interoperability.
+
 ## Current iPad → Mac PedalBridge reconnect — November28,2026
 
 A full-feature build45 physical iPad XCTest selected the explicit known Mac helper
