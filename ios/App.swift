@@ -216,6 +216,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   if CommandLine.arguments.contains("--verify-direct-usb") {Task{@MainActor in await self.verifyDirectUSB()};return}
   if CommandLine.arguments.contains("--verify-ir-files") {Task{@MainActor in await self.verifyIRFiles()};return}
   if CommandLine.arguments.contains("--verify-file-pickers") {Task{@MainActor in await self.verifyFilePickers()};return}
+  if CommandLine.arguments.contains("--verify-dependency-note") {Task{@MainActor in await self.verifyDependencyNote()};return}
   if CommandLine.arguments.contains("--verify-block-menu") {Task{@MainActor in await self.verifyBlockMenu()};return}
   if CommandLine.arguments.contains("--verify-captures-spare") {Task{@MainActor in await self.verifyCapturesSpare()};return}
   if CommandLine.arguments.contains("--verify-bulk-spare") {Task{@MainActor in await self.verifyBulkSpare()};return}
@@ -688,6 +689,48 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 
 #if DEBUG
 extension Controller {
+ func verifyDependencyNote() async {
+  let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+  do{
+   let ledgerURL=FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("QCPad/Live Backups/direct-controls-session.json")
+   guard let ledger=try JSONSerialization.jsonObject(with:Data(contentsOf:ledgerURL)) as? [String:Any],ledger["restored"] as? Bool==true,let scope=ledger["scope"] as? [String:Any] else{throw CPError("Original tone must be restored before this read-only check.")}
+   let deadline=Date().addingTimeInterval(60);var before:[String:Any]=[:]
+   while Date()<deadline{
+    if let s=try? await handle("state",[:]) as? [String:Any],s["connected"] as? Bool==true{before=s;break}
+    try await Task.sleep(nanoseconds:300_000_000)
+   }
+   guard before["connected"] as? Bool==true,mode=="bridge",let bridge,
+    before["folder"] as? String==scope["folder"] as? String,before["position"] as? Int==scope["position"] as? Int,
+    let device=await bridge.deviceIdentity,device==ledger["device"] as? String,
+    let host=pairing?.host,UUID(uuidString:host) != nil else{throw CPError("Connect the original Quad Cortex through Pi Bluetooth before this check.")}
+   guard let status=try await handle("bridgeSettings",[:]) as? [String:Any],status["kind"] as? String=="pi" else{throw CPError("Pi helper required.")}
+   guard let file=try await handle("command",["action":"presetExport"]) as? [String:Any],let text=file["text"] as? String,
+    let note=file["dependencyText"] as? String,!note.isEmpty,let name=file["dependencyFilename"] as? String,name.hasSuffix(".txt"),
+    let document=try JSONSerialization.jsonObject(with:Data(text.utf8)) as? [String:Any],document["dependencyNote"] as? String==note else{throw CPError("Pi did not return the embedded note and matching text sidecar.")}
+   let visible=try await web.callAsyncJavaScript("await exportPresetFile();return document.querySelector('.dependency-note')?.textContent;",arguments:[:],in:nil,contentWorld:.page) as? String
+   guard visible==note else{throw CPError("Dependency note did not render in the export panel.")}
+   let presetURL=try makePresetDocument(file),noteURL=try makeDependencyDocument(["filename":name,"text":note])
+   guard try Data(contentsOf:presetURL)==Data(text.utf8),try Data(contentsOf:noteURL)==Data(note.utf8) else{throw CPError("Native export file bytes differ.")}
+   let oldTemporary=Set((try? FileManager.default.contentsOfDirectory(at:FileManager.default.temporaryDirectory,includingPropertiesForKeys:nil)) ?? [])
+   let exportTask=Task{try await self.exportPresetDocument(file)}
+   try await Task.sleep(nanoseconds:1_000_000_000)
+   let shown=presentedViewController is UIDocumentPickerViewController
+   if let picker=presentedViewController as? UIDocumentPickerViewController{documentPickerWasCancelled(picker)}else{finishDocument(.success(["cancelled":true]))}
+   dismiss(animated:false);_ = try await exportTask.value
+   let created=((try? FileManager.default.contentsOfDirectory(at:FileManager.default.temporaryDirectory,includingPropertiesForKeys:nil)) ?? []).filter{!oldTemporary.contains($0)&&$0.lastPathComponent.hasPrefix("QCPad Export ")}
+   let exportedNotes=created.flatMap{(try? FileManager.default.contentsOfDirectory(at:$0,includingPropertiesForKeys:nil)) ?? []}
+   guard shown,exportedNotes.contains(where:{(try? Data(contentsOf:$0))==Data(note.utf8)}) else{throw CPError("Files export did not prepare the accompanying text note.")}
+   guard let afterFile=try await handle("command",["action":"presetExport"]) as? [String:Any],let afterText=afterFile["text"] as? String,
+    let afterDocument=try JSONSerialization.jsonObject(with:Data(afterText.utf8)) as? [String:Any],document["payload"] as? String==afterDocument["payload"] as? String,
+    let after=try await handle("state",[:]) as? [String:Any],before["folder"] as? String==after["folder"] as? String,before["position"] as? Int==after["position"] as? Int,before["scene"] as? Int==after["scene"] as? Int,before["dirty"] as? Bool==after["dirty"] as? Bool else{throw CPError("Read-only export preservation check failed.")}
+   try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+   try text.write(to:folder.appendingPathComponent("dependency-note-snapshot.qcpreset"),atomically:true,encoding:.utf8)
+   try note.write(to:folder.appendingPathComponent("dependency-note-sidecar.txt"),atomically:true,encoding:.utf8)
+   let report:[String:Any]=["passed":true,"capturedAt":ISO8601DateFormatter().string(from:Date()),"build":Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") ?? "","route":"pi-bluetooth-usb","embeddedNoteMatchesSidecar":true,"uiNoteRendered":true,"nativeFilesMatch":true,"filesPickerWithNotePrepared":true,"pickerCancelled":true,"nativeToneUnchanged":true,"locationSceneDirtyUnchanged":true,"editorWrites":0,"noteBytes":note.utf8.count]
+   try JSONSerialization.data(withJSONObject:report).write(to:folder.appendingPathComponent("dependency-note-check.json"),options:.atomic)
+   for n in ["dependency-note-snapshot.qcpreset","dependency-note-sidecar.txt","dependency-note-check.json"]{try FileManager.default.setAttributes([.posixPermissions:0o600],ofItemAtPath:folder.appendingPathComponent(n).path)}
+  }catch{recordQualificationStatus(["operation":"dependency-note","error":error.localizedDescription])}
+ }
  func verifyAutoHelperRecovery() async {
   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
   do{
