@@ -1,3 +1,23 @@
+## Current direct USB result — November28,2026
+
+The current full owner build43/driver10 has passed actual M-series iPad USB
+knob and slider touches with native readback, plus35 further native-engine
+checks on a newly verified empty spare: read-only library/runtime surfaces,
+portable preset checksum/decode/dependency note, bypass undo/redo, parameter
+Scene/EXP assignment, scene labels/colors/navigation, clipboard read, occupied
+same-row swap, structural undo/redo and remove/undo. Original tone, location,
+scene, dirty state and all existing saved presets confirmed restored.
+160Python regressions and the complete browser regression suite also pass.
+
+This does not qualify physical calibration, recording/overdub runtime, every
+model/control, file-provider receipt or unavailable cable arrangements. Current
+full TestFlight export is BLOCKED: Apple’s generated driver Store profile lacks
+DriverKit and USB VendorID/ProductID entitlements. The archive succeeds; export
+fails before upload. Keep the full native owner app installed. Do not silently
+replace it with the historical bridge-only Store build. Full43 is not uploaded.
+Prior build42 remains Waiting for Review, freshly inspected in App Store Connect.
+Private native reports are excluded from source and public releases.
+
 ## Direct iPad USB controls qualified — owner development build43
 
 The full iPad app retains the native editor, driver10, USB/MIDI, PedalBridge and

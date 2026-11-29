@@ -14,12 +14,22 @@ class ControlQualification:
   return b
  def command(self,b,action,**body):
   s=b.snapshot;context={k:s[k] for k in ('folder','position','scene')};context['connection']=s['_connectionID']
+  if type(body.get('row')) is int and type(body.get('col')) is int:
+   cell=next((c for r in s['rows'] for c in r['cells'] if (c['row'],c['col'])==(body['row'],body['col'])),None)
+   context['model']=(cell or {}).get('id',0)
+   if 'index' in body:
+    param=next((p for p in (cell or {}).get('parameters',[]) if p['index']==body['index']),None)
+    context['value']=(param or {}).get('wire')
+   if action=='move':context['targetModel']=next((c['id'] for r in s['rows'] for c in r['cells'] if (c['row'],c['col'])==(body.get('toRow'),body.get('toCol'))),0)
   return self.editor.dispatch('command',dict(action=action,context=context,**body))
  def record(self,b,value):
   p=b.private/'direct-controls-qualification.json';p.write_text(json.dumps(value));p.chmod(0o600)
  def dispatch(self,body):
   operation=body.get('operation');b=self.engine()
   with b.lock:
+   if operation=='regression':
+    from regression import run
+    return run(self,b)
    if operation=='recover':return self.recover(b)
    if operation=='begin':
     ledger=b.private/'direct-controls-session.json'

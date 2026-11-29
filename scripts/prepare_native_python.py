@@ -15,6 +15,7 @@ if not (runtime/'Python.xcframework/Info.plist').exists():
 out=root/'build/NativeResources/engine';out.mkdir(parents=True,exist_ok=True)
 shutil.copy2(root/'ios/python/entry.py',out/'entry.py')
 shutil.copy2(root/'ios/python/qualification.py',out/'qualification.py')
+shutil.copy2(root/'ios/python/regression.py',out/'regression.py')
 ignore=shutil.ignore_patterns('__pycache__','*.pyc')
 native_companion=out/'companion';native_companion.mkdir(exist_ok=True)
 for name in ['__init__.py','backend.py','official_editor.py','edit_history.py','direct_dispatch.py','model.py','editor_features.py','routing_features.py','global_eq.py','physical_io.py','advanced_features.py','library_features.py','bulk_library.py','calibration.py','looper_features.py','capture_library.py','ir_features.py','ir_files.py','two_track.py','preset_files.py']:shutil.copy2(root/'companion'/name,native_companion/name)

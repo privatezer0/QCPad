@@ -116,6 +116,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  }
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
+  if CommandLine.arguments.contains("--verify-direct-regression") {Task{@MainActor in await self.verifyDirectRegression()};return}
   if CommandLine.arguments.contains("--recover-direct-controls") {Task{@MainActor in await self.recoverDirectControls()};return}
   if CommandLine.arguments.contains("--verify-direct-controls") {Task{@MainActor in await self.prepareDirectControls()};return}
   if CommandLine.arguments.contains("--verify-direct-usb") {Task{@MainActor in await self.verifyDirectUSB()};return}
@@ -535,6 +536,20 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 
 #if DEBUG
 extension Controller {
+ func verifyDirectRegression() async {
+  do {
+   qaLabel?.text="USB regression running"
+   var connected=false
+   for _ in 0..<120 {let value=try await native("state",[:]) as? [String:Any] ?? [:];if value["connected"] as? Bool==true {connected=true;break};try await Task.sleep(nanoseconds:500_000_000)}
+   guard connected else{throw CPError("Direct USB did not connect; no test preset changed.")}
+   let result=try await native("qualification",["operation":"regression"]) as? [String:Any] ?? [:]
+   let restoration=result["restoration"] as? [String:Any] ?? [:]
+   guard ["toneRestored","locationRestored","dirtyPreserved","savedPresetsPreserved"].allSatisfy({restoration[$0] as? Bool==true}) else{throw CPError("Regression restoration is not fully confirmed. Preserve backups.")}
+   _=try await handle("transport",["mode":"usb"])
+   _=try await web.callAsyncJavaScript("accept(await api('state'));selection=null;renderGrid();renderParameters();",arguments:[:],in:nil,contentWorld:.page)
+   qaLabel?.text=result["failure"] is NSNull || result["failure"]==nil ? "USB regression passed":"USB regression stopped; restored"
+  } catch {qaLabel?.text="USB regression stopped: \(error.localizedDescription)"}
+ }
  func recoverDirectControls() async {
   do {
    var connected=false

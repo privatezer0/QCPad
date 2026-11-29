@@ -1,3 +1,22 @@
+# Latest full-capability export attempt — November28,2026
+
+Full owner0.13.3(43), source based oncc1ccc6 plus the native regression harness:
+archive succeeds, but App Store export fails before upload because the driver’s
+iOS Team Store profile does not include `com.apple.developer.driverkit` or
+`com.apple.developer.driverkit.transport.usb`, including the VendorID/ProductID
+capability. Apple must assign the distribution capability to the team and driver
+bundle identifier. Development provisioning is separately working and physically
+tested. No feature was removed to bypass this signing gate, and the owner full
+USB-capable app remains installed.35additional native spare checks,160Python
+regressions and complete browser checks pass, with final native restoration.
+
+Fresh App Store Connect observation: public0.13.3(42) still **Waiting for Review**.
+No new public link/invitations or claimed approval. The full43 build has NOT been
+uploaded or submitted. Request the proper driver distribution capability before
+retrying export; do not repeatedly export with an unchanged incapable profile.
+
+Apple guidance: [DriverKit entitlements](https://developer.apple.com/documentation/driverkit/requesting-entitlements-for-driverkit-development).
+
 # QCPad TestFlight
 
 App: **QCPad**. iPad bundle ID: `com.privatezero.cortexpad`.
