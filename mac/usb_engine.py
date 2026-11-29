@@ -6,7 +6,7 @@ sys.path[:0]=[str(ROOT),str(ROOT/'third_party/pyquadcortex')]
 wire=sys.stdout;sys.stdout=sys.stderr
 from companion.backend import Backend
 from pyquadcortex.protocol import session
-from mac.usb_transport import open_editor
+from mac.usb_transport import open_editor,usb_present
 import hid
 session.open_device=lambda:open_editor(hid)
 class MacBackend(Backend):
@@ -23,7 +23,10 @@ def main():
   request={}
   try:
    if len(line)>800000:raise ValueError('Request too large.')
-   request=json.loads(line);result=editor.dispatch(request['action'],request.get('payload',{}))
+   request=json.loads(line)
+   if request['action']=='usbPresence':
+    result={'present':usb_present(hid)}
+   else:result=editor.dispatch(request['action'],request.get('payload',{}))
   except Exception as e:result={'error':str(e)}
   wire.write(json.dumps(result,allow_nan=False)+'\n');wire.flush()
   if request.get('action')=='stop':break

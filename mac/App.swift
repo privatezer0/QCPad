@@ -9,6 +9,22 @@ import CryptoKit
  var shareSession:ShareSession?;var web:WKWebView!;var pairing:Pairing?;var bridge:BridgeClient?;var tunerActive=false
  let discovery=BridgeDiscovery(),direct=DirectEditor()
  var mode=UserDefaults.standard.string(forKey:"QCPad.Transport") ?? "bridge"
+ var activeCommands=0
+ var lastUSBCheck=Date.distantPast
+ var preferredRouteTask:Task<Void,Never>?
+ var reportedTransport:String?
+ func preferAttachedUSB()async {
+  guard activeCommands==0 else{return}
+  guard (UserDefaults.standard.string(forKey:"QCPad.TransportPreference") ?? "auto")=="auto" else{return}
+  if let pending=preferredRouteTask{await pending.value;return}
+  guard Date().timeIntervalSince(lastUSBCheck)>1 else{return};lastUSBCheck=Date()
+  let pending=Task{@MainActor in
+   guard let presence=try? await native("usbPresence",[:]) as? [String:Any],let present=presence["present"] as? Bool else{return}
+   let next=present ? "usb":"bridge";guard mode != next else{return}
+   do {if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()};bridge=pairing.map{BridgeClient($0)};mode=next}catch{}
+  }
+  preferredRouteTask=pending;await pending.value;preferredRouteTask=nil
+ }
  func native(_ action:String,_ body:[String:Any])async throws->Any {try await direct.request(action,body)}
  override func loadView(){view=NSView(frame:NSRect(x:0,y:0,width:1366,height:950))}
  override func viewDidLoad(){
@@ -35,6 +51,10 @@ import CryptoKit
  func webView(_ webView:WKWebView,runJavaScriptTextInputPanelWithPrompt prompt:String,defaultText:String?,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping(String?)->Void){let alert=NSAlert();alert.messageText=prompt;let field=NSTextField(string:defaultText ?? "");field.frame=NSRect(x:0,y:0,width:330,height:26);alert.accessoryView=field;alert.addButton(withTitle:"OK");alert.addButton(withTitle:"Cancel");guard let window=view.window else{completionHandler(nil);return};alert.beginSheetModal(for:window){completionHandler($0 == .alertFirstButtonReturn ? field.stringValue:nil)}}
  func store(_ p:Pairing)throws{let data=try JSONEncoder().encode(p);let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"QCPad.Mac.Connection",kSecAttrAccount as String:"bridge"];let status=SecItemUpdate(query as CFDictionary,[kSecValueData as String:data] as CFDictionary);if status==errSecItemNotFound{var add=query;add[kSecValueData as String]=data;add[kSecAttrAccessible as String]=kSecAttrAccessibleWhenUnlockedThisDeviceOnly;guard SecItemAdd(add as CFDictionary,nil)==errSecSuccess else{throw CPError("Could not save pairing securely.")}}else if status != errSecSuccess{throw CPError("Could not save pairing securely.")}}
  func handle(_ action:String,_ body:[String:Any]) async throws -> Any {
+  if ["transport","chooseBluetooth"].contains(action),activeCommands>0 {throw CPError("Finish the current edit before changing connections.")}
+  if action=="command"{activeCommands+=1}
+  defer{if action=="command"{activeCommands-=1}}
+
   switch action {
   case "presetDependencyExport":return try await exportDependencyDocument(body)
   case "irFilePick":
@@ -45,9 +65,11 @@ import CryptoKit
    return try await pickPresetDocument()
   case "presetFileExport":
    return try await exportPresetDocument(body)
-  case "configuration":return ["platform":"macos","paired":pairing != nil,"mode":mode,"host":pairing?.host ?? "","helper":pairing.map{"PedalBridge · "+String($0.pin.prefix(4))} ?? ""] as [String:Any]
+  case "configuration":await preferAttachedUSB();return ["platform":"macos","paired":pairing != nil,"mode":mode,"preference":UserDefaults.standard.string(forKey:"QCPad.TransportPreference") ?? "auto","host":pairing?.host ?? "","helper":pairing.map{"PedalBridge · "+String($0.pin.prefix(4))} ?? ""] as [String:Any]
   case "transport":
-   guard let value=body["mode"] as? String,["usb","bridge"].contains(value) else{throw CPError("Choose USB or PedalBridge.")}
+   guard let value=body["mode"] as? String,["auto","usb","bridge"].contains(value) else{throw CPError("Choose USB or PedalBridge.")}
+   UserDefaults.standard.set(value,forKey:"QCPad.TransportPreference")
+   if value=="auto"{lastUSBCheck = .distantPast;await preferAttachedUSB();return ["ok":true]}
    if mode=="usb",value != mode{_ = try await native("stop",[:])}
    if let bridge{await bridge.stop()};bridge=pairing.map{BridgeClient($0)};mode=value;UserDefaults.standard.set(value,forKey:"QCPad.Transport");return ["ok":true]
   case "bluetoothHelpers":
@@ -59,7 +81,7 @@ import CryptoKit
    let p=Pairing(host:id.uuidString,port:info.psm,pin:info.pin,token:String(repeating:"0",count:40))
    let client=BridgeClient(p);try await client.refreshToken();let saved=await client.pair;try store(saved)
    if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()}
-   pairing=saved;bridge=client;mode="bridge";UserDefaults.standard.set(mode,forKey:"QCPad.Transport");BluetoothEditorHub.shared.stopSearch();return ["ok":true]
+   pairing=saved;bridge=client;mode="bridge";UserDefaults.standard.set("bridge",forKey:"QCPad.TransportPreference");UserDefaults.standard.set(mode,forKey:"QCPad.Transport");BluetoothEditorHub.shared.stopSearch();return ["ok":true]
   case "bridgeSettings":
    guard let bridge else{throw CPError("Choose PedalBridge first.")};return try await bridge.settings(body)
   case "discover":return await discovery.search()
@@ -68,14 +90,16 @@ import CryptoKit
    var u=URLComponents();u.scheme="https";u.host=host;u.port=port;guard let url=u.url else{throw CPError("Invalid helper address.")};NSWorkspace.shared.open(url);return ["ok":true]
   case "configure":
    guard let link=body["link"] as? String else{throw CPError("Paste your private PedalBridge pairing link.")};let p=try Pairing(link:link);try store(p);if let bridge{await bridge.stop()};pairing=p;bridge=BridgeClient(p);return ["ok":true]
-  case "reconnect":bridge=pairing.map{BridgeClient($0)};return ["ok":true]
+  case "reconnect":lastUSBCheck = .distantPast;await preferAttachedUSB();bridge=pairing.map{BridgeClient($0)};return ["ok":true]
   case "disconnect":if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()};return ["ok":true]
   case "state","catalog","captures","command":
+   if action=="state"{await preferAttachedUSB()}
    if action=="command",body["action"] as? String=="tuner"{tunerActive=body["shown"] as? Bool ?? false}
-   if mode=="usb"{let result=try await native(action,body);guard mode=="usb" else{throw CPError("Transport changed. Refresh before editing.")};return result}
-   guard let bridge else{if action=="state"{return ["connected":false,"transport":"bridge","rows":[],"message":"Choose a nearby PedalBridge in Connection settings."] as [String:Any]};throw CPError("Choose PedalBridge first.")}
+   if mode=="usb"{let result=try await native(action,body);guard mode=="usb" else{throw CPError("Transport changed. Refresh before editing.")};if action=="state",var snapshot=result as? [String:Any]{snapshot["_routeChanged"]=reportedTransport != nil && reportedTransport != mode;reportedTransport=mode;return snapshot};return result}
+   guard let bridge else{if action=="state"{let changed=reportedTransport != nil && reportedTransport != mode;reportedTransport=mode;return ["connected":false,"transport":"bridge","rows":[],"_routeChanged":changed,"message":"Choose a nearby PedalBridge in Connection settings."] as [String:Any]};throw CPError("Choose PedalBridge first.")}
    let result=try await bridge.request(action,body)
    guard mode=="bridge",self.bridge === bridge else{throw CPError("PedalBridge connection changed. Refresh before editing.")}
+   if action=="state",var snapshot=result as? [String:Any]{snapshot["_routeChanged"]=reportedTransport != nil && reportedTransport != mode;reportedTransport=mode;return snapshot}
    return result
   default:throw CPError("Unsupported request.")
   }

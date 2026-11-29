@@ -10,7 +10,7 @@
 <footer><span id="footer-status">QCPad · independent Quad Cortex controller</span></footer>
 <dialog id="connect-dialog"><form method="dialog"><h2>Preferences</h2><button class="dialog-close" aria-label="Close">×</button></form>
 <div class="tabs"><button id="connection-tab" class="active">Connection</button><button id="pedalbridge-tab">PedalBridge</button></div>
-<section id="editor-setup"><label>Connect using<select id="transport-mode"><option value="bridge">PedalBridge</option><option value="usb">Direct USB</option></select></label>
+<section id="editor-setup"><label>Connect using<select id="transport-mode"><option value="auto">Automatic · USB first</option><option value="bridge">PedalBridge</option><option value="usb">Direct USB</option></select></label>
 <div id="bridge-setup"><p>Connect Quad Cortex by USB to your Mac or Pi, then choose that PedalBridge below. Your choice is remembered.</p><button id="find-bridges">Find nearby PedalBridge</button><div id="found-bridges"></div></div>
 <div id="direct-setup" hidden><p>Connect Quad Cortex directly to this iPad by USB. Full USB editing requires an M-series iPad and the enabled QCPad USB driver. Regular iPads can use PedalBridge.</p><p>Enable the driver in Settings → Apps → QCPad → Drivers. Direct USB remains experimental until verified with your connected pedal.</p></div>
 <p id="connection-detail"></p></section>

@@ -10,7 +10,7 @@ final class DirectEditor:@unchecked Sendable {
  private func perform(_ action:String,_ body:[String:Any])throws->Any {
   if action=="stop",process==nil{return ["ok":true]}
   if process?.isRunning != true {
-   guard ["state","catalog","captures"].contains(action) else{throw CPError("Direct USB session ended. Refresh before editing. Nothing was resent.")}
+   guard ["state","catalog","captures","usbPresence"].contains(action) else{throw CPError("Direct USB session ended. Refresh before editing. Nothing was resent.")}
    let root=Bundle.main.resourceURL!,worker=root.appendingPathComponent("DirectEngine/qcpad-usb-engine")
    guard FileManager.default.isExecutableFile(atPath:worker.path) else{throw CPError("The bundled direct USB engine is missing.")}
    let privateRoot=FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("QCPad Mac",isDirectory:true)

@@ -17,6 +17,36 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  var documentCompletion:CheckedContinuation<[String:Any],Error>?;var documentKind=""
  var diagnosticTimer:Timer?;let discovery=BridgeDiscovery()
  var mode=UserDefaults.standard.string(forKey:"QCPad.Transport") ?? "bridge"
+ var preferredRouteTask:Task<Void,Never>?
+ var reportedTransport:String?
+ var activeCommands=0
+ var lastUSBCheck=Date.distantPast
+ // Called only by idle state/configuration reads, never by a write or its retry.
+ func preferAttachedUSB() async {
+  guard activeCommands==0 else{return}
+  guard (UserDefaults.standard.string(forKey:"QCPad.TransportPreference") ?? "auto")=="auto" else{return}
+  #if !QCPAD_STORE
+  if let pending=preferredRouteTask {await pending.value;return}
+  guard Date().timeIntervalSince(lastUSBCheck)>1 else{return}
+  lastUSBCheck=Date()
+  let pending=Task{@MainActor in
+   guard let raw=CPDriverStatusJSON() else{return}
+   let data=Data(String(cString:raw).utf8);CPFree(raw)
+   guard let status=try? JSONSerialization.jsonObject(with:data) as? [String:Any] else{return}
+   let midi=(status["quadMIDIDestinations"] as? [[String:Any]] ?? []).contains{$0["online"] as? Bool==true}
+   // Presence is not proof of editor readiness: USB errors still explain driver enablement.
+   let attached=(status["quadUSBDeviceCount"] as? Int ?? 0)>0 || status["driverServicePresent"] as? Bool==true || midi
+   let next=attached ? "usb":"bridge"
+   guard next != mode else{return}
+   do {
+    if mode=="usb"{_ = try await native("stop",[:])}
+    if let bridge{await bridge.stop()}
+    bridge=pairing.map{BridgeClient($0)};mode=next
+   } catch { /* Do not leave a USB worker that is still stopping for another route. */ }
+  }
+  preferredRouteTask=pending;await pending.value;preferredRouteTask=nil
+  #endif
+ }
  let nativeQueue=DispatchQueue(label:"QCPad.NativeEditor")
  func native(_ action:String,_ body:[String:Any])async throws->Any {
   let payload=try JSONSerialization.data(withJSONObject:body);let text=String(data:payload,encoding:.utf8)!
@@ -420,6 +450,10 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  @objc func applyIdlePolicy(){UIApplication.shared.isIdleTimerDisabled=UserDefaults.standard.object(forKey:"KeepScreenAwake") as? Bool ?? true}
  func store(_ p:Pairing)throws{let data=try JSONEncoder().encode(p);let query:[String:Any]=[kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:"CortexPad.Connection",kSecAttrAccount as String:"bridge"];let status=SecItemUpdate(query as CFDictionary,[kSecValueData as String:data] as CFDictionary);if status==errSecItemNotFound{var add=query;add[kSecValueData as String]=data;add[kSecAttrAccessible as String]=kSecAttrAccessibleWhenUnlockedThisDeviceOnly;guard SecItemAdd(add as CFDictionary,nil)==errSecSuccess else{throw CPError("Could not save pairing securely.")}}else if status != errSecSuccess{throw CPError("Could not save pairing securely.")}}
  func handle(_ action:String,_ body:[String:Any]) async throws -> Any {
+  if ["transport","chooseBluetooth"].contains(action),activeCommands>0 {throw CPError("Finish the current edit before changing connections.")}
+  if action=="command"{activeCommands+=1}
+  defer{if action=="command"{activeCommands-=1}}
+
   switch action {
   case "presetDependencyExport":return try await exportDependencyDocument(body)
   case "irFilePick":
@@ -447,13 +481,16 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    #endif
    return try await exportPresetDocument(body)
   case "configuration":
+   await preferAttachedUSB()
    #if QCPAD_STORE
    return ["paired":pairing != nil,"mode":"bridge","directAvailable":false,"helper":pairing.map{"PedalBridge · "+String($0.pin.prefix(4))} ?? ""] as [String:Any]
    #else
-   return ["paired":pairing != nil,"mode":mode,"host":pairing?.host ?? "","helper":pairing.map{"PedalBridge · "+String($0.pin.prefix(4))} ?? ""] as [String:Any]
+   return ["paired":pairing != nil,"mode":mode,"preference":UserDefaults.standard.string(forKey:"QCPad.TransportPreference") ?? "auto","host":pairing?.host ?? "","helper":pairing.map{"PedalBridge · "+String($0.pin.prefix(4))} ?? ""] as [String:Any]
   #endif
   case "transport":
-   guard let value=body["mode"] as? String,["usb","bridge"].contains(value) else{throw CPError("Choose USB or PedalBridge.")}
+   guard let value=body["mode"] as? String,["auto","usb","bridge"].contains(value) else{throw CPError("Choose USB or PedalBridge.")}
+   UserDefaults.standard.set(value,forKey:"QCPad.TransportPreference")
+   if value=="auto"{lastUSBCheck = .distantPast;await preferAttachedUSB();return ["ok":true]}
    if mode=="usb",value != mode{_ = try await native("stop",[:])}
    if let bridge{await bridge.stop()};bridge=pairing.map{BridgeClient($0)};mode=value;UserDefaults.standard.set(value,forKey:"QCPad.Transport");return ["ok":true]
   case "bluetoothHelpers":
@@ -465,7 +502,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    let p=Pairing(host:id.uuidString,port:info.psm,pin:info.pin,token:String(repeating:"0",count:40))
    let client=BridgeClient(p);try await client.refreshToken();let saved=await client.pair;try store(saved)
    if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()}
-   pairing=saved;bridge=client;mode="bridge";UserDefaults.standard.set(mode,forKey:"QCPad.Transport");BluetoothEditorHub.shared.stopSearch();return ["ok":true]
+   pairing=saved;bridge=client;mode="bridge";UserDefaults.standard.set("bridge",forKey:"QCPad.TransportPreference");UserDefaults.standard.set(mode,forKey:"QCPad.Transport");BluetoothEditorHub.shared.stopSearch();return ["ok":true]
   case "bridgeSettings":
    guard let bridge else{throw CPError("Choose PedalBridge first.")};return try await bridge.settings(body)
   case "discover":return await discovery.search()
@@ -474,9 +511,10 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    var u=URLComponents();u.scheme="https";u.host=host;u.port=port;guard let url=u.url else{throw CPError("Invalid helper address.")};await UIApplication.shared.open(url);return ["ok":true]
   case "configure":
    guard let link=body["link"] as? String else{throw CPError("Paste your private PedalBridge pairing link.")};let p=try Pairing(link:link);try store(p);if let bridge{await bridge.stop()};pairing=p;bridge=BridgeClient(p);return ["ok":true]
-  case "reconnect":bridge=pairing.map{BridgeClient($0)};return ["ok":true]
+  case "reconnect":lastUSBCheck = .distantPast;await preferAttachedUSB();bridge=pairing.map{BridgeClient($0)};return ["ok":true]
   case "disconnect":if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()};return ["ok":true]
   case "state","catalog","captures","command":
+   if action=="state"{await preferAttachedUSB()}
    if action=="command",body["action"] as? String=="tuner"{tunerActive=body["shown"] as? Bool ?? false}
    if mode=="usb"{let result=try await native(action,body);guard mode=="usb" else{throw CPError("Transport changed. Refresh before editing.")}
     #if DEBUG
@@ -487,9 +525,10 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
      qaControlLabel?.text="\(qaDirectKnobs)/\(qaDirectSliders)"
     }
     #endif
+    if action=="state",var snapshot=result as? [String:Any]{snapshot["_routeChanged"]=reportedTransport != nil && reportedTransport != mode;reportedTransport=mode;return snapshot}
     return result}
 
-   guard let bridge else{if action=="state"{return ["connected":false,"transport":"bridge","rows":[],"message":"Choose a nearby PedalBridge in Connection settings."] as [String:Any]};throw CPError("Choose PedalBridge first.")}
+   guard let bridge else{if action=="state"{let changed=reportedTransport != nil && reportedTransport != mode;reportedTransport=mode;return ["connected":false,"transport":"bridge","rows":[],"_routeChanged":changed,"message":"Choose a nearby PedalBridge in Connection settings."] as [String:Any]};throw CPError("Choose PedalBridge first.")}
    let result=try await bridge.request(action,body)
    if let snapshot=result as? [String:Any],snapshot["rows"] != nil{qaLabel?.text=snapshot["connected"] as? Bool==true ? "Connected via PedalBridge":"Disconnected"}
    guard mode=="bridge",self.bridge === bridge else{throw CPError("PedalBridge connection changed. Refresh before editing.")}
@@ -497,6 +536,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    if action=="command",body["action"] as? String=="move",let snapshot=result as? [String:Any],snapshot["rows"] != nil,qaMoveLabel != nil{qaMoveCount+=1;qaMoveLabel?.text="Confirmed moves \(qaMoveCount)"}
    if action=="command",let operation=body["action"] as? String,["laneParameter","globalEQSet"].contains(operation),qaControlLabel != nil{qaControlCount+=1;qaControlLabel?.text="Confirmed controls \(qaControlCount)"}
    #endif
+   if action=="state",var snapshot=result as? [String:Any]{snapshot["_routeChanged"]=reportedTransport != nil && reportedTransport != mode;reportedTransport=mode;return snapshot}
    return result
   default:throw CPError("Unsupported request.")
   }

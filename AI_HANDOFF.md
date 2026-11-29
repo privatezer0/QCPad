@@ -1,3 +1,22 @@
+## Automatic USB priority and beta acceptance checklist
+
+QCPad44 adds Automatic USB-first connection selection on iPad/Mac/Android, with
+remembered manual USB/PedalBridge overrides in Setup. Automatic absent-USB uses
+saved PedalBridge; only exact QC USB identity counts. Native state/config reads
+resolve routes, not command retries; active Apple-host commands block route changes.
+Original full runtime/features and driver10 remain bundled. Android build9.
+
+Full iPad44 packaging/signature validator,162 Python tests and complete browser
+regression suite pass, including Automatic/manual option coverage and route-state
+invalidation. Mac setup Automatic/manual override was inspected against an attached
+QC without preset writes. USB presence is true but the live Mac preset did not load;
+Mac actual editing remains OPEN. These checks are not full route qualification.
+iPad44 installed; Android APK built with original signer, no tablet currently visible
+for install. Apple USB distribution approval remains pending; no new TestFlight upload.
+
+The product beta checklist is docs/BETA_ACCEPTANCE.md. Its Not run rows deliberately
+remain open for each actual release-candidate/device/route execution.
+
 ## DriverKit distribution request — November28,2026
 
 An owner-authorized request for the full QCPad iPad USB driver was submitted to

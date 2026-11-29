@@ -4,6 +4,7 @@ import android.app.*;import android.content.*;import android.hardware.usb.*;impo
 public final class DirectUSB {
  public final Activity activity;final UsbManager manager;UsbDeviceConnection connection;UsbInterface editor;UsbEndpoint in,out;final Object ioLock=new Object();
  DirectUSB(Activity activity){this.activity=activity;manager=(UsbManager)activity.getSystemService(Context.USB_SERVICE);}
+ boolean present(){for(UsbDevice d:manager.getDeviceList().values())if(d.getVendorId()==0x152a&&d.getProductId()==0x880a)return true;return false;}
  UsbDevice target()throws IOException{ArrayList<UsbDevice> found=new ArrayList<>();for(UsbDevice d:manager.getDeviceList().values())if(d.getVendorId()==0x152a&&d.getProductId()==0x880a)found.add(d);if(found.size()!=1)throw new IOException("Connect exactly one Quad Cortex directly by USB.");return found.get(0);}
  void permission()throws Exception{UsbDevice d=target();if(!manager.hasPermission(d)){Intent intent=new Intent(activity.getPackageName()+".USB").setPackage(activity.getPackageName());manager.requestPermission(d,PendingIntent.getBroadcast(activity,0,intent,PendingIntent.FLAG_IMMUTABLE));}}
  public synchronized void open()throws Exception{
