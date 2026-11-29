@@ -1,3 +1,26 @@
+## Current build45 iPad direct USB recheck — November 28, 2026
+
+Actual M-series iPad Pro with Quad Cortex attached directly by USB: the complete
+optimized build45/driver10 connected using its on-device editor, with no network
+required for pedal editing. Its read-only report captured the live native state
+and confirmed foreground idle prevention. A fresh newly verified empty spare then
+passed all35 native regression checks, including bypass, scene/expression setup,
+scene labels/colors, occupied-cell swap, block deletion, structural undo/redo,
+read-only library surfaces and preset export/decode. The new session ledger and
+fresh report confirmed complete original tone, location/scene, dirty state and
+existing preset directory restored; no owner preset was overwritten.
+
+Actual knob/bar touch qualification is still **blocked**, not passed: Xcode's UI
+test runner timed out enabling Apple UI Automation before entering the test body,
+including after refreshing the runner installation. The owner reported no prompt
+or Developer setting to approve. The iPad-to-Mac testing connection is wireless;
+a wired test connection through a hub is the next diagnostic, not a confirmed fix.
+Direct QC-to-iPad editing and native regression success do not substitute for the
+remaining physical gesture test. No runtime/driver change was justified by this
+runner failure. The reconnected Android tablet is detected, with QCPad0.13.3(8)
+and StadiumPad1.3.7(17), and stays awake while plugged in; no new Android editing
+qualification is claimed. Raw backups and runner diagnostics remain private.
+
 ## Additional Mac USB preservation check — November 28, 2026
 
 With both pedals attached to the Mac, QCPad's native Mac USB backend completed
