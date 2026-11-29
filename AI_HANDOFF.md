@@ -1,3 +1,16 @@
+## Current iPad → Mac PedalBridge reconnect — November28,2026
+
+A full-feature build45 physical iPad XCTest selected the explicit known Mac helper
+over Bluetooth, loaded the live four-row QC grid, terminated/relaunched the app
+and reconnected through its remembered helper without showing the chooser.
+Passed in24.5seconds. No pedal parameter, scene, preset or global writes occurred.
+The first run reached Connected before WebKit exposed its grid; the test now
+waits for grid accessibility rather than incorrectly sampling immediately.
+Normal full signed Release45 was reinstalled/launched afterward. This closes a
+representative saved-helper reconnect check, not all BLE/cable/soak scenarios.
+The test requires an explicit private helper fingerprint in its environment; none
+is committed. QCPad's saved helper is now the Mac used for this check.
+
 ## Mac direct USB stability — build45, November28,2026
 
 The earlier Mac USB-present/no-preset blocker is resolved. QCPad45 and

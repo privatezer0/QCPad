@@ -1,6 +1,23 @@
 import XCTest
 
 @MainActor final class ConnectionUITests:XCTestCase {
+ func testSavedMacHelperReadOnlyReconnect() throws {
+  guard let pin=ProcessInfo.processInfo.environment["QCPAD_TEST_HELPER_PIN"],!pin.isEmpty else{throw XCTSkip("Select a known owner helper explicitly")}
+  continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft
+  let app=XCUIApplication(bundleIdentifier:"com.privatezero.cortexpad")
+  app.launchArguments=["--verify","--helper-pin",pin];app.launch()
+  let live=app.staticTexts["qcpad-qa-connection"]
+  expectation(for:NSPredicate(format:"label == %@","Connected via PedalBridge"),evaluatedWith:live)
+  waitForExpectations(timeout:60)
+  let cells=app.webViews.firstMatch.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Row "))
+  XCTAssertTrue(cells.firstMatch.waitForExistence(timeout:30),"Live grid accessibility must load")
+  XCTAssertGreaterThanOrEqual(cells.count,32,"Live four-row grid must load")
+  let attachment=XCTAttachment(screenshot:app.screenshot());attachment.name="Mac helper live grid";attachment.lifetime = .keepAlways;add(attachment)
+  app.terminate();app.launchArguments=["--verify"];app.launch()
+  expectation(for:NSPredicate(format:"label == %@","Connected via PedalBridge"),evaluatedWith:app.staticTexts["qcpad-qa-connection"])
+  waitForExpectations(timeout:60)
+  XCTAssertFalse(app.webViews.firstMatch.buttons["Find nearby PedalBridge"].isHittable,"Remembered helper must reconnect without opening its chooser")
+ }
  func testDirectUSBKnobAndBarOnNewSpare() throws {
   guard ProcessInfo.processInfo.environment["QCPAD_SPARE_WRITE_TESTS"]=="1" else{throw XCTSkip("Explicit spare hardware qualification required")}
   continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft
