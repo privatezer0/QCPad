@@ -53,7 +53,7 @@ function connectionInterrupted(message){
  releaseConnection=api('disconnect').catch(()=>{});
 }
 $('editor-disconnected').addEventListener('cancel',e=>e.preventDefault());
-$('editor-reconnect').onclick=async()=>{const button=$('editor-reconnect');button.disabled=true;try{await releaseConnection;await api('reconnect');catalog=[];selection=null;lastViewHash='';$('editor-disconnected').close();reconnectRequired=false;await poll();}catch(e){$('editor-disconnected-message').textContent=e.message;}finally{button.disabled=false;}};
+$('editor-reconnect').onclick=async()=>{const button=$('editor-reconnect');button.disabled=true;try{await releaseConnection;await api('reconnect');catalog=[];selection=null;lastViewHash='';$('editor-disconnected').close();reconnectRequired=false;beginConnectionSearch();await poll();}catch(e){$('editor-disconnected-message').textContent=e.message;}finally{button.disabled=false;}};
 function accept(s){
  const previous=presentation.confirmed;
  if(s.connected||s.officialEditor||s.directEditor){startup.settled=true;clearTimeout(startupTimer);}

@@ -1,3 +1,26 @@
+## Fresh searching window after OK reconnect — build52, November29,2026
+
+Owner's normal-build51 cable check recovered automatically after OK without a
+second Search tap, but it displayed Unable to connect for roughly20seconds while
+the native session was still attaching. The reconnect button had retained the
+settled startup timer from the previous connection. It now starts a fresh bounded
+search window before polling again. Native session/lease/command behavior is
+unchanged; actual editor ownership still requires explicit OK and interrupted
+edits are never replayed. Shared web fix also stages into Android and Mac builds.
+
+Focused real-browser tests cover USB/helper20-second pending without false error,
+bounded help, eventual automatic success, no extra Search, exactly one release/
+reconnect and zero tone commands. Existing startup and editor-priority tests pass.
+Full normal Release52 with driver10 validated; owner install/retest is in progress.
+Do not call physical recovery fixed or full iOS smoke complete until verified.
+
+Owner explicitly requires reconnect fix FIRST, then the entire iOS smoke run on
+three routes: direct iPad USB, iPad Bluetooth→Mac PedalBridge→QC USB, and iPad
+Bluetooth→Pi PedalBridge→QC USB. Android waits until all three runs complete;
+PedalBridge development/distribution follows Android. Existing helpers may be used
+for testing; do not begin changing helper code/images yet. Preserve saved/unsaved
+tones and all existing files on each route; spare-only writes and verified restore.
+
 ## Long-press split deletion qualified — build51, November29,2026
 
 Hold either split/merge handle still for450ms to open Delete split. Moving more
