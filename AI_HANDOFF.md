@@ -1,3 +1,20 @@
+## Build49 installed; owner touch check active — November29,2026
+
+After the owner's charge/pause, the prior session ledger and restoration result
+were retrieved afresh: all four original tone/location/dirty/existing-preset
+preservation flags true, matching the prior named session. Full build49/driver10
+validated and installed in place. A fresh native report independently confirms
+appBuild49, on-device direct USB connected and networkRequiredfalse; foreground
+idle prevention retained. No saved connection preference changed by qualification.
+
+A new verified empty spare was prepared for owner-assisted gestures. The exact
+BASS target is the second control on the top-row seventh US DLX Vibrato block;
+requested knob10→approximately8, then slider→approximately6, followed by split
+handle dragging. Those gestures and final restoration are PENDING and must be
+verified from fresh native reports, not inferred from install or prior results.
+Keep the active session alive; inspect its private native ledger before restart.
+No TestFlight or normal installer promotion is claimed by this diagnostic install.
+
 ## Owner panel confirmation and qualification warning — November29,2026
 
 Owner reports build48 panel remained open while adjusting a knob. Its native
