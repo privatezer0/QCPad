@@ -59,3 +59,29 @@ added. Its signing, scoped driver identity, provisioning and bundle placement
 validate. A timestamp prevents mistaking an old report for a fresh check. No
 preset, parameter, library, studio audio, helper or network writes occurred.
 Distribution-only builds must not replace this full owner installation.
+
+## Device-level matching correction
+
+A fresh reconnect with the enabled interface-matched driver still did not connect.
+Apple DTS explains that custom HID drivers on iPad must match the USB device,
+rather than the interface; interface matching places the driver beside the
+built-in HID owner and can make opening fail. See
+https://developer.apple.com/forums/thread/789712. The observed HID ownership is
+consistent with this cause; hardware qualification of the correction is pending.
+
+The driver now matches only the exact Quad Cortex vendor/product at the device
+level, checks those identifiers again at runtime, and opens only interface5 with
+HID class3. It enumerates a bounded set of interfaces and releases unselected
+references. An already selected USB configuration is retained; only an initially
+unconfigured device receives its normal initial configuration, with standard
+interface matching enabled. Audio and MIDI interfaces are not opened by the editor.
+Startup failures log their stage and close acquired sessions. Driver build10
+replaces build9 in the same full development app, with existing features retained.
+
+Driver/app signed builds, full native bundle validation, all151Python tests, and
+exact packaged web/native-module comparisons pass. The complete app is installed
+and running. A fresh physical attachment with this corrected driver is required
+before claiming success. No preset/parameter/save/library/studio-audio writes
+have been attempted. Spare-preset knob/bar/readback/restoration checks remain
+pending a direct editor connection. No public/TestFlight or validated owner
+installer is replaced by this unqualified diagnostic build.

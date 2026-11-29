@@ -17,7 +17,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.2.0</string>
 	<key>CFBundleVersion</key>
-	<string>9</string>
+	<string>10</string>
 	<key>IOKitPersonalities</key>
 	<dict>
 		<key>CortexUSBDriver</key>
@@ -31,7 +31,7 @@
 			<key>IOProbeScore</key>
 			<integer>100000</integer>
 			<key>IOProviderClass</key>
-			<string>IOUSBHostInterface</string>
+			<string>IOUSBHostDevice</string>
 			<key>IOUserClass</key>
 			<string>CortexUSBDriver</string>
 			<key>IOUserServerName</key>
@@ -43,10 +43,6 @@
 				<key>IOUserClass</key>
 				<string>CortexUSBClient</string>
 			</dict>
-			<key>bInterfaceClass</key>
-			<integer>3</integer>
-			<key>bInterfaceNumber</key>
-			<integer>5</integer>
 			<key>idProduct</key>
 			<integer>34826</integer>
 			<key>idVendor</key>

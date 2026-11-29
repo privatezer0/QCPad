@@ -9,7 +9,7 @@ class NativeReportTest(unittest.TestCase):
    self.assertTrue(all(len(r)==129 and r[0]==2 and r[1]<=126 for r in reports));self.assertEqual(decode_reports(reports).payload,payload)
  def test_driver_scopes_only_hid_interface(self):
   import plistlib
-  p=plistlib.loads((root/'driver/Info.plist').read_bytes())['IOKitPersonalities']['CortexUSBDriver'];self.assertEqual((p['idVendor'],p['idProduct'],p['bInterfaceNumber'],p['bInterfaceClass']),(5418,34826,5,3))
+  p=plistlib.loads((root/'driver/Info.plist').read_bytes())['IOKitPersonalities']['CortexUSBDriver'];self.assertEqual((p['idVendor'],p['idProduct'],p['IOProviderClass']),(5418,34826,'IOUSBHostDevice'))
   e=plistlib.loads((root/'driver/CortexUSBDriver.entitlements').read_bytes());self.assertNotIn('com.apple.developer.driverkit.allow-third-party-userclients',e)
  def test_no_network_server_in_native_entry(self):
   text=(root/'ios/python/entry.py').read_text();self.assertNotIn('Service(',text);self.assertNotIn('serve_forever(',text);self.assertIn('session.open_device=NativeHID',text)

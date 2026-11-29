@@ -46,6 +46,6 @@ allowed=profile['Entitlements']['com.apple.developer.driverkit.transport.usb']
 for requested in signed['com.apple.developer.driverkit.transport.usb']:
  assert any(all(k in grant and (grant[k]=='*' or grant[k]==v) for k,v in requested.items()) for grant in allowed),'Driver USB entitlement must match the development profile grant shape'
 personality=d['IOKitPersonalities']['CortexUSBDriver']
-assert (personality['idVendor'],personality['idProduct'],personality['bInterfaceNumber'],personality['bInterfaceClass'])==(5418,34826,5,3),'Driver hardware matching must remain scoped to Quad Cortex HID'
+assert (personality['idVendor'],personality['idProduct'],personality['IOProviderClass'])==(5418,34826,'IOUSBHostDevice'),'Driver device match must remain scoped to Quad Cortex'
 subprocess.run(['/usr/bin/codesign','--verify','--deep','--strict',str(app)],check=True)
 print('Validated iPad SystemExtensions placement, one signed driver, settings bundle and provisioning. Host build',info['CFBundleVersion'],'driver build',d['CFBundleVersion'])
