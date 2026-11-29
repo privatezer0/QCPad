@@ -1,3 +1,19 @@
+## USB qualification preserves saved connection choice — November 28, 2026
+
+Fixed a DEBUG qualification cleanup bug: it called the user-facing transport
+setter, saving USB over the owner's remembered route. Regression, recovery and
+knob/bar cleanup now retain an ephemeral USB route for the final read without
+writing connection preferences. Production route selection is unchanged.
+
+Validated with a fresh complete optimized build45/driver10 and a second newly
+verified empty spare: all35 actual iPad direct USB checks passed, every original
+tone/location/scene/dirty/directory restoration flag was true, and the complete
+app preference file exactly matched its pre-test backup both during and after
+cleanup. The original live-tone fingerprint also matched the preceding run.
+No existing owner preset was overwritten. This fixes test isolation, not the
+separate Apple UI Automation initialization timeout; actual knob/bar gestures
+remain blocked. No repeated failing touch runs or speculative driver changes.
+
 ## Current build45 iPad direct USB recheck — November 28, 2026
 
 Actual M-series iPad Pro with Quad Cortex attached directly by USB: the complete

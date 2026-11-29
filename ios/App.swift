@@ -587,6 +587,13 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 
 #if DEBUG
 extension Controller {
+ // Qualification must not overwrite the owner's saved manual/automatic route.
+ // The test remains on USB for its final read, without persisting a preference.
+ func keepDirectQualificationRoute() async {
+  if let bridge {await bridge.stop()}
+  mode="usb"
+ }
+
  func verifyDirectRegression() async {
   do {
    qaLabel?.text="USB regression running"
@@ -596,7 +603,7 @@ extension Controller {
    let result=try await native("qualification",["operation":"regression"]) as? [String:Any] ?? [:]
    let restoration=result["restoration"] as? [String:Any] ?? [:]
    guard ["toneRestored","locationRestored","dirtyPreserved","savedPresetsPreserved"].allSatisfy({restoration[$0] as? Bool==true}) else{throw CPError("Regression restoration is not fully confirmed. Preserve backups.")}
-   _=try await handle("transport",["mode":"usb"])
+   await keepDirectQualificationRoute()
    _=try await web.callAsyncJavaScript("accept(await api('state'));selection=null;renderGrid();renderParameters();",arguments:[:],in:nil,contentWorld:.page)
    qaLabel?.text=result["failure"] is NSNull || result["failure"]==nil ? "USB regression passed":"USB regression stopped; restored"
   } catch {qaLabel?.text="USB regression stopped: \(error.localizedDescription)"}
@@ -607,7 +614,7 @@ extension Controller {
    for _ in 0..<120 {let value=try await native("state",[:]) as? [String:Any] ?? [:];if value["connected"] as? Bool==true {connected=true;break};try await Task.sleep(nanoseconds:500_000_000)}
    guard connected else{throw CPError("Direct USB did not connect for recovery.")}
    guard let result=try await native("qualification",["operation":"recover"]) as? [String:Any],result["toneRestored"] as? Bool==true,result["locationRestored"] as? Bool==true,result["dirtyPreserved"] as? Bool==true,result["savedPresetsPreserved"] as? Bool==true else{throw CPError("Recovery readback is incomplete.")}
-   _=try await handle("transport",["mode":"usb"])
+   await keepDirectQualificationRoute()
    _=try await web.callAsyncJavaScript("accept(await api('state'));",arguments:[:],in:nil,contentWorld:.page)
    qaLabel?.text="Original tone restored"
   } catch {qaLabel?.text="Recovery stopped: \(error.localizedDescription)"}
@@ -644,7 +651,7 @@ extension Controller {
  func finishDirectControls() async {
   do {
    guard let result=try await native("qualification",["operation":"finish"]) as? [String:Any],result["toneRestored"] as? Bool==true,result["locationRestored"] as? Bool==true,result["dirtyPreserved"] as? Bool==true,result["savedPresetsPreserved"] as? Bool==true else{throw CPError("Original restoration is not fully confirmed.")}
-   _ = try await handle("transport",["mode":"usb"])
+   await keepDirectQualificationRoute()
    qaDirectInfo=nil;_ = try await web.callAsyncJavaScript("accept(await api('state'));selection=null;renderGrid();renderParameters();",arguments:[:],in:nil,contentWorld:.page)
    qaLabel?.text="Original tone restored"
   } catch {qaLabel?.text="Restoration stopped: \(error.localizedDescription)"}
