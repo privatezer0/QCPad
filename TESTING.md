@@ -1,3 +1,32 @@
+## Mac direct USB stability — build45, November28,2026
+
+The earlier Mac USB-present/no-preset blocker is resolved. QCPad45 and
+PedalBridge0.5.2(22) coordinate exclusive QC USB ownership through a per-user
+advisory lock, held only by an active direct QCPad worker. PedalBridge yields QC
+without stopping Stadium. Stale files and crashed processes cannot hold ownership.
+Native HID enumeration begins on the main thread; the owning worker closes its
+session. Errors use generic other-editor guidance and explicit OK reconnect.
+
+Actual Mac qualification: live direct USB,35 native spare checks, real pointer
+knob/bar-slider changes with fresh pedal readback and unrelated-setting comparison,
+UI undo/redo, standard Save-dialog preset export with checksum validation, and
+actual official-editor takeover followed by OK reconnect. The original unsaved
+tone, scene, location and existing saved presets were confirmed restored after
+both native and UI runs. Physical I/O, Global EQ and persistent General settings
+were unchanged; expected storage metadata reflects the new test spare.
+
+169 Python tests, the complete browser regression suite and249 helper tests pass.
+Full iPad45/driver10 was staged from current sources, validated and installed;
+this is packaging evidence, not a new iPad hardware-route pass. The validator now
+rejects stale staged native engine source. Run prepare_native_python.py before
+building and validate_native_bundle.py on the actual completed iPad bundle.
+
+Remaining gates: current iPad route tests, cable-removal/no-device scenarios,
+long-duration stability, all-model control coverage and the other Not run rows in
+docs/BETA_ACCEPTANCE.md. This is representative Mac qualification, not full beta
+acceptance. DriverKit distribution approval is still pending; no new TestFlight
+upload and no reduction of the owner's full native app.
+
 ## Automatic USB priority and beta acceptance checklist
 
 QCPad44 adds Automatic USB-first connection selection on iPad/Mac/Android, with

@@ -22,7 +22,7 @@ class NativeBackend(Backend):
  def midi(self,action,value=0):
   _cortexusb.midi(str(action),int(value),self.midi_settings.midi_channel or 1)
 from companion.direct_dispatch import DirectDispatcher
-editor=DirectDispatcher(lambda:NativeBackend(pathlib.Path(os.environ['CORTEXPAD_NATIVE_DATA'])/'Live Backups'),message='Waiting for direct Quad Cortex USB. Requires an M-series iPad, enabled QCPad driver, and direct USB cable. Close Cortex Control before connecting.')
+editor=DirectDispatcher(lambda:NativeBackend(pathlib.Path(os.environ['CORTEXPAD_NATIVE_DATA'])/'Live Backups'),message='Waiting for direct Quad Cortex USB. Requires an M-series iPad, enabled QCPad driver, and direct USB cable. Close any other editors using this pedal, then tap OK to reconnect.')
 from qualification import ControlQualification
 qualification=ControlQualification(editor)
 def dispatch(action,payload):

@@ -7,6 +7,7 @@ wire=sys.stdout;sys.stdout=sys.stderr
 from companion.backend import Backend
 from pyquadcortex.protocol import session
 from mac.usb_transport import open_editor,usb_present
+from mac.usb_ownership import DirectUSBLease
 import hid
 session.open_device=lambda:open_editor(hid)
 class MacBackend(Backend):
@@ -17,8 +18,15 @@ class MacBackend(Backend):
 
 def main():
  from companion.direct_dispatch import DirectDispatcher
+ # hidapi schedules a process-global IOHIDManager on the initializing run loop.
+ # Initialize on this long-lived main thread, before any backend worker exists.
+ usb_present(hid)
  private=pathlib.Path(os.environ['QCPAD_PRIVATE_DATA'])
- editor=DirectDispatcher(lambda:MacBackend(private/'Live Backups'),engine='mac-usb',message='Connect Quad Cortex directly to this Mac by USB. Close Cortex Control and any helper using the same pedal.')
+ lease=DirectUSBLease()
+ def backend():
+  lease.acquire()
+  return MacBackend(private/'Live Backups')
+ editor=DirectDispatcher(backend,engine='mac-usb',message='Connect Quad Cortex directly to this Mac by USB. Close any other editors on this system or other devices connected to the pedal, then tap OK to reconnect.')
  for line in sys.stdin.buffer:
   request={}
   try:
@@ -30,5 +38,6 @@ def main():
   except Exception as e:result={'error':str(e)}
   wire.write(json.dumps(result,allow_nan=False)+'\n');wire.flush()
   if request.get('action')=='stop':break
- if editor.backend:editor.backend.stop()
+ if editor.backend:editor.dispatch('stop',{})
+ lease.release()
 if __name__=='__main__':main()

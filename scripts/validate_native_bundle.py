@@ -1,12 +1,13 @@
 """Validate actual iPad packaging, not just the existence of a signed dext."""
 import pathlib,sys,plistlib,subprocess
-from native_runtime import validate_companion_runtime
+from native_runtime import validate_companion_runtime,validate_current_sources
 app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
 assert (app/'Frameworks/Python.framework/Python').is_file(),'Linked Python runtime must be embedded'
 assert (app/'engine/entry.py').is_file(),'Direct editor engine is missing'
 assert (app/'engine/qualification.py').is_file(),'Native qualification module required by entry is missing'
 assert (app/'engine/regression.py').is_file(),'Native regression module is missing'
 validate_companion_runtime(app/'engine/companion')
+validate_current_sources(app/'engine',pathlib.Path(__file__).resolve().parents[1])
 if int(info['CFBundleVersion'])>=26:
  assert (app/'engine/companion/bulk_library.py').is_file(),'Bulk librarian engine missing'
  assert (app/'web/bulk-library.js').is_file(),'Bulk librarian UI missing'
