@@ -1,3 +1,19 @@
+## Current build48 follow-up — November29,2026
+
+The owner reports that real direct-USB controls update the pedal, but the panel
+can close intermittently. Live tracing found intermediate native snapshots without
+USB identity. Build48 synchronizes direct state reads with refresh; the concurrent
+regression,170 Python checks and complete browser suite pass. Physical stability
+and the new visible split/merge drag handles remain under owner-assisted testing.
+See the current AI_HANDOFF.md/TESTING.md entry before relying on older results.
+
+For guarded DEBUG recovery, use BOTH `--recover-direct-controls` and
+`--verify-direct-controls`. The second flag is required by the native qualification
+gate; recovery is checked before beginning a new session. No flag may bypass the
+native identity, empty-spare or fingerprint guards. A private qualification status
+report distinguishes an explicit gate rejection from a completed restoration.
+Never retry an uncertain write. Private reports must be fresh and session-matched.
+
 ## Current direct USB result — November28,2026
 
 The current full owner build43/driver10 has passed actual M-series iPad USB

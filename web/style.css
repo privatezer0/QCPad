@@ -174,3 +174,9 @@ footer{height:23px;flex:0 0 23px;font-size:10px}
 .parameter .knob:focus-visible{outline:3px solid var(--green);outline-offset:4px}
 
 @media(max-height:680px){#parameters{flex-basis:196px}#knobs{height:130px}.parameter input[type=range]{flex-basis:44px}#control-view button{min-height:26px;padding:2px 6px}#control-view{margin-left:4px;margin-right:0}.parameter-footer{gap:4px}}
+
+#device-search{margin:auto;text-align:center;padding:32px;max-width:620px;color:#eee}#device-search h2{font-size:26px;font-weight:500;margin:20px 0 10px}#device-search p{color:#aaa;line-height:1.6}.device-search-spinner{display:inline-block;width:40px;height:40px;border:3px solid #333;border-top-color:var(--green);border-radius:50%;animation:device-search-spin 1s linear infinite}@keyframes device-search-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.device-search-spinner{animation:none;border-top-color:var(--green);border-right-color:var(--green)}}
+
+.search-status-spinner{width:22px;height:22px;border-width:2px;vertical-align:middle}
+
+.branch-mark{fill:none;stroke:#e8efee;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.branch-grab{fill:transparent;pointer-events:all;touch-action:none;cursor:grab}.branch-interactions .dragging .branch-grab{cursor:grabbing}.branch-hit[aria-disabled=true]~.branch-grab{pointer-events:none;cursor:default}

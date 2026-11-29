@@ -1,3 +1,42 @@
+## Panel stability, startup search and visible split handles — November29,2026
+
+Full build48 keeps driver10, the embedded on-device editor and every existing
+feature. The owner confirmed that actual direct-iPad knob/slider edits reached
+the pedal, but reported intermittent panel dismissal. Opt-in on-device UI tracing
+then measured repeated connection-identity changes without a preset change:
+NativeBackend.refresh publishes its base snapshot before adding USB identity and
+history metadata, while DirectDispatcher previously read without its refresh lock.
+State reads now use the same lock, keeping those intermediate snapshots private.
+A deterministic concurrent regression covers this race; duplicate touch compatibility
+click suppression also covers zero-detail, zero-coordinate and detached-cell cases.
+
+Startup now shows Searching for device during discovery, with practical connection
+help after a bounded unsuccessful attempt and an explicit retry. Saved-helper
+configuration does not open a premature chooser. Split/merge line endpoints now
+have visible fork/merge handles and44px touch targets using the existing guarded
+drag operation; creation/settings remain available. DEBUG cleanup shows restoration
+progress and prevents repeat finish writes; bounded event tracing is opt-in only.
+
+Local checks:170 Python tests and the complete browser suite passed, including
+concurrent state reads, real browser touch split gestures at three tablet sizes,
+panel tap compatibility, rotary controls, startup timing and no-write failure paths.
+Full signed build48 validated with the retained driver. Actual iPad panel stability
+and the new visible-handle gestures still need owner confirmation; no beta-ready
+or completed physical control qualification is claimed. Candidate/debug artifacts
+are private and do not replace validated release45 in installer mirrors.
+
+The first manual spare was fully restored (all four preservation flags true).
+Subsequent owner manual parameter changes on the original unsaved tone were
+backed up privately and preserved as the baseline for a new spare. That spare
+also restored tone/location/dirty state/existing saved entries with all flags true.
+No saved owner preset was overwritten. Current manual recheck may allocate a
+fresh spare; inspect its private session ledger before any restart or recovery.
+
+Correction to the earlier hub suggestion: a normal USB-C hub cannot make the iPad
+both QC USB host and Mac USB peripheral. QC remains directly connected to iPad;
+owner gestures plus wireless readback are the current test method. Apple touch-runner
+initialization remains a separate blocker, not a reason to remove working features.
+
 ## USB qualification preserves saved connection choice — November 28, 2026
 
 Fixed a DEBUG qualification cleanup bug: it called the user-facing transport

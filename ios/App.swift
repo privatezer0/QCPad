@@ -9,6 +9,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  var web:WKWebView!;var pairing:Pairing?;var bridge:BridgeClient?;var tunerActive=false
  var qaLabel:UILabel?
  #if DEBUG
+ var qaFinishButton:UIButton?;var qaFinishing=false
  var qaDirectInfo:[String:Any]?;var qaDirectKnobs=0;var qaDirectSliders=0;var qaDirectName:UILabel?;var qaDirectGeometry:UILabel?
  var qaPresetDocumentURL:URL?
  var qaIRDocumentURL:URL?
@@ -67,11 +68,14 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   mode="bridge"
   #endif
   #if DEBUG && !QCPAD_STORE
-  if CommandLine.arguments.contains("--verify-direct-usb") || CommandLine.arguments.contains("--verify-direct-controls") {mode="usb"}
+  if ["--verify-direct-usb","--verify-direct-controls","--recover-direct-controls"].contains(where:CommandLine.arguments.contains) {mode="usb"}
   #endif
   applyIdlePolicy();view.backgroundColor = .black
   let config=WKWebViewConfiguration();config.userContentController.add(self,name:"cortex")
   #if DEBUG
+  if CommandLine.arguments.contains("--observe-panel") {
+   config.userContentController.addUserScript(WKUserScript(source:"window.CortexPanelDiagnostics=true;",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+  }
   if CommandLine.arguments.contains("--verify-local-controls") {
    let script="""
    const fixtureSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k!=="qcpad.controlView")return fixtureSetItem.call(this,k,v);};
@@ -101,7 +105,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    let value=UILabel(frame:CGRect(x:255,y:4,width:200,height:20));value.text="0/0";value.accessibilityIdentifier="qcpad-direct-confirmed";value.textColor = .white;value.backgroundColor = .black;view.addSubview(value);qaControlLabel=value
    let name=UILabel(frame:CGRect(x:460,y:4,width:170,height:20));name.accessibilityIdentifier="qcpad-direct-name";name.textColor = .white;name.backgroundColor = .black;view.addSubview(name);qaDirectName=name
    let geometry=UILabel(frame:CGRect(x:860,y:4,width:120,height:20));geometry.accessibilityIdentifier="qcpad-direct-geometry";geometry.textColor = .white;geometry.backgroundColor = .black;view.addSubview(geometry);qaDirectGeometry=geometry
-   let finish=UIButton(type:.system);finish.frame=CGRect(x:650,y:0,width:200,height:28);finish.setTitle("Finish USB test",for:.normal);finish.accessibilityIdentifier="qcpad-direct-finish";finish.addAction(UIAction{[weak self] _ in Task{@MainActor in await self?.finishDirectControls()}},for:.touchUpInside);view.addSubview(finish)
+   let finish=UIButton(type:.system);finish.frame=CGRect(x:650,y:0,width:200,height:28);finish.setTitle("Finish USB test",for:.normal);finish.accessibilityIdentifier="qcpad-direct-finish";finish.addAction(UIAction{[weak self] _ in Task{@MainActor in await self?.finishDirectControls()}},for:.touchUpInside);view.addSubview(finish);qaFinishButton=finish
   }
   if CommandLine.arguments.contains("--verify-local-controls") {
    let label=UILabel(frame:CGRect(x:12,y:4,width:240,height:20));label.text="5.000";label.accessibilityIdentifier="qcpad-local-value";label.backgroundColor = .black;label.textColor = .white;view.addSubview(label);qaControlLabel=label
@@ -146,6 +150,19 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  }
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){
   #if DEBUG
+  if CommandLine.arguments.contains("--observe-panel") {
+   Task{@MainActor [weak self] in
+    guard let self else{return}
+    let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+    try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+    for _ in 0..<2400 {
+     if let value=try? await self.web.evaluateJavaScript("({events:window.CortexUI?.panelEvents||[],selected:window.CortexUI?.selection||null,connected:!!window.CortexUI?.state.connected,panelHidden:document.getElementById('parameters').hidden})"),let data=try? JSONSerialization.data(withJSONObject:value) {
+      try? data.write(to:folder.appendingPathComponent("panel-events.json"),options:.atomic)
+     }
+     try? await Task.sleep(nanoseconds:250_000_000)
+    }
+   }
+  }
   if CommandLine.arguments.contains("--verify-direct-regression") {Task{@MainActor in await self.verifyDirectRegression()};return}
   if CommandLine.arguments.contains("--recover-direct-controls") {Task{@MainActor in await self.recoverDirectControls()};return}
   if CommandLine.arguments.contains("--verify-direct-controls") {Task{@MainActor in await self.prepareDirectControls()};return}
@@ -587,6 +604,11 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 
 #if DEBUG
 extension Controller {
+ func recordQualificationStatus(_ value:[String:Any]) {
+  let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+  try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+  if let data=try? JSONSerialization.data(withJSONObject:value){try? data.write(to:folder.appendingPathComponent("qualification-status.json"),options:.atomic)}
+ }
  // Qualification must not overwrite the owner's saved manual/automatic route.
  // The test remains on USB for its final read, without persisting a preference.
  func keepDirectQualificationRoute() async {
@@ -616,8 +638,8 @@ extension Controller {
    guard let result=try await native("qualification",["operation":"recover"]) as? [String:Any],result["toneRestored"] as? Bool==true,result["locationRestored"] as? Bool==true,result["dirtyPreserved"] as? Bool==true,result["savedPresetsPreserved"] as? Bool==true else{throw CPError("Recovery readback is incomplete.")}
    await keepDirectQualificationRoute()
    _=try await web.callAsyncJavaScript("accept(await api('state'));",arguments:[:],in:nil,contentWorld:.page)
-   qaLabel?.text="Original tone restored"
-  } catch {qaLabel?.text="Recovery stopped: \(error.localizedDescription)"}
+   qaLabel?.text="Original tone restored";recordQualificationStatus(["operation":"recover","restored":true])
+  } catch {qaLabel?.text="Recovery stopped: \(error.localizedDescription)";recordQualificationStatus(["operation":"recover","error":error.localizedDescription])}
  }
  func prepareDirectControls() async {
   do {
@@ -649,6 +671,7 @@ extension Controller {
   } catch {qaLabel?.text="USB test stopped: \(error.localizedDescription)"}
  }
  func finishDirectControls() async {
+  guard !qaFinishing else{return};qaFinishing=true;qaFinishButton?.isEnabled=false;qaLabel?.text="Restoring original tone…"
   do {
    guard let result=try await native("qualification",["operation":"finish"]) as? [String:Any],result["toneRestored"] as? Bool==true,result["locationRestored"] as? Bool==true,result["dirtyPreserved"] as? Bool==true,result["savedPresetsPreserved"] as? Bool==true else{throw CPError("Original restoration is not fully confirmed.")}
    await keepDirectQualificationRoute()

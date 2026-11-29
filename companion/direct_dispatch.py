@@ -13,7 +13,10 @@ class DirectDispatcher:
    return {'ok':True}
   if self.backend is None:self.backend=self.factory()
   if action=='state':
-   result={**self.backend.snapshot,'transport':'usb','engine':self.engine,'runtimePlatform':sys.platform,'networkRequired':False}
+   # Refresh publishes the base grid before platform metadata/history are added.
+   # Do not expose that intermediate snapshot as a different USB connection.
+   with self.backend.lock:
+    result={**self.backend.snapshot,'transport':'usb','engine':self.engine,'runtimePlatform':sys.platform,'networkRequired':False}
    if not result.get('connected') and not result.get('officialEditor') and not result.get('directEditor') and not result.get('connectionGuidance'):result['message']=self.message
   elif action=='catalog':result=self.backend.catalog
   elif action=='captures':result=self.backend.captures()
