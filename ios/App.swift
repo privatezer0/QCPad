@@ -254,7 +254,18 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   }catch{try? error.localizedDescription.write(to:folder.appendingPathComponent(file+"-error.txt"),atomically:true,encoding:.utf8)}
  }
  func verifyFilePickers() async {
-  do{guard let file=try await handle("command",["action":"presetExport"]) as? [String:Any] else{throw CPError("No export")};qaPresetDocumentURL=try makePresetDocument(file);await saveFeatureReport("preset-files-picker","return {passed:true,checks:['native preset exporter read']};")}catch{}
+  do{
+   let deadline=Date().addingTimeInterval(60)
+   var ready=false
+   while Date()<deadline {
+    if let state=try? await handle("state",[:]) as? [String:Any],state["connected"] as? Bool==true{ready=true;break}
+    try await Task.sleep(nanoseconds:200_000_000)
+   }
+   guard ready else{throw CPError("Connection did not become ready for file-picker checks.")}
+   guard let file=try await handle("command",["action":"presetExport"]) as? [String:Any] else{throw CPError("No export")}
+   qaPresetDocumentURL=try makePresetDocument(file)
+   await saveFeatureReport("preset-files-picker","return {passed:true,checks:['native preset exporter read']};")
+  }catch{recordQualificationStatus(["operation":"file-pickers","error":error.localizedDescription])}
  }
  func verifyIRFiles() async {await saveFeatureReport("ir-files","""
  const checks=[];try{
@@ -477,6 +488,16 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   defer{if action=="command"{activeCommands-=1}}
 
   switch action {
+  #if DEBUG
+  case "routeSmokeJournal":
+   guard CommandLine.arguments.contains("--verify-route-smoke") else{throw CPError("Smoke journal is available only in the armed qualification run.")}
+   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+   try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+   let path=folder.appendingPathComponent("route-library-journal.json")
+   try JSONSerialization.data(withJSONObject:body,options:.sortedKeys).write(to:path,options:.atomic)
+   try FileManager.default.setAttributes([.posixPermissions:0o600],ofItemAtPath:path.path)
+   return ["recorded":true]
+  #endif
   case "presetDependencyExport":return try await exportDependencyDocument(body)
   case "irFilePick":
    #if DEBUG
@@ -628,10 +649,11 @@ extension Controller {
    let route=routeIndex.flatMap{CommandLine.arguments.count>$0+1 ? CommandLine.arguments[$0+1]:nil} ?? "direct-usb"
    guard ["direct-usb","mac-ble","pi-ble"].contains(route) else{throw CPError("Unknown smoke route.")}
    expected["route"]=route
+   expected["library"]=CommandLine.arguments.contains("--smoke-library")
    guard let url=Bundle.main.url(forResource:"RouteSmoke",withExtension:"js") else{throw CPError("Smoke resource missing; prepare with QCPAD_UI_TESTS=1.")}
    let script=try String(contentsOf:url,encoding:.utf8)
    _=try await web.callAsyncJavaScript("window.routeSmokeExpected=expected;",arguments:["expected":expected],in:nil,contentWorld:.page)
-   await saveFeatureReport("route-smoke-"+route,script+"\nreturn await runRouteSmoke(window.routeSmokeExpected);")
+   await saveFeatureReport("route-smoke-"+route+(expected["library"] as? Bool==true ? "-library":""),script+"\nreturn await runRouteSmoke(window.routeSmokeExpected);")
    if let snapshot=try await handle("command",["action":"presetExport"]) as? [String:Any],let text=snapshot["text"] as? String {
     let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
     let path=folder.appendingPathComponent("route-smoke-"+route+"-snapshot.qcpreset")

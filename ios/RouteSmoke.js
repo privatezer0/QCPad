@@ -11,6 +11,7 @@ async function runRouteSmoke(expected){
   const until=Date.now()+60000;while(!presentation.confirmed.connected){if(Date.now()>until)throw Error('Connection did not become ready');await delay(200);}
   check(expected.restored===false&&scope(),'Exact native-captured active spare guard');connection=presentation.confirmed._connectionID;
   if(expected.route==='direct-usb')check(state.transport==='usb','Actual direct USB route');else{check(state.transport==='bridge','Actual helper editor route');const config=await api('configuration');check(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(config.host||''),'Native Bluetooth helper route (no LAN fallback)');const helper=await api('bridgeSettings',{});check(helper.kind===(expected.route==='mac-ble'?'mac':'pi'),'Expected helper host kind');}
+  if(expected.library)return await runRouteLibrarySmoke(expected,key,connection);
   baseline=key(presentation.confirmed);const initial=structuredClone(presentation.confirmed),cell=initial.rows.flatMap(r=>r.cells).find(c=>c.category==='AMP'&&c.parameters.some(p=>p.editable&&p.name==='BASS'));
   check(!!cell,'Representative amp control available');
   const send=async data=>{if(!scope())throw Error('Spare scope changed; no next edit sent');return command(data);};
@@ -40,4 +41,44 @@ async function runRouteSmoke(expected){
   $('directory-tab').click();check(!$('directory').hidden,'Directory view');$('grid-tab').click();check(!$('editor').hidden,'Grid view');same('All smoke edits restored to saved spare baseline');
   return {passed:true,stage,checks,notes,route:expected.route,transport:state.transport,scopePreserved:scope(),baselineRestored:key(presentation.confirmed)===baseline};
  }catch(e){return {passed:false,stage,checks,notes,error:String(e),scopePreserved:scope(),baselineRestored:!!baseline&&key(presentation.confirmed)===baseline,noAutomaticWriteRetry:true};}finally{setControlView(originalControlView);}
+}
+
+async function runRouteLibrarySmoke(expected,key,connection){
+ const checks=[],exports=[],owned=[],initial=structuredClone(presentation.confirmed),baseline=key(initial);
+ let stage='library planning',plan=null;
+ const check=(ok,label)=>{if(!ok)throw Error(label);checks.push(label);};
+ const listing=l=>JSON.stringify(l.entries.filter(e=>e.name).map(e=>[e.index,e.name,e.instrument]).sort((a,b)=>a[0]-b[0]));
+ const journal=async data=>api('routeSmokeJournal',{route:expected.route,source:{folder:expected.folder,position:expected.spare,name:expected.name},plan,owned,stage,...data});
+ const scope=()=>{const s=presentation.confirmed;return s.connected&&!s.writesBlocked&&s._connectionID===connection&&s.folder===expected.folder&&(s.position===expected.spare&&s.name===expected.name||owned.some(e=>e.index===s.position&&e.name===s.name));};
+ const send=async data=>{if(!scope())throw Error('Protected library scope changed; no next edit sent');stage=data.action;await journal({next:{action:data.action,index:data.index,position:data.position,destination:data.destination,name:data.name,newName:data.newName},status:'before command'});return command(data);};
+ const settleScene=async()=>{if(presentation.confirmed.scene!==initial.scene)await send({action:'scene',scene:initial.scene});};
+ const home=async()=>{await send({action:'recall',folder:expected.folder,position:expected.spare,discard:true});await settleScene();check(key(presentation.confirmed)===baseline,'Saved source recalled unchanged');};
+ try{
+  const before=await send({action:'libraryBrowse',folder:expected.folder}),free=before.entries.filter(e=>!e.name).map(e=>e.index).slice(-3);
+  check(free.length===3,'Three verified empty disposable slots');
+  const prefix='QC smoke '+Date.now().toString(36),copy=prefix+' copy',imported=prefix+' file';
+  check(!before.entries.some(e=>e.name?.startsWith(prefix)),'Unique disposable names');
+  plan={folder:expected.folder,slots:free,names:[copy,imported],before:before.entries};await journal({status:'plan persisted before first write'});
+  const file=await send({action:'presetExport'}),bytes=new TextEncoder().encode(file.text),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const begin=await send({action:'presetFileBegin',bytes:bytes.length,sha256:hash}),encoded=encodedUTF8(file.text);
+  for(let offset=0;offset<encoded.length;offset+=24576)await send({action:'presetFileChunk',token:begin.token,offset,data:encoded.slice(offset,offset+24576)});
+  const preview=await send({action:'presetFilePreview',token:begin.token});check(preview.blocks>0,'Exported document staged and previewed');
+  owned.push({index:free[0],name:imported});await send({action:'presetFileImport',token:begin.token,folder:expected.folder,position:free[0],name:imported,discard:true});
+  await settleScene();check(presentation.confirmed.name===imported&&key(presentation.confirmed)===baseline,'Import opens empty slot with tone intact');exports.push({kind:'import',text:(await send({action:'presetExport'})).text});await home();
+  owned.push({index:free[1],name:copy});await send({action:'libraryCopy',folder:expected.folder,index:expected.spare,name:expected.name,destination:free[1],copyName:copy,discard:true});
+  await settleScene();check(presentation.confirmed.name===copy&&key(presentation.confirmed)===baseline,'Saved copy opens with tone intact');exports.push({kind:'copy',text:(await send({action:'presetExport'})).text});
+  const cell=presentation.confirmed.rows.flatMap(r=>r.cells).find(b=>b.category==='AMP'&&b.parameters.some(p=>p.editable&&p.name==='BASS')),p=cell?.parameters.find(p=>p.editable&&p.name==='BASS');check(!!p,'Disposable save control available');
+  await send({action:'parameter',row:cell.row,col:cell.col,index:p.index,value:p.real>(p.maximum+p.minimum)/2?p.real-(p.maximum-p.minimum)*.05:p.real+(p.maximum-p.minimum)*.05});const edited=key(presentation.confirmed);check(edited!==baseline,'Disposable copy edited');await send({action:'save',overwrite:true});await home();await send({action:'recall',folder:expected.folder,position:free[1],discard:true});await settleScene();check(key(presentation.confirmed)===edited,'Saved copy edit survives recall');await home();
+  const renamed=copy+' r';await send({action:'libraryRename',folder:expected.folder,index:free[1],name:copy,newName:renamed});owned[1].name=renamed;
+  await send({action:'libraryMove',folder:expected.folder,index:free[1],name:renamed,destination:free[2]});owned[1].index=free[2];
+  const moved=await send({action:'libraryBrowse',folder:expected.folder});check(moved.entries.some(e=>e.index===free[2]&&e.name===renamed)&&!moved.entries.find(e=>e.index===free[1])?.name,'Rename and move confirmed in exact slots');
+  for(const favorite of [true,false])await send({action:'libraryFavorite',folder:expected.folder,index:free[0],name:imported,favorite});check(true,'Disposable favorite enabled and removed');
+  const items=owned.map(e=>({index:e.index,name:e.name,newName:e.name+' b'})),batch=await send({action:'libraryBatchPreview',kind:'rename',folder:expected.folder,items});
+  for(let step=0;step<items.length;step++){await send({action:'libraryBatchStep',token:batch.token,step});owned[step].name=items[step].newName;}
+  const renamedBatch=await send({action:'libraryBatchState',token:batch.token});check(renamedBatch.phase==='complete'&&renamedBatch.completed===2,'Bulk rename confirms both disposable presets');
+  const cleanup=await send({action:'libraryBatchPreview',kind:'delete',folder:expected.folder,items:owned.map(e=>({...e}))});
+  for(let step=0;step<owned.length;step++)await send({action:'libraryBatchStep',token:cleanup.token,step});
+  const after=await send({action:'libraryBrowse',folder:expected.folder});check(listing(after)===listing(before),'Full occupied listing restored after disposable deletes');check(scope()&&key(presentation.confirmed)===baseline,'Original protected spare remains unchanged');
+  await journal({status:'complete',cleanupConfirmed:true});return {passed:true,route:expected.route,stage,checks,exports,baselineRestored:true,listingRestored:true};
+ }catch(error){await journal({status:'stopped',error:String(error),noAutomaticWriteRetry:true}).catch(()=>{});return {passed:false,route:expected.route,stage,checks,exports,error:String(error),plan,owned,baselineRestored:key(presentation.confirmed)===baseline,noAutomaticWriteRetry:true};}
 }
