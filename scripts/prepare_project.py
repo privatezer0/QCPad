@@ -24,7 +24,8 @@ nb=bf('nativebuild',native);bl=bf('blebuild',ble);eb=bf('enginebuild',engine);pf
 if store:
  cp=obj('store-no-embed','isa=PBXCopyFilesBuildPhase;buildActionMask=2147483647;dstPath="";dstSubfolderSpec=10;files=();name="No experimental driver in App Store builds";runOnlyForDeploymentPostprocessing=0;')
 sp=obj('sources',f'isa=PBXSourcesBuildPhase;buildActionMask=2147483647;files=({sb},{bb},{nb},{bl},);runOnlyForDeploymentPostprocessing=0;')
-rp=obj('resources',f'isa=PBXResourcesBuildPhase;buildActionMask=2147483647;files=({wb},{pb},{ab},{st}{','+eb if not store else ''},);runOnlyForDeploymentPostprocessing=0;')
+smoke=ref('ios/RouteSmoke.js','sourcecode.javascript');smokebuild=bf('smokebuild',smoke) if os.environ.get('QCPAD_UI_TESTS')=='1' and not store else ''
+rp=obj('resources',f'isa=PBXResourcesBuildPhase;buildActionMask=2147483647;files=({wb},{pb},{ab},{st}{','+eb if not store else ''}{','+smokebuild if smokebuild else ''},);runOnlyForDeploymentPostprocessing=0;')
 fp=obj('frameworks',f'isa=PBXFrameworksBuildPhase;buildActionMask=2147483647;files=({pf+',' if not store else ''});runOnlyForDeploymentPostprocessing=0;')
 pp=obj('runtime','isa=PBXShellScriptBuildPhase;buildActionMask=2147483647;files=();inputPaths=();outputPaths=();name="Embed protocol runtime and USB driver";runOnlyForDeploymentPostprocessing=0;shellPath=/bin/bash;shellScript='+json.dumps('bash "$PROJECT_DIR/scripts/embed_native_python.sh"')+';alwaysOutOfDate=1;')
 if store:
@@ -38,7 +39,7 @@ for config in ['Debug','Release']:
 cl=obj('configlist',f'isa = XCConfigurationList; buildConfigurations = ({",".join(configs)},); defaultConfigurationName = Release; defaultConfigurationIsVisible = 0;')
 product=obj('product','isa = PBXFileReference; explicitFileType = wrapper.application; path = CortexPad.app; sourceTree = BUILT_PRODUCTS_DIR;')
 target=obj('target',f'isa = PBXNativeTarget; name = CortexPad; productName = CortexPad; productReference = {product}; productType = "com.apple.product-type.application"; buildConfigurationList = {cl}; buildPhases = ({sp},{fp},{rp},{pp},{cp},); buildRules = (); dependencies = ();')
-group=obj('group',f'isa = PBXGroup; children = ({src},{bridge},{ble},{native},{engine},{python},{web},{privacy},{assets},{settingsBundle},{product},); sourceTree = "<group>";')
+group=obj('group',f'isa = PBXGroup; children = ({src},{bridge},{ble},{native},{engine},{python},{web},{privacy},{assets},{settingsBundle},{smoke},{product},); sourceTree = "<group>";')
 project=obj('project',f'isa = PBXProject; attributes = {{LastUpgradeCheck = 2600;}}; buildConfigurationList = {cl}; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en,Base,); mainGroup = {group}; projectDirPath = ""; projectRoot = ""; targets = ({target},);')
 p=root/('QCPadStore.xcodeproj' if store else 'CortexPad.xcodeproj');p.mkdir(exist_ok=True);(p/'project.pbxproj').write_text('// !$*UTF8*$!\n{archiveVersion = 1; classes = {}; objectVersion = 56; objects = {'+''.join(f'{i} = {{{v}}};\n' for i,v in objects.items())+f'}}; rootObject = {project};}}')
 s=p/'xcshareddata/xcschemes';s.mkdir(parents=True,exist_ok=True)

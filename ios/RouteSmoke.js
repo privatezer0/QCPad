@@ -1,0 +1,43 @@
+// Loaded only by the explicitly armed DEBUG iOS smoke harness, never by index.html.
+async function runRouteSmoke(expected){
+ let connection=null;
+ const checks=[],notes=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
+ const check=(ok,label)=>{if(!ok)throw Error(label);checks.push(label);};
+ const scope=()=>{const s=presentation.confirmed;return s.connected&&!s.writesBlocked&&(!connection||s._connectionID===connection)&&s.folder===expected.folder&&s.position===expected.spare&&s.name===expected.name;};
+ const key=s=>JSON.stringify({scene:s.scene,tempo:s.tempo,names:s.sceneNames,colors:s.sceneColors,stomps:s.stomps,rows:s.rows.map(r=>({row:r.row,input:r.input,output:r.output,branch:r.branch,controls:Object.fromEntries(Object.entries(r.controls||{}).map(([k,c])=>[k,(c.parameters||[]).map(p=>({index:p.index,wire:p.wire}))])),cells:r.cells.map(b=>({row:b.row,col:b.col,id:b.id,bypassed:b.bypassed,scenes:b.bypassFollowsScenes,expression:b.expressionBypass,parameters:b.parameters.map(p=>({index:p.index,wire:p.wire,sceneMode:p.sceneMode,expression:p.expression,minimum:p.expressionMinimum,maximum:p.expressionMaximum}))}))}))});
+ const originalControlView=controlView;
+ let baseline,stage='connect';
+ try{
+  const until=Date.now()+60000;while(!presentation.confirmed.connected){if(Date.now()>until)throw Error('Connection did not become ready');await delay(200);}
+  check(expected.restored===false&&scope(),'Exact native-captured active spare guard');connection=presentation.confirmed._connectionID;
+  if(expected.route==='direct-usb')check(state.transport==='usb','Actual direct USB route');else{check(state.transport==='bridge','Actual helper editor route');const config=await api('configuration');check(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(config.host||''),'Native Bluetooth helper route (no LAN fallback)');const helper=await api('bridgeSettings',{});check(helper.kind===(expected.route==='mac-ble'?'mac':'pi'),'Expected helper host kind');}
+  baseline=key(presentation.confirmed);const initial=structuredClone(presentation.confirmed),cell=initial.rows.flatMap(r=>r.cells).find(c=>c.category==='AMP'&&c.parameters.some(p=>p.editable&&p.name==='BASS'));
+  check(!!cell,'Representative amp control available');
+  const send=async data=>{if(!scope())throw Error('Spare scope changed; no next edit sent');return command(data);};
+  const same=label=>check(key(presentation.confirmed)===baseline,label);
+  const roundtrip=async(label,data)=>{stage=label;await send(data);const changed=key(presentation.confirmed);check(changed!==baseline,label+' native change');await send({action:'undo'});same(label+' undo');await send({action:'redo'});check(key(presentation.confirmed)===changed,label+' redo');await send({action:'undo'});same(label+' restored');};
+  const p=cell.parameters.find(p=>p.editable&&p.name==='BASS');await roundtrip('Amp parameter',{action:'parameter',row:cell.row,col:cell.col,index:p.index,value:p.real>(p.maximum+p.minimum)/2?p.real-(p.maximum-p.minimum)*.05:p.real+(p.maximum-p.minimum)*.05});
+  await roundtrip('Block bypass',{action:'bypass',row:cell.row,col:cell.col,bypassed:!cell.bypassed});
+  const other=initial.rows.flatMap(r=>r.cells).find(b=>b.row===cell.row&&b.col!==cell.col&&![27000,27002].includes(b.id));check(!!other,'Occupied move destination available');await roundtrip('Occupied block move',{action:'move',row:cell.row,col:cell.col,toRow:other.row,toCol:other.col});
+  const lane=initial.rows.find(r=>r.row%2===0&&r.branch?.split<0&&!initial.rows.find(b=>b.row===r.row+1)?.cells.length&&!initial.rows.find(b=>b.row===r.row+1)?.input);
+  if(lane){await roundtrip('Parallel branch',{action:'split',row:lane.row,split:2,mix:4});}
+  await roundtrip('Scene label',{action:'sceneLabel',scene:initial.scene,name:'Smoke scene'});
+  if(!p.expression&&!p.sceneMode){await roundtrip('Scene assignment',{action:'sceneMode',row:cell.row,col:cell.col,index:p.index,enabled:true});await roundtrip('Expression assignment',{action:'expression',row:cell.row,col:cell.col,index:p.index,pedal:2,minimum:.2,maximum:.8});}
+  stage='clipboard';const clip=await send({action:'copyBlock',row:cell.row,col:cell.col});check(!!clip.token,'Native block clipboard token');
+  const empty=initial.rows.flatMap(r=>Array.from({length:8},(_,col)=>({row:r.row,col}))).find(c=>!initial.rows.flatMap(r=>r.cells).some(b=>b.row===c.row&&b.col===c.col));
+  if(empty)await roundtrip('Paste into empty cell',{action:'pasteBlock',...empty,token:clip.token});
+  stage='scenes';await send({action:'scene',scene:(initial.scene+1)%8});check(presentation.confirmed.scene===(initial.scene+1)%8,'Scene selection');await send({action:'scene',scene:initial.scene});same('Original scene restored');
+  stage='performance';
+  if(Number.isInteger(initial.mode)){for(const mode of [0,1,2]){await send({action:'mode',mode});check(presentation.confirmed.mode===mode,'Performance mode '+mode);}await send({action:'mode',mode:initial.mode});check(presentation.confirmed.mode===initial.mode,'Original performance mode restored');}else notes.push('Initial performance mode unavailable; no guessed mode write.');
+  for(const [action,field] of [['gigView','gigView'],['tuner','tuner']]){if(typeof initial[field]==='boolean'&&!initial[field]){await send({action,shown:true});check(presentation.confirmed[field]===true,action+' opened');await send({action,shown:false});check(presentation.confirmed[field]===false,action+' closed');}else notes.push(action+' initial state not safe to toggle; inspection only.');}
+  same('Performance views preserve complete visible tone');
+  stage='read surfaces';for(const action of ['performanceInfo','globalEQ','physicalIO','looperState','twoTrackState','irLibrary','captureFolders','calibrationState']){await send({action});same(action+' read preserves tone');}
+  notes.push('Calibration and existing loop audio inspected only; no calibration, recording, Punch or audio-buffer clearing.');
+  stage='preset export';const exported=await send({action:'presetExport'}),document=JSON.parse(exported.text);check(typeof document.payload==='string'&&document.sha256?.length===64,'Native preset document export');check(typeof exported.dependencyText==='string'&&exported.dependencyText.length>0,'Dependency text note');same('Export preserves tone');
+  stage='library read';const lib=await send({action:'libraryBrowse',folder:initial.folder});check(lib.entries.some(e=>e.index===expected.spare&&e.name===expected.name),'Exact spare in native librarian');
+  stage='UI surfaces';selectCell(cell.row,cell.col);await chain;check(!$('parameters').hidden,'Control panel presented');setControlView('knobs');check($('parameters').dataset.controlView==='knobs','Knob view presented');setControlView('sliders');check($('parameters').dataset.controlView==='sliders','Slider view presented');
+  await openGlobalEQ();check($('text-dialog').open,'Global EQ window');$('text-dialog').close();await openPhysicalIO();check($('text-dialog').open,'Physical I/O window');$('text-dialog').close();await openMetronome();check($('text-dialog').open,'Metronome window');$('text-dialog').close();await openLibrarian(initial.folder);check($('text-dialog').open,'Librarian window');$('text-dialog').close();
+  $('directory-tab').click();check(!$('directory').hidden,'Directory view');$('grid-tab').click();check(!$('editor').hidden,'Grid view');same('All smoke edits restored to saved spare baseline');
+  return {passed:true,stage,checks,notes,route:expected.route,transport:state.transport,scopePreserved:scope(),baselineRestored:key(presentation.confirmed)===baseline};
+ }catch(e){return {passed:false,stage,checks,notes,error:String(e),scopePreserved:scope(),baselineRestored:!!baseline&&key(presentation.confirmed)===baseline,noAutomaticWriteRetry:true};}finally{setControlView(originalControlView);}
+}

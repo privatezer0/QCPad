@@ -164,6 +164,10 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
     }
    }
   }
+  if CommandLine.arguments.contains("--verify-route-smoke") {Task{@MainActor in
+   if CommandLine.arguments.contains("--verify-direct-controls"){await self.prepareDirectControls()}
+   await self.verifyRouteSmoke()
+  };return}
   if CommandLine.arguments.contains("--verify-direct-regression") {Task{@MainActor in await self.verifyDirectRegression()};return}
   if CommandLine.arguments.contains("--recover-direct-controls") {Task{@MainActor in await self.recoverDirectControls()};return}
   if CommandLine.arguments.contains("--verify-direct-controls") {Task{@MainActor in await self.prepareDirectControls()};return}
@@ -613,6 +617,29 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 
 #if DEBUG
 extension Controller {
+ func verifyRouteSmoke() async {
+  do {
+   let file=FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("QCPad/Live Backups/direct-controls-session.json")
+   guard var expected=try JSONSerialization.jsonObject(with:Data(contentsOf:file)) as? [String:Any],expected["restored"] as? Bool==false else{throw CPError("A native-captured active spare is required.")}
+   let original=file.deletingLastPathComponent().appendingPathComponent("direct-controls-original.preset")
+   let bytes=try Data(contentsOf:original)
+   guard bytes.count>0,bytes.count<=512*1024,SHA256.hash(data:bytes).map({String(format:"%02x",$0)}).joined()==expected["originalSHA256"] as? String else{throw CPError("Original native backup checksum differs; no smoke edit sent.")}
+   let routeIndex=CommandLine.arguments.firstIndex(of:"--smoke-route")
+   let route=routeIndex.flatMap{CommandLine.arguments.count>$0+1 ? CommandLine.arguments[$0+1]:nil} ?? "direct-usb"
+   guard ["direct-usb","mac-ble","pi-ble"].contains(route) else{throw CPError("Unknown smoke route.")}
+   expected["route"]=route
+   guard let url=Bundle.main.url(forResource:"RouteSmoke",withExtension:"js") else{throw CPError("Smoke resource missing; prepare with QCPAD_UI_TESTS=1.")}
+   let script=try String(contentsOf:url,encoding:.utf8)
+   _=try await web.callAsyncJavaScript("window.routeSmokeExpected=expected;",arguments:["expected":expected],in:nil,contentWorld:.page)
+   await saveFeatureReport("route-smoke-"+route,script+"\nreturn await runRouteSmoke(window.routeSmokeExpected);")
+   if let snapshot=try await handle("command",["action":"presetExport"]) as? [String:Any],let text=snapshot["text"] as? String {
+    let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+    let path=folder.appendingPathComponent("route-smoke-"+route+"-snapshot.qcpreset")
+    try text.write(to:path,atomically:true,encoding:.utf8);try FileManager.default.setAttributes([.posixPermissions:0o600],ofItemAtPath:path.path)
+   }
+
+  }catch{recordQualificationStatus(["operation":"route-smoke","error":error.localizedDescription])}
+ }
  func recordQualificationStatus(_ value:[String:Any]) {
   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
   try? FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
