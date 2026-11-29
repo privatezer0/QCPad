@@ -40,3 +40,22 @@ Cortex Control takeover/OK reconnect remains deferred at the owner's request.
 It requires moving the pedal to the Mac for that later test. The iPad cannot
 inspect processes on a separate Mac. Current public installers and submitted
 TestFlight builds were not replaced with this unqualified development build.
+
+## Driver enablement follow-up
+
+The owner enabled the driver in Settings. A fresh actual read still reports no
+editor connection or QCPad driver service. Added a bounded read-only USB subtree
+diagnostic: the Quad Cortex HID interface currently has Apple's built-in
+AppleUserUSBHostHIDDevice attached, with no QCPad service below it. The matching
+QCPad driver process is absent. A bounded private live system-log collection had
+no QCPad driver-start entries. This narrows the blocker to driver attachment; it
+does not establish why matching failed. A fresh physical unplug/reconnect after
+enablement has been requested and is pending. Do not claim the driver is fixed
+or parameter writes tested.
+
+The same complete development build remains installed, with the same driver
+binary and all existing web/native features retained. Only diagnostic code was
+added. Its signing, scoped driver identity, provisioning and bundle placement
+validate. A timestamp prevents mistaking an old report for a fresh check. No
+preset, parameter, library, studio audio, helper or network writes occurred.
+Distribution-only builds must not replace this full owner installation.

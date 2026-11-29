@@ -43,3 +43,12 @@ all original tone/write guards and source credits. No direct QC Wi-Fi editor exi
 ## Owner-authorized feature completion — 2026-11-27
 
 Implement the non-cloud parity backlog, starting with editing foundations, scene/expression, routing and Global EQ; test on newly verified spare presets, install on the owner's iPad and push source/tests/docs. Cloud/Cortex Cloud/account services are excluded by explicit owner instruction. The owner requests unattended work and screen-awake behavior; keep foreground idle prevention enabled. Physical steps may be requested through the separately authorized private text channel when necessary, without putting contact details in this public repo. Preserve existing saved presets and unrelated studio settings; snapshot/restore global controls when qualifying them. Deliver tested increments and keep the remaining backlog explicit.
+
+## Preserve the tested full build — owner instruction, 2026-11-28
+
+Continue from the complete working feature set when making fixes. Do not replace
+the owner's full USB-capable installation with a reduced bridge-only build during
+TestFlight work. Keep existing features and presets intact; explicitly distinguish
+distribution limitations from the owner's installed app. Direct iPad USB is the
+current test priority; establish a real read-only connection before spare-preset
+parameter tests. Local fixtures alone do not qualify pedal editing.

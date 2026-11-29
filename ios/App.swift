@@ -517,7 +517,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 extension Controller {
  func verifyDirectUSB() async {
   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
-  var report:[String:Any]=["appBuild":Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") ?? "", "selectedTransport":mode,"idleTimerDisabled":UIApplication.shared.isIdleTimerDisabled]
+  var report:[String:Any]=["capturedAt":ISO8601DateFormatter().string(from:Date()),"appBuild":Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") ?? "", "selectedTransport":mode,"idleTimerDisabled":UIApplication.shared.isIdleTimerDisabled]
   #if QCPAD_STORE
   report["error"]="This bridge-only build cannot qualify direct USB."
   #else
