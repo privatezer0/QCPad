@@ -329,3 +329,20 @@ Scene lets a parameter hold a different value in each scene. EXP assigns an
 expression pedal and minimum/maximum sweep; Scene and EXP are mutually exclusive
 for a parameter. The separate Scenes bypass button controls whether scene changes
 affect that block's on/off state.
+
+### Check sounds before importing a preset
+
+QCPad checks whether the connected pedal has the Captures and IRs used by the
+preset, including other scenes. Missing sounds are listed with their block
+locations. **Could not check** means QCPad could not read part of the pedal's
+sound library; it does not mean the sound is definitely missing.
+
+Choose **Cancel import** to add the sounds first. After adding them, use **Check
+sounds again**. To continue without them, tick the acknowledgement and choose
+**Import anyway**. Those blocks may be silent or sound different until you open
+them, choose the matching sounds and save. An imported preset never replaces an
+existing saved preset: you must choose an empty slot.
+
+Keep the exported **Sounds needed.txt** list with the preset. The list explains
+how to get the matching Captures and original IR WAV files onto another pedal;
+it does not include the sound files themselves.

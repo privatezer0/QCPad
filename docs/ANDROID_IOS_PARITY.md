@@ -79,3 +79,12 @@ editors and interrupted/unconfirmed edits remain manual review/OK with no replay
 iOS54 actual Mac-unavailable→Pi recovery passed with exact native spare readback.
 Android native policy and actual hardware recovery are still pending; do not infer
 that updating the shared page implements the Android host behavior.
+
+## Import sound check — build56 source
+
+Shared UI and engine now list missing/unchecked Capture and IR sounds before
+import, require explicit Import anyway consent, and recheck before the write.
+Android native fallback sound-list filenames are prepared but no Android rebuild
+or installed-device qualification is claimed. Keep this in the next Android pass.
+Mac missing-sound-check build/install is **deferred by the owner** until requested;
+shared source is present, but do not start the Mac release/test work yet.

@@ -23,3 +23,15 @@ Dependency notes accompany preset exports and are embedded in the preset envelop
 The Pi helper was not restarted during owner practice. iPad remains on build33;
 TestFlight archive34 is ready, but upload is blocked pending the App Store Connect
 app record and web sign-in. No beta submission or approval is claimed.
+
+## Owner iPad build56 — sound list and import warning
+
+Full0.13.3(56), driver10 retained, installed and launched normally. The new sound
+list explains preset contents and how to add matching Captures/IR WAVs to another
+pedal. Import lists missing/unchecked sounds, supports Cancel or acknowledged
+Import anyway, and rechecks at the write boundary. Actual read-only iPad/Pi warning
+and cancellation passed; current tone preserved. See IOS_SMOKE_2026-11-29.md for
+qualification scope. Both owner installer mirrors have the same development IPA:
+SHA256 `d794e8c87ee299509890a61754e469484ccc660bee1cbb22ae440e0dc993d53f`.
+This does not change Apple distribution approval, TestFlight or installed Mac/
+Android qualification. Owner explicitly deferred the Mac sound-check release.

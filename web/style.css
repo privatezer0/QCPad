@@ -185,3 +185,12 @@ footer{height:23px;flex:0 0 23px;font-size:10px}
 
 .split-menu-hint{margin:0;padding:0 12px 8px;color:#aab1bb;font-size:12px}
 #editor-reconnect{border:2px solid var(--green);min-height:44px;font-weight:600}
+
+/* Sound checks stay readable within the tablet import sheet. */
+#text-dialog:has(.preset-import){width:min(760px,94vw)}
+.preset-import{min-width:0;gap:8px}
+.preset-import p{margin:0}
+.preset-import .import-sound-list{margin:0;padding-left:20px;max-height:24dvh;overflow:auto;overflow-wrap:anywhere}
+.preset-import .sound-acknowledgement{display:flex;align-items:flex-start;gap:10px}
+.preset-import .sound-acknowledgement input{width:22px;height:22px;flex:0 0 auto;margin:0}
+.preset-import .import-actions{display:flex;flex-wrap:wrap;gap:8px}

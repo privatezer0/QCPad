@@ -691,6 +691,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 extension Controller {
  func verifyDependencyNote() async {
   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+  var checkStep="connect"
   do{
    let ledgerURL=FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("QCPad/Live Backups/direct-controls-session.json")
    guard let ledger=try JSONSerialization.jsonObject(with:Data(contentsOf:ledgerURL)) as? [String:Any],ledger["restored"] as? Bool==true,let scope=ledger["scope"] as? [String:Any] else{throw CPError("Original tone must be restored before this read-only check.")}
@@ -704,6 +705,7 @@ extension Controller {
     let device=await bridge.deviceIdentity,device==ledger["device"] as? String,
     let host=pairing?.host,UUID(uuidString:host) != nil else{throw CPError("Connect the original Quad Cortex through Pi Bluetooth before this check.")}
    guard let status=try await handle("bridgeSettings",[:]) as? [String:Any],status["kind"] as? String=="pi" else{throw CPError("Pi helper required.")}
+   checkStep="export"
    guard let file=try await handle("command",["action":"presetExport"]) as? [String:Any],let text=file["text"] as? String,
     let note=file["dependencyText"] as? String,!note.isEmpty,let name=file["dependencyFilename"] as? String,name.hasSuffix(".txt"),
     let document=try JSONSerialization.jsonObject(with:Data(text.utf8)) as? [String:Any],document["dependencyNote"] as? String==note else{throw CPError("Pi did not return the embedded note and matching text sidecar.")}
@@ -720,16 +722,38 @@ extension Controller {
    let created=((try? FileManager.default.contentsOfDirectory(at:FileManager.default.temporaryDirectory,includingPropertiesForKeys:nil)) ?? []).filter{!oldTemporary.contains($0)&&$0.lastPathComponent.hasPrefix("QCPad Export ")}
    let exportedNotes=created.flatMap{(try? FileManager.default.contentsOfDirectory(at:$0,includingPropertiesForKeys:nil)) ?? []}
    guard shown,exportedNotes.contains(where:{(try? Data(contentsOf:$0))==Data(note.utf8)}) else{throw CPError("Files export did not prepare the accompanying text note.")}
+   // Read-only import preflight: deliberately absent synthetic sounds; never import.
+   checkStep="sample"
+   let samplePayload="EiBRQ1BhZCBzb3VuZCBjaGVjayAtIG5vdCBpbXBvcnRlZFquAQgAEAAqZgiwbRJfKlsaWTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBRQ1BhZCBhYnNlbnQgdGVzdCBjYXB0dXJlMAUoACo+CMniARIaKhYaFFFDUGFkLWFic2VudC10ZXN0LUlSMAISGioWGhRRQ1BhZCBhYnNlbnQgdGVzdCBJUjAWKAFwAA=="
+   guard let sampleRaw=Data(base64Encoded:samplePayload) else{throw CPError("Sound check fixture is invalid.")}
+   let sample:[String:Any] = ["format":"QCPadPreset","version":1,"firmware":document["firmware"] ?? "","name":"QCPad sound check - not imported","payload":samplePayload,"sha256":SHA256.hash(data:sampleRaw).map{String(format:"%02x",$0)}.joined()]
+   let sampleContext:[String:Any] = ["connection":before["_connectionID"] ?? "","folder":before["folder"] ?? "","position":before["position"] ?? 0,"scene":before["scene"] ?? 0]
+   let sampleData=try JSONSerialization.data(withJSONObject:sample)
+   checkStep="begin"
+   guard let begin=try await handle("command",["action":"presetFileBegin","context":sampleContext,"bytes":sampleData.count,"sha256":SHA256.hash(data:sampleData).map{String(format:"%02x",$0)}.joined()]) as? [String:Any],let token=begin["token"] as? String else{throw CPError("Sound check staging failed.")}
+   checkStep="chunk"
+   _ = try await handle("command",["action":"presetFileChunk","context":sampleContext,"token":token,"offset":0,"data":sampleData.base64EncodedString()])
+   checkStep="preview"
+   guard let preview=try await handle("command",["action":"presetFilePreview","context":sampleContext,"token":token]) as? [String:Any],let sounds=preview["sounds"] as? [[String:Any]],sounds.count==2,sounds.allSatisfy({$0["status"] as? String != "found"}) else{throw CPError("Absent sounds were not clearly identified before import.")}
+   _ = try await web.callAsyncJavaScript("document.getElementById('text-dialog').close();return true;",arguments:[:],in:nil,contentWorld:.page)
+   try await Task.sleep(nanoseconds:200_000_000)
+   checkStep="warning-ui"
+   let preflightUI=try await web.callAsyncJavaScript("presetFileToken=preview.token;await presetFilePreview(preview);const box=document.querySelector('.preset-import');const go=[...box.querySelectorAll('button')].find(b=>b.textContent==='Import anyway');return !!go&&go.disabled&&box.querySelectorAll('.import-sound-list li').length===2&&!![...box.querySelectorAll('button')].find(b=>b.textContent==='Cancel import');",arguments:["preview":preview],in:nil,contentWorld:.page) as? Bool
+   guard preflightUI==true else{throw CPError("Import sound warning and explicit choices did not render.")}
+   checkStep="cancel"
+   _ = try await handle("command",["action":"presetFileCancel","context":sampleContext,"token":token])
+   _ = try await web.callAsyncJavaScript("presetFileToken=null;document.getElementById('text-dialog').close();return true;",arguments:[:],in:nil,contentWorld:.page)
+   checkStep="preservation"
    guard let afterFile=try await handle("command",["action":"presetExport"]) as? [String:Any],let afterText=afterFile["text"] as? String,
     let afterDocument=try JSONSerialization.jsonObject(with:Data(afterText.utf8)) as? [String:Any],document["payload"] as? String==afterDocument["payload"] as? String,
     let after=try await handle("state",[:]) as? [String:Any],before["folder"] as? String==after["folder"] as? String,before["position"] as? Int==after["position"] as? Int,before["scene"] as? Int==after["scene"] as? Int,before["dirty"] as? Bool==after["dirty"] as? Bool else{throw CPError("Read-only export preservation check failed.")}
    try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
    try text.write(to:folder.appendingPathComponent("dependency-note-snapshot.qcpreset"),atomically:true,encoding:.utf8)
    try note.write(to:folder.appendingPathComponent("dependency-note-sidecar.txt"),atomically:true,encoding:.utf8)
-   let report:[String:Any]=["passed":true,"capturedAt":ISO8601DateFormatter().string(from:Date()),"build":Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") ?? "","route":"pi-bluetooth-usb","embeddedNoteMatchesSidecar":true,"uiNoteRendered":true,"nativeFilesMatch":true,"filesPickerWithNotePrepared":true,"pickerCancelled":true,"nativeToneUnchanged":true,"locationSceneDirtyUnchanged":true,"editorWrites":0,"noteBytes":note.utf8.count]
+   let report:[String:Any]=["passed":true,"capturedAt":ISO8601DateFormatter().string(from:Date()),"build":Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") ?? "","route":"pi-bluetooth-usb","embeddedNoteMatchesSidecar":true,"uiNoteRendered":true,"nativeFilesMatch":true,"filesPickerWithNotePrepared":true,"pickerCancelled":true,"nativeToneUnchanged":true,"locationSceneDirtyUnchanged":true,"editorWrites":0,"noteBytes":note.utf8.count,"importSoundPreflight":true,"missingSoundWarningRendered":true,"importCancelled":true]
    try JSONSerialization.data(withJSONObject:report).write(to:folder.appendingPathComponent("dependency-note-check.json"),options:.atomic)
    for n in ["dependency-note-snapshot.qcpreset","dependency-note-sidecar.txt","dependency-note-check.json"]{try FileManager.default.setAttributes([.posixPermissions:0o600],ofItemAtPath:folder.appendingPathComponent(n).path)}
-  }catch{recordQualificationStatus(["operation":"dependency-note","error":error.localizedDescription])}
+  }catch{recordQualificationStatus(["operation":"dependency-note","step":checkStep,"capturedAt":ISO8601DateFormatter().string(from:Date()),"error":error.localizedDescription])}
  }
  func verifyAutoHelperRecovery() async {
   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
@@ -903,8 +927,8 @@ extension Controller:UIDocumentPickerDelegate {
   return ["filename":url.lastPathComponent,"text":text,"bytes":data.count,"sha256":SHA256.hash(data:data).map{String(format:"%02x",$0)}.joined()]
  }
  func makeDependencyDocument(_ body:[String:Any])throws->URL{
-  guard let text=body["text"] as? String,let data=text.data(using:.utf8),data.count<=128*1024 else{throw CPError("Invalid dependency note.")}
-  let supplied=body["filename"] as? String ?? "Preset - Dependencies.txt",invalid=CharacterSet.controlCharacters.union(CharacterSet(charactersIn:"/\\:"));let name=String(supplied.components(separatedBy:invalid).joined(separator:"_").prefix(100))
+  guard let text=body["text"] as? String,let data=text.data(using:.utf8),data.count<=128*1024 else{throw CPError("The sound list could not be saved.")}
+  let supplied=body["filename"] as? String ?? "Preset - Sounds needed.txt",invalid=CharacterSet.controlCharacters.union(CharacterSet(charactersIn:"/\\:"));let name=String(supplied.components(separatedBy:invalid).joined(separator:"_").prefix(100))
   let directory=FileManager.default.temporaryDirectory.appendingPathComponent("QCPad Export "+UUID().uuidString);try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true);let url=directory.appendingPathComponent(name.hasSuffix(".txt") ? name:name+".txt");try data.write(to:url,options:.atomic);return url
  }
  func makePresetDocument(_ body:[String:Any])throws->URL{
@@ -941,9 +965,9 @@ extension Controller:UIDocumentPickerDelegate {
   return try await withCheckedThrowingContinuation{continuation in
    documentCompletion=continuation;documentKind="export"
    if body["share"] as? Bool==true{
-    let extra=try? (body["dependencyText"] as? String).map{try makeDependencyDocument(["filename":body["dependencyFilename"] ?? "Dependencies.txt","text":$0])};let urls=[url]+(extra.map{[$0]} ?? []);let activity=UIActivityViewController(activityItems:urls,applicationActivities:nil);activity.popoverPresentationController?.sourceView=view;activity.popoverPresentationController?.sourceRect=CGRect(x:view.bounds.midX,y:view.bounds.midY,width:1,height:1)
+    let extra=try? (body["dependencyText"] as? String).map{try makeDependencyDocument(["filename":body["dependencyFilename"] ?? "Sounds needed.txt","text":$0])};let urls=[url]+(extra.map{[$0]} ?? []);let activity=UIActivityViewController(activityItems:urls,applicationActivities:nil);activity.popoverPresentationController?.sourceView=view;activity.popoverPresentationController?.sourceRect=CGRect(x:view.bounds.midX,y:view.bounds.midY,width:1,height:1)
     activity.completionWithItemsHandler={_,completed,_,error in Task{@MainActor in if let error{self.finishDocument(.failure(error))}else{self.finishDocument(.success(["exported":completed,"cancelled":!completed]))}}};present(activity,animated:true)
-   }else{let extra=try? (body["dependencyText"] as? String).map{try makeDependencyDocument(["filename":body["dependencyFilename"] ?? "Dependencies.txt","text":$0])};let picker=UIDocumentPickerViewController(forExporting:[url]+(extra.map{[$0]} ?? []),asCopy:true);picker.delegate=self;present(picker,animated:true)}
+   }else{let extra=try? (body["dependencyText"] as? String).map{try makeDependencyDocument(["filename":body["dependencyFilename"] ?? "Sounds needed.txt","text":$0])};let picker=UIDocumentPickerViewController(forExporting:[url]+(extra.map{[$0]} ?? []),asCopy:true);picker.delegate=self;present(picker,animated:true)}
   }
  }
  func documentPickerWasCancelled(_ controller:UIDocumentPickerViewController){finishDocument(.success(["cancelled":true]))}

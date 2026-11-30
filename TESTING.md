@@ -1,3 +1,13 @@
+## iPad56 / preset sound check — November29,2026
+
+177 Python tests and targeted tablet import/export UI checks pass. Updated Pi
+passes17 preset tests. Actual iPad/Pi read-only missing-sound warning, blocked
+Import anyway, cancellation, sound-list export and current-tone preservation pass.
+Full normal iPad56/driver10 installed and mirrored with complete readbacks. No
+hardware import was sent in this check. Older successful spare import evidence
+remains historical; Mac sound-check build/test is owner-deferred, Android parity
+pending. See docs/IOS_SMOKE_2026-11-29.md and docs/PRESET_FILES.md.
+
 ## Reconnect confirmed; visible button; three-route iOS smoke — build53
 
 Owner confirms normal build52 now shows Searching after OK and reconnects without

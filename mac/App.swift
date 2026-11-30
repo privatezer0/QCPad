@@ -112,8 +112,8 @@ import CryptoKit
   return ["filename":url.lastPathComponent,"text":text,"bytes":data.count,"sha256":SHA256.hash(data:data).map{String(format:"%02x",$0)}.joined()]
  }
  func makeDependencyDocument(_ body:[String:Any])throws->URL{
-  guard let text=body["text"] as? String,let data=text.data(using:.utf8),data.count<=128*1024 else{throw CPError("Invalid dependency note.")}
-  let supplied=body["filename"] as? String ?? "Preset - Dependencies.txt",invalid=CharacterSet.controlCharacters.union(CharacterSet(charactersIn:"/\\:"));let name=String(supplied.components(separatedBy:invalid).joined(separator:"_").prefix(100))
+  guard let text=body["text"] as? String,let data=text.data(using:.utf8),data.count<=128*1024 else{throw CPError("The sound list could not be saved.")}
+  let supplied=body["filename"] as? String ?? "Preset - Sounds needed.txt",invalid=CharacterSet.controlCharacters.union(CharacterSet(charactersIn:"/\\:"));let name=String(supplied.components(separatedBy:invalid).joined(separator:"_").prefix(100))
   let directory=FileManager.default.temporaryDirectory.appendingPathComponent("QCPad Export "+UUID().uuidString);try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true);let url=directory.appendingPathComponent(name.hasSuffix(".txt") ? name:name+".txt");try data.write(to:url,options:.atomic);return url
  }
  func makePresetDocument(_ body:[String:Any])throws->URL{
@@ -145,11 +145,11 @@ import CryptoKit
  }
  func exportPresetDocument(_ body:[String:Any],ir:Bool=false)async throws->[String:Any]{
   let source=try ir ? makeIRDocument(body):makePresetDocument(body)
-  if body["share"] as? Bool==true{var urls=[source];if let note=body["dependencyText"] as? String{urls.append(try makeDependencyDocument(["filename":body["dependencyFilename"] ?? "Dependencies.txt","text":note]))};let session=ShareSession();shareSession=session;defer{shareSession=nil};return try await session.present(urls,from:view)}
+  if body["share"] as? Bool==true{var urls=[source];if let note=body["dependencyText"] as? String{urls.append(try makeDependencyDocument(["filename":body["dependencyFilename"] ?? "Sounds needed.txt","text":note]))};let session=ShareSession();shareSession=session;defer{shareSession=nil};return try await session.present(urls,from:view)}
   let panel=NSSavePanel();panel.nameFieldStringValue=source.lastPathComponent;panel.allowedContentTypes=ir ? [.wav]:[UTType(exportedAs:"com.privatezero.qcpreset",conformingTo:.json)];panel.canCreateDirectories=true
   guard let window=view.window else{throw CPError("Open the editor window first.")}
   let response=await panel.beginSheetModal(for:window);guard response == .OK,let url=panel.url else{return ["cancelled":true]};try Data(contentsOf:source).write(to:url,options:.atomic)
-  if let note=body["dependencyText"] as? String{let stem=url.deletingPathExtension().lastPathComponent+" - Dependencies";var name=stem+".txt",n=2;while FileManager.default.fileExists(atPath:url.deletingLastPathComponent().appendingPathComponent(name).path){name=stem+" \(n).txt";n+=1};let file=try makeDependencyDocument(["filename":name,"text":note]);try FileManager.default.copyItem(at:file,to:url.deletingLastPathComponent().appendingPathComponent(name))};return ["exported":true]
+  if let note=body["dependencyText"] as? String{let stem=url.deletingPathExtension().lastPathComponent+" - Sounds needed";var name=stem+".txt",n=2;while FileManager.default.fileExists(atPath:url.deletingLastPathComponent().appendingPathComponent(name).path){name=stem+" \(n).txt";n+=1};let file=try makeDependencyDocument(["filename":name,"text":note]);try FileManager.default.copyItem(at:file,to:url.deletingLastPathComponent().appendingPathComponent(name))};return ["exported":true]
  }
 }
 @main @MainActor final class App:NSObject,NSApplicationDelegate,NSWindowDelegate {
