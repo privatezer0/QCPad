@@ -1,3 +1,20 @@
+# QCPad — current releases
+
+**iOS 1.0 (58)** is submitted for TestFlight beta review. This TestFlight version
+uses **PedalBridge on a Mac or Raspberry Pi**; direct iPad USB distribution is
+waiting for Apple's DriverKit approval. Direct USB remains available in the full
+development build on supported M-series iPads.
+
+**Android 0.13.4-beta.1 (10)** is built with the current shared editor and pedal
+engine. It remains a beta pending the next physical-device smoke tests. Android
+supports direct USB and PedalBridge. Package validation is not a hardware pass.
+
+Preset import/export remains experimental. Export includes a text list of the
+Captures and IRs a preset needs; those sounds must be transferred separately.
+The independent 2-Track Looper remains disabled. See [current test results](TESTING.md).
+
+The development notes below preserve earlier milestones and their limitations.
+
 ## iPad connection recovery — build54
 
 Automatic mode tries direct USB first, then the remembered PedalBridge. If that

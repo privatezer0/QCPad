@@ -1,4 +1,28 @@
-## iOS1.0(58) uploaded — November29,2026
+## iOS 1.0 submitted; Android 0.13.4-beta.1 packaged
+
+QCPad iOS 1.0 (58) was uploaded and submitted to external TestFlight beta review.
+The existing QCPad Public Beta group was selected, automatic notifications were
+turned off, and App Store Connect showed Remove from Review afterward. Updated
+beta text uses plain language about separately adding Captures/IRs. This TestFlight
+build supports PedalBridge; direct iPad USB distribution still awaits Apple's
+approval. The owner's full USB-capable iPad Pro build remains installed.
+
+The requested sequence is complete: actual iPad Files → Mac import passed with
+native settings/restoration checks; A16 normal-release first connection/relaunch
+passed after on-device automation approval; iOS submitted; Android rebuilt.
+Android remains beta (version0.13.4-beta.1/code10), not 1.0. Its signature matches
+the previous APK. Every packaged shared web file and 20 compiled companion modules
+match current source; the packaged icon pixels match the iPad icon. Clean generated
+staging prevents stale removed modules from carrying over. No iOS runtime/source
+changes were needed for Android. Full native iPad58/driver10 validation still passes.
+
+Android hardware smoke testing is deliberately deferred until tomorrow. No claim
+of complete native connection/reconnection parity is made by these package checks.
+The new signed APK is in both owner installer folders with complete SHA readbacks;
+the previous APK is retained outside those folders. No Android device tests or
+hardware writes were performed in this rebuild. 2-Track remains disabled.
+
+## iOS 1.0 (58) uploaded — November29,2026
 
 Owner designated this iOS release1.0; Android remains beta until its separate
 hardware smoke checks. The current-source App Store archive passed signature,
