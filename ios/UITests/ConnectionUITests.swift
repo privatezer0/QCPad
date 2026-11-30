@@ -1,6 +1,36 @@
 import XCTest
 
 @MainActor final class ConnectionUITests:XCTestCase {
+ func testFreshReleaseHelperSetupAndRememberedReconnect() throws {
+  guard let expected=ProcessInfo.processInfo.environment["QCPAD_TEST_LIVE_PRESET"],!expected.isEmpty else{throw XCTSkip("Read-only live preset identity required")}
+  continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft
+  let app=XCUIApplication(bundleIdentifier:"com.privatezero.cortexpad")
+  let springboard=XCUIApplication(bundleIdentifier:"com.apple.springboard")
+  func allowBluetooth() {
+   if springboard.alerts.firstMatch.waitForExistence(timeout:3) {
+    let alert=springboard.alerts.firstMatch
+    if alert.buttons["Allow"].exists{alert.buttons["Allow"].tap()}
+    else if alert.buttons["OK"].exists{alert.buttons["OK"].tap()}
+   }
+  }
+  func currentPreset() -> XCUIElement {app.webViews.firstMatch.buttons.matching(NSPredicate(format:"label CONTAINS %@",expected)).firstMatch}
+  app.launch();allowBluetooth()
+  if !currentPreset().waitForExistence(timeout:35) {
+   let web=app.webViews.firstMatch
+   web.buttons["Connection settings"].firstMatch.tap()
+   let find=web.buttons["Find nearby PedalBridge"].firstMatch
+   XCTAssertTrue(find.waitForExistence(timeout:10));find.tap();allowBluetooth()
+   let mac=web.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Connect to Mac ")).firstMatch
+   XCTAssertTrue(mac.waitForExistence(timeout:20));mac.tap()
+  }
+  XCTAssertTrue(currentPreset().waitForExistence(timeout:60),"Fresh release install must show the actual pedal preset")
+  XCTAssertGreaterThanOrEqual(app.webViews.firstMatch.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Row ")).count,32)
+  let screenshot=XCTAttachment(screenshot:app.screenshot());screenshot.name="A16 release first connection";screenshot.lifetime = .keepAlways;add(screenshot)
+  app.terminate();app.launch();allowBluetooth()
+  XCTAssertTrue(currentPreset().waitForExistence(timeout:60),"Saved helper must reconnect on normal release launch")
+  XCTAssertFalse(app.webViews.firstMatch.buttons["Find nearby PedalBridge"].isHittable)
+  let restored=XCTAttachment(screenshot:app.screenshot());restored.name="A16 release remembered connection";restored.lifetime = .keepAlways;add(restored)
+ }
  func testActualIPadPresetExportPicker() throws {
   guard let expected=ProcessInfo.processInfo.environment["QCPAD_TEST_EXPORT_SPARE"],expected.hasPrefix("QC USB ") else{throw XCTSkip("A native-verified spare must be supplied")}
   continueAfterFailure=false;XCUIDevice.shared.orientation = .landscapeLeft

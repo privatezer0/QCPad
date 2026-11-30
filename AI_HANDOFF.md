@@ -1,3 +1,30 @@
+## A16 install check — current status
+
+Current-source58 bridge-only Release installed successfully on the physical A16
+and passed signed-bundle validation. The first-launch/relaunch test compiled,
+but XCTest stopped before executing its body because iPadOS timed out enabling
+UI Automation. First connection and remembered reconnection are therefore still
+unverified on this device. The owner was notified of the required on-device step.
+No TestFlight submission or Android rebuild has begun; the requested order is
+being retained. The full USB-capable iPad Pro app is still installed separately.
+
+## Actual iPad Files → Mac import — build58, November29,2026
+
+Passed with the real iPad document picker: Save to Files → On My iPad → QCPad.
+Both the preset and its plain-language sound note were copied to the Mac. The
+exported native payload was byte-for-byte equal to the protected source spare.
+Mac QCPad58 opened that actual file through its file chooser and imported it into
+another verified empty slot. Independent pedal readback matched every normalized
+native setting, including all11 blocks and8 scenes; only the requested name
+changed. Original unsaved tone, location, scene, dirty state and saved preset
+listing were restored. Both uniquely owned temporary presets were removed and
+the complete occupied listing matched its starting state. Existing Looper X
+settings were preserved; no recording or clear commands were used.
+
+Mac58 uses isolated build output (`QCPAD_MAC_BUILD_DIR`) and includes the current
+shared UI and import safeguards. Native iPad58/driver10 remains unchanged. This
+check does not claim compatibility with the official editor's preset format.
+
 ## Knob light and block power — iPad build58
 
 The knob's outer light now fills from the fixed lower-left start of its270°
