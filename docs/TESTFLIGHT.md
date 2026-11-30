@@ -1,3 +1,11 @@
+# Upload stopped at owner request — November29,2026
+
+The separate Store57 upload attempt was cancelled (exit130) during App Store
+Connect analysis. No completed upload or beta-review submission is claimed. Do
+not resume it without a new owner instruction. The owner full USB-capable app
+was retained; the later build58 knob/power visual update is a full development
+build, not a new TestFlight submission.
+
 # Private Store candidate57 prepared — November29,2026
 
 A separate PedalBridge-only Store57 archive and App Store export succeeded in an

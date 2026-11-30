@@ -1,3 +1,25 @@
+## Knob light and block power — iPad build58
+
+The knob's outer light now fills from the fixed lower-left start of its270°
+sweep to the marker. The knob body/track stays stationary; marker and fill update
+immediately while an edit is pending, then follow confirmed pedal values or a
+rejected-edit rollback. Continuous and discrete controls retain their behavior;
+slider mode is unchanged. Model-panel power is green when active and dimmed gray
+when bypassed, with an accessible pressed state.
+
+182 Python tests and the complete browser suite pass, including new rendered
+checks for minimum/midpoint/maximum, fixed track origin, pending/rejected edits,
+external parameter updates and on/off power state. Actual full DEBUG58 on the
+iPad connected through direct USB; owner confirmed the ring and colors look good.
+No QA parameter/preset writes or new spare tests were needed for this visual fix.
+Full normal Release58/driver10 is the delivery build, with retained on-device
+engine and all existing features. TestFlight upload remains STOPPED by owner.
+
+Remaining iOS acceptance checks: real Files save/reimport, official-editor
+handoff through the Mac helper, and first-time setup on the A16 iPad. Existing
+route regression evidence is retained; those open checks are not claimed passed.
+Apple USB distribution approval remains external;2-Track stays disabled.
+
 ## iPad57 — actual three-case preset import check completed
 
 182 Python tests, full browser tests and22 Pi preset tests pass. Actual iPad/Pi
