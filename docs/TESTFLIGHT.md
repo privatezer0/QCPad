@@ -1,3 +1,18 @@
+# Private Store candidate57 prepared — November29,2026
+
+A separate PedalBridge-only Store57 archive and App Store export succeeded in an
+isolated checkout/build directory. Signed bridge-bundle validation passes; all14
+web files exactly match current tested source. It has NOT been uploaded, submitted
+or installed on the owner's iPad. It cannot provide direct USB while Apple's
+DriverKit distribution permission remains unavailable. The full owner57/driver10
+app and validated full development installer remain intact. Do not describe this
+separate candidate as a full USB distribution build.
+
+Fresh full-iPad57 tests now pass the direct, Mac helper and Pi helper smoke packs.
+Final original-tone restoration/normal installation is still pending the current
+iPad USB attachment check. See [current iOS checks](IOS_SMOKE_2026-11-29.md).
+No new TestFlight submission or Apple entitlement approval is claimed.
+
 # Latest full-capability export attempt — November28,2026
 
 Full owner0.13.3(43), source based oncc1ccc6 plus the native regression harness:
