@@ -88,3 +88,15 @@ Android native fallback sound-list filenames are prepared but no Android rebuild
 or installed-device qualification is claimed. Keep this in the next Android pass.
 Mac missing-sound-check build/install is **deferred by the owner** until requested;
 shared source is present, but do not start the Mac release/test work yet.
+
+## Import follow-up — build57 source
+
+Musician-facing warning is short: actual sound names under Missing Captures /
+Missing IRs, Cancel / Continue; no sound IDs or extra acknowledgement checkbox.
+Exported sound list uses actual names, including native Capture hash/name strings.
+Native file loading can reset Capture controls and bypass or clear unavailable IR
+selections. Import now checks the new slot, recalls it, restores Capture controls,
+sets bypass separately and verifies the saved result. Only missing audio choices
+may use the pedal's unresolved fallback; those blocks are bypassed. All other
+settings are verified strictly. Bring this shared source into the Android build
+and repeat actual USB/helper tests. Mac build/install remains owner-deferred.

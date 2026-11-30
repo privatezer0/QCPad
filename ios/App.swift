@@ -216,6 +216,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   if CommandLine.arguments.contains("--verify-direct-usb") {Task{@MainActor in await self.verifyDirectUSB()};return}
   if CommandLine.arguments.contains("--verify-ir-files") {Task{@MainActor in await self.verifyIRFiles()};return}
   if CommandLine.arguments.contains("--verify-file-pickers") {Task{@MainActor in await self.verifyFilePickers()};return}
+  if CommandLine.arguments.contains("--verify-import-sounds") {Task{@MainActor in await self.verifyImportSounds()};return}
   if CommandLine.arguments.contains("--verify-dependency-note") {Task{@MainActor in await self.verifyDependencyNote()};return}
   if CommandLine.arguments.contains("--verify-block-menu") {Task{@MainActor in await self.verifyBlockMenu()};return}
   if CommandLine.arguments.contains("--verify-captures-spare") {Task{@MainActor in await self.verifyCapturesSpare()};return}
@@ -294,7 +295,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
     if let picker=presentedViewController as? UIDocumentPickerViewController{documentPickerWasCancelled(picker)}else{finishDocument(.success(["cancelled":true]))};dismiss(animated:false);_ = try await exportTask.value
    }
    try JSONSerialization.data(withJSONObject:report,options:.prettyPrinted).write(to:folder.appendingPathComponent(file+".json"))
-  }catch{try? error.localizedDescription.write(to:folder.appendingPathComponent(file+"-error.txt"),atomically:true,encoding:.utf8)}
+  }catch{let e=error as NSError;let detail="\(e.localizedDescription)\n\(e.userInfo)";try? detail.write(to:folder.appendingPathComponent(file+"-error.txt"),atomically:true,encoding:.utf8)}
  }
  func verifyFilePickers() async {
   do{
@@ -383,8 +384,8 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    await until(()=>window.CortexUI?.state.connected);const start=structuredClone(presentation.confirmed);if(start.name!=='QCPad Looper Test')throw Error('Refusing a preset outside the authorized spare');
    try{
     await exportPresetFile();const save=[...document.querySelectorAll('#text-content button')].find(b=>b.textContent==='Save to Files');save.click();await until(()=>!document.getElementById('toast').hidden&&document.getElementById('toast').textContent==='Preset file exported.');checks.push('native individual preset file written');document.getElementById('text-dialog').close();
-    await importPresetFile();await until(()=>!document.querySelector('.preset-import button').disabled);const name=document.querySelector('input[aria-label="Imported preset name"]');name.value='QCPad iPad File '+String(Date.now()).slice(-6);name.dispatchEvent(new Event('input'));const expected=name.value;
-    document.querySelector('.preset-import button').click();await until(()=>presentation.confirmed.name===expected&&!commandInFlight&&!presentation.pending.length);checks.push('native file read/UTF8/checksum/chunk staging/preview');checks.push('actual iPad import to empty slot, complete native content confirmed');
+    await importPresetFile();await until(()=>[...document.querySelectorAll('.preset-import button')].some(b=>b.textContent==='Import & open preset'&&!b.disabled));const name=document.querySelector('input[aria-label="Imported preset name"]');name.value='QCPad iPad File '+String(Date.now()).slice(-6);name.dispatchEvent(new Event('input'));const expected=name.value;
+    [...document.querySelectorAll('.preset-import button')].find(b=>b.textContent==='Import & open preset').click();await until(()=>presentation.confirmed.name===expected&&!commandInFlight&&!presentation.pending.length);checks.push('native file read/UTF8/checksum/chunk staging/preview');checks.push('actual iPad import to empty slot, complete native content confirmed');
     return {passed:true,checks,width:innerWidth,bodyWidth:document.body.scrollWidth};
    }finally{await chain.catch(()=>{});await command({action:'recall',folder:start.folder,position:start.position,discard:true});}
   }catch(e){return {passed:false,checks,error:String(e),stack:String(e.stack)}}
@@ -532,6 +533,15 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 
   switch action {
   #if DEBUG
+  case "importSoundJournal","importSoundLoad":
+   guard CommandLine.arguments.contains("--verify-import-sounds") else{throw CPError("Import qualification is not armed.")}
+   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+   let path=folder.appendingPathComponent("import-sound-session.json")
+   if action=="importSoundLoad"{guard FileManager.default.fileExists(atPath:path.path) else{return ["session":NSNull()]};return ["session":try JSONSerialization.jsonObject(with:Data(contentsOf:path))]}
+   guard let bridge,let device=await bridge.deviceIdentity else{throw CPError("Verified QC identity missing; no test write authorized.")}
+   var journal=body;journal["nativeDevice"]=device;journal["nativeBuild"]=Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion")
+   let data=try JSONSerialization.data(withJSONObject:journal,options:.sortedKeys);guard data.count<2*1024*1024 else{throw CPError("Test journal too large.")}
+   try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true);try data.write(to:path,options:.atomic);try FileManager.default.setAttributes([.posixPermissions:0o600],ofItemAtPath:path.path);return ["recorded":true]
   case "routeSmokeJournal":
    guard CommandLine.arguments.contains("--verify-route-smoke") else{throw CPError("Smoke journal is available only in the armed qualification run.")}
    let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
@@ -689,6 +699,19 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
 
 #if DEBUG
 extension Controller {
+ func verifyImportSounds() async {
+  do{
+   guard let url=Bundle.main.url(forResource:"RouteSmoke",withExtension:"js") else{throw CPError("Import test resource missing.")}
+   let script=try String(contentsOf:url,encoding:.utf8)
+   let phase=CommandLine.arguments.contains("--import-sounds-inspect") ? "inspect":(CommandLine.arguments.contains("--import-sounds-run") ? "run":"prepare")
+   if phase=="run"{
+    let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
+    let fixture=try JSONSerialization.jsonObject(with:Data(contentsOf:folder.appendingPathComponent("import-sound-fixture.json")))
+    _ = try await web.callAsyncJavaScript("window.importSoundFixture=fixture;",arguments:["fixture":fixture],in:nil,contentWorld:.page)
+   }
+   await saveFeatureReport("import-sounds-"+phase,script+"\nreturn await "+(phase=="inspect" ? "runImportSoundInspect();":(phase=="run" ? "runImportSoundHardware(window.importSoundFixture);":"runImportSoundPrepare();")))
+  }catch{recordQualificationStatus(["operation":"import-sounds","error":error.localizedDescription])}
+ }
  func verifyDependencyNote() async {
   let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("Verification")
   var checkStep="connect"
@@ -738,7 +761,7 @@ extension Controller {
    _ = try await web.callAsyncJavaScript("document.getElementById('text-dialog').close();return true;",arguments:[:],in:nil,contentWorld:.page)
    try await Task.sleep(nanoseconds:200_000_000)
    checkStep="warning-ui"
-   let preflightUI=try await web.callAsyncJavaScript("presetFileToken=preview.token;await presetFilePreview(preview);const box=document.querySelector('.preset-import');const go=[...box.querySelectorAll('button')].find(b=>b.textContent==='Import anyway');return !!go&&go.disabled&&box.querySelectorAll('.import-sound-list li').length===2&&!![...box.querySelectorAll('button')].find(b=>b.textContent==='Cancel import');",arguments:["preview":preview],in:nil,contentWorld:.page) as? Bool
+   let preflightUI=try await web.callAsyncJavaScript("presetFileToken=preview.token;await presetFilePreview(preview);const box=document.querySelector('.preset-import');const go=[...box.querySelectorAll('button')].find(b=>b.textContent==='Continue');return !!go&&!go.disabled&&box.querySelectorAll('.import-sound-list li').length===2&&!![...box.querySelectorAll('button')].find(b=>b.textContent==='Cancel');",arguments:["preview":preview],in:nil,contentWorld:.page) as? Bool
    guard preflightUI==true else{throw CPError("Import sound warning and explicit choices did not render.")}
    checkStep="cancel"
    _ = try await handle("command",["action":"presetFileCancel","context":sampleContext,"token":token])

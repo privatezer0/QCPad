@@ -24,8 +24,12 @@ not Neural DSP plugin XML and not a Cortex Control full-device backup.
 4. Choose a user setlist, an empty slot and a new name. Only empty slots are shown;
    the helper checks again immediately before sending. Existing names/slots are
    protected against accidental replacement.
-5. When all sounds are present, press **Import & open preset**. Otherwise choose **Cancel import** and add the listed sounds, or tick **Import anyway** and press **Import anyway** to continue with sounds missing or unchecked. Use **Check sounds again** after adding sounds. QCPad checks once more before importing; if the list has changed, review it again. This saves and opens the new preset. If the
-   current tone has unsaved edits, confirm discarding them or cancel and save first.
+5. If sounds are missing, QCPad shows **Missing Captures** and **Missing IRs** by
+   name. Choose **Cancel** to add them first, or **Continue** to import and choose
+   replacements in the blocks. Blocks with missing sounds are bypassed.
+6. When all sounds are present, press **Import & open preset**. If the current tone
+   has unsaved edits, save it first or confirm discarding those edits.
+
 
 Scenes, model settings, routing, expression/footswitch assignments, preset MIDI and
 native preset metadata are retained. Instrument tags are retained when supplied
@@ -42,7 +46,7 @@ backup/restore tool. Cortex Control standalone-file interoperability is not clai
 
 Export saves your blocks, scenes, footswitch/expression assignments and settings.
 Keep the **Sounds needed.txt** list with the `.qcpreset` file. It lists the Captures
-and IRs the preset uses, including their block locations.
+and IRs the preset uses, using the names shown on the pedal. Sound IDs are not displayed.
 
 - **Captures:** download the same Captures onto the other pedal from Cortex Cloud.
   For your own Captures, upload them from the original pedal first; for shared

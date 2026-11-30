@@ -87,3 +87,87 @@ async function runRouteLibrarySmoke(expected,key,connection){
   await journal({status:'complete',cleanupConfirmed:true});return {passed:true,route:expected.route,stage,checks,exports,baselineRestored:true,listingRestored:true};
  }catch(error){await journal({status:'stopped',error:String(error),noAutomaticWriteRetry:true}).catch(()=>{});return {passed:false,route:expected.route,stage,checks,exports,error:String(error),plan,owned,baselineRestored:key(presentation.confirmed)===baseline,noAutomaticWriteRetry:true};}
 }
+
+// Explicitly armed owner-authorized hardware import checks. Never loaded normally.
+async function importSoundReady(){
+ const end=Date.now()+60000;while(!presentation.confirmed.connected){if(Date.now()>end)throw Error('QC not connected');await new Promise(r=>setTimeout(r,200));}
+ const config=await api('configuration'),helper=await api('bridgeSettings');
+ if(state.transport!=='bridge'||helper.kind!=='pi'||!/^[0-9a-f-]{36}$/i.test(config.host||''))throw Error('Actual Pi Bluetooth/USB route required');
+ return {config,initial:structuredClone(presentation.confirmed)};
+}
+async function runImportSoundPrepare(){
+ let session=null;const checks=[];
+ try{
+  const previous=(await api('importSoundLoad')).session;if(previous&&previous.phase!=='restored')throw Error('Earlier import-sound test requires recovery; no new write sent');
+  const {config,initial}=await importSoundReady();
+  if(!initial.folder.startsWith('/media/p4/Presets/')||initial.rows.some(r=>r.cells.some(c=>c.id===27002)))throw Error('Unsupported current source; no write');
+  if(initial.rows.some(r=>r.cells.some(c=>c.id===27000)))throw Error('Use a source without a Looper for this import test; no write');
+  const captures=await api('command',{action:'captureLibrary',version:'1',refresh:true});
+  const capture=captures.entries.find(e=>/^[0-9a-f]{64}$/i.test(e.key)&&e.version==='1');if(!capture)throw Error('No existing V1 Capture available; no write');
+  const catalog=await api('catalog');if(!catalog.some(e=>e.id===14000)||!catalog.some(e=>e.id===29001))throw Error('Required model types unavailable');
+  const before=await api('command',{action:'libraryBrowse',folder:initial.folder}),free=before.entries.filter(e=>!e.name).map(e=>e.index).slice(-3);
+  if(free.length!==3)throw Error('Need three empty spare slots; no write');
+  const original=await api('command',{action:'presetExport'}),irs=await api('command',{action:'irLibrary'}),prefix='QC sound '+Date.now().toString(36);
+  session={version:1,phase:'backed-up',host:config.host,scope:{folder:initial.folder,position:initial.position,name:initial.name,scene:initial.scene,dirty:initial.dirty},original,beforeListing:before.entries,beforeIRs:irs.entries,capture,slots:free,prefix,sourceName:prefix+' source',owned:[],checks};
+  const journal=async next=>{session.next=next;await api('importSoundJournal',session);};await journal({action:'save',position:free[0]});
+  await command({action:'save',folder:initial.folder,position:free[0],name:session.sourceName,overwrite:false});session.owned.push({index:free[0],name:session.sourceName});session.phase='source-spare';await journal(null);
+  const guard=()=>{if(!state.connected||state._connectionID!==initial._connectionID||state.folder!==initial.folder||state.position!==free[0]||state.name!==session.sourceName)throw Error('Protected source spare changed; stop');};
+  const send=async data=>{guard();await journal(data);return command(data);};
+  for(const c of initial.rows.flatMap(r=>r.cells).filter(c=>c.id))await send({action:'remove',row:c.row,col:c.col});
+  await send({action:'model',row:0,col:0,model:14000});await send({action:'captureAssign',row:0,col:0,key:capture.key,name:capture.name});
+  await send({action:'model',row:0,col:1,model:29001});
+  for(const col of [0,1]){const cell=presentation.confirmed.rows.flatMap(r=>r.cells).find(c=>c.row===0&&c.col===col),p=cell.parameters.find(p=>p.editable&&/VOLUME|LEVEL|MIX|GAIN/i.test(p.name)&&p.maximum>p.minimum&&p.real>p.minimum);if(p)await send({action:'parameter',row:0,col,index:p.index,value:Math.max(p.minimum,p.real-(p.maximum-p.minimum)*.05)});}
+  await send({action:'save',overwrite:true});
+  session.template=await api('command',{action:'presetExport'});session.phase='prepared';session.homeSHA=JSON.parse(session.template.text).sha256;checks.push('Fresh original backup and three empty slots verified','Test source created only in new spare','Existing Capture used without library changes');await journal(null);
+  return {passed:true,checks,template:session.template,session};
+ }catch(e){if(session){session.phase='stopped';session.error=String(e);await api('importSoundJournal',session).catch(()=>{});}return {passed:false,checks,error:String(e)};}
+}
+async function runImportSoundHardware(fixture){
+ const checks=[],delay=ms=>new Promise(r=>setTimeout(r,ms));let session=null,originalCommand=command;
+ try{
+  session=(await api('importSoundLoad')).session;const resume=!!session&&session.phase==='stopped'&&!!session.missingImported&&!session.createdIR&&session.owned.length===2;if(!session||session.phase!=='prepared'&&!resume)throw Error('Prepared or exactly confirmed interrupted test session required');
+  const {config,initial}=await importSoundReady();
+  const expectedPosition=resume?session.slots[1]:session.slots[0],expectedName=resume?session.owned[1].name:session.sourceName,expectedSHA=resume?JSON.parse(session.missingImported.text).sha256:session.homeSHA;
+  if(config.host!==session.host||initial.folder!==session.scope.folder||initial.position!==expectedPosition||initial.name!==expectedName||(JSON.parse((await api('command',{action:'presetExport'})).text).sha256)!==expectedSHA)throw Error('Recorded test tone changed; no write');
+  if(resume){session.priorGuardStop=session.error;delete session.error;checks.push('Prior cancel and explicit missing-sound import retained; exact native imported tone verified before continuation');}
+  const connection=initial._connectionID;
+  const scope=()=>{const s=presentation.confirmed;return s.connected&&s._connectionID===connection&&s.folder===session.scope.folder&&session.owned.some(e=>e.index===s.position&&e.name===s.name);};
+  const journal=async next=>{session.next=next;session.phase='running';await api('importSoundJournal',session);};
+  command=async data=>{if(!scope())throw Error('Test slot/connection changed; no next command');await journal(data);return originalCommand(data);};
+  const until=async test=>{const end=Date.now()+60000;while(!test()){if(Date.now()>end)throw Error('Import UI did not confirm completion: '+($('toast').textContent||''));await delay(100);}};
+  const button=label=>[...document.querySelectorAll('#text-content button')].find(b=>b.textContent===label);
+  const stage=async text=>{const bytes=new TextEncoder().encode(text),sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join(''),begin=await command({action:'presetFileBegin',bytes:bytes.length,sha256:sha}),encoded=encodedUTF8(text);for(let offset=0;offset<encoded.length;offset+=24576)await command({action:'presetFileChunk',token:begin.token,offset,data:encoded.slice(offset,offset+24576)});const preview=await command({action:'presetFilePreview',token:begin.token});presetFileToken=preview.token;await presetFilePreview(preview);return preview;};
+  const current=async()=>JSON.parse((await api('command',{action:'presetExport'})).text).sha256;
+  let negative=null;
+  if(!resume){
+  const before=await current();negative=await stage(fixture.missingCaptureText);
+  if(negative.missingSounds!==3||negative.uncheckedSounds!==0||!button('Continue')||button('Continue').disabled)throw Error('Capture + both IR missing warnings not confirmed');
+  button('Cancel').click();await delay(300);if(await current()!==before||presetFileToken!==null)throw Error('Cancel changed tone or left staging active');
+  checks.push('Cancel missing Capture/dual-IR warning: complete tone unchanged, no preset import');
+  await stage(fixture.missingCaptureText);const missingName=session.prefix+' missing';session.owned.push({index:session.slots[1],name:missingName});
+  document.querySelector('[aria-label="Imported preset name"]').value=missingName;document.querySelector('[aria-label="Import empty slot"]').value=String(session.slots[1]);
+  if(button('Continue').disabled)throw Error('Continue is unavailable');button('Continue').click();
+  await until(()=>state.position===session.slots[1]&&state.name===missingName&&!commandInFlight&&!presentation.pending.length);session.missingImported=await api('command',{action:'presetExport'});if(state.writesBlocked)throw Error('Missing-sound import did not confirm completely');checks.push('Explicit Import anyway loaded missing Capture/IR preset in verified empty slot');
+  }
+  await command({action:'recall',folder:session.scope.folder,position:session.slots[0],discard:true});if(await current()!==session.homeSHA)throw Error('Saved source changed');
+  const irPreview=await stage(fixture.withCaptureText);if(irPreview.missingSounds!==2||irPreview.uncheckedSounds!==0||irPreview.sounds.some(s=>s.kind==='Capture'&&s.status!=='found'))throw Error('Existing Capture and missing dual IR distinction failed');button('Cancel').click();await delay(300);
+  const irs=await api('command',{action:'irLibrary'});if(irs.entries.some(e=>e.key===fixture.irKey||e.name===fixture.irName))throw Error('Disposable IR already exists; no write');
+  session.createdIR={key:fixture.irKey,name:fixture.irName};await journal({action:'irFileBegin',plannedIR:session.createdIR});
+  const irBegin=await command({action:'irFileBegin',bytes:fixture.wavBytes,sha256:fixture.wavSHA});for(let offset=0;offset<fixture.wavBase64.length;offset+=12288)await command({action:'irFileChunk',token:irBegin.token,offset,data:fixture.wavBase64.slice(offset,offset+12288)});
+  await command({action:'irFilePreview',token:irBegin.token});const importedIR=await command({action:'irFileImport',token:irBegin.token,name:fixture.irName});if(importedIR.key!==fixture.irKey)throw Error('IR key differs');
+  const positive=await stage(fixture.withCaptureText);if(positive.missingSounds||positive.uncheckedSounds||positive.sounds.length!==3||positive.sounds.some(s=>s.status!=='found')||!button('Import & open preset')||button('Import & open preset').disabled)throw Error('Added sound did not clear warning');
+  const completeName=session.prefix+' complete';session.owned.push({index:session.slots[2],name:completeName});document.querySelector('[aria-label="Imported preset name"]').value=completeName;document.querySelector('[aria-label="Import empty slot"]').value=String(session.slots[2]);button('Import & open preset').click();
+  await until(()=>state.position===session.slots[2]&&state.name===completeName&&!commandInFlight&&!presentation.pending.length);session.completeImported=await api('command',{action:'presetExport'});if(state.writesBlocked)throw Error('Complete import did not confirm completely');checks.push('Same preset after adding correct IR: Capture and both IR slots found, normal import succeeds');
+  await command({action:'recall',folder:session.scope.folder,position:session.slots[0],discard:true});
+  for(const owned of session.owned.slice(1))await command({action:'libraryDelete',folder:session.scope.folder,index:owned.index,name:owned.name});
+  const after=await api('command',{action:'libraryBrowse',folder:session.scope.folder}),occupied=entries=>JSON.stringify(entries.filter(e=>e.name).map(e=>[e.index,e.name,e.instrument]).sort((a,b)=>a[0]-b[0]));
+  if(occupied(after.entries)!==occupied([...session.beforeListing.filter(e=>e.name),{index:session.slots[0],name:session.sourceName,instrument:after.entries.find(e=>e.index===session.slots[0]).instrument}]))throw Error('Preset directory preservation failed');
+  if(await current()!==session.homeSHA)throw Error('Final saved source differs');session.finalSpare=await api('command',{action:'presetExport'});session.phase='ready-to-restore';session.next=null;session.checks=checks;await api('importSoundJournal',session);
+  return {passed:true,checks,restorationPending:true,session,positive,negative};
+ }catch(e){if(session){session.phase='stopped';session.error=String(e);await api('importSoundJournal',session).catch(()=>{});}return {passed:false,checks,error:String(e),noAutomaticWriteRetry:true};}
+ finally{command=originalCommand;}
+}
+async function runImportSoundInspect(){
+ const session=(await api('importSoundLoad')).session,ready=await importSoundReady();await poll();
+ return {passed:true,session,observed:structuredClone(presentation.confirmed),projected:structuredClone(state),current:await api('command',{action:'presetExport'})};
+}

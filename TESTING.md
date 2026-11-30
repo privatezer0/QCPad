@@ -1,3 +1,15 @@
+## iPad57 — actual three-case preset import check completed
+
+182 Python tests, full browser tests and22 Pi preset tests pass. Actual iPad/Pi
+Cancel, Continue-missing and import-after-adding-the-IR checks pass on spares.
+The correct Capture was already present; no Capture audio/library files changed.
+Native loading quirks for Capture settings/bypass and IR selections are corrected
+with typed post-load controls and strict final verification. Names-only warning,
+Cancel / Continue, short sound list. Original tone/scene/dirty state, preset listing
+and IR library restored; all test items removed. Full normal57/driver10 installed
+and both owner installer mirrors verified. See docs/IOS_SMOKE_2026-11-29.md.
+Mac sound-check rollout remains deferred; no Android/TestFlight update claimed.
+
 ## iPad56 / preset sound check — November29,2026
 
 177 Python tests and targeted tablet import/export UI checks pass. Updated Pi

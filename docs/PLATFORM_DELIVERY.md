@@ -35,3 +35,15 @@ qualification scope. Both owner installer mirrors have the same development IPA:
 SHA256 `d794e8c87ee299509890a61754e469484ccc660bee1cbb22ae440e0dc993d53f`.
 This does not change Apple distribution approval, TestFlight or installed Mac/
 Android qualification. Owner explicitly deferred the Mac sound-check release.
+
+
+## Owner iPad build57 — concise warning and verified sound loading
+
+Full0.13.3(57), driver10 retained, installed and launched normally. Warning lists
+actual Capture/IR names and Cancel / Continue; exported sound list has no sound IDs.
+All three requested actual iPad/Pi import paths passed on spares. Current original
+tone/settings and complete preset/IR listings restored; disposable test files removed.
+Native Capture reset and IR selection behavior is handled before strict saved-result
+verification. No TestFlight upload, Android build or Mac rollout in this task.
+Both owner mirrors contain the verified development IPA,22653637bytes:
+`ebe7f8162988c84aca304da71439c9135bb95133b0314e5f45ee96c280c91d42`.

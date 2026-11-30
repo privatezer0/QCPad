@@ -332,17 +332,13 @@ affect that block's on/off state.
 
 ### Check sounds before importing a preset
 
-QCPad checks whether the connected pedal has the Captures and IRs used by the
-preset, including other scenes. Missing sounds are listed with their block
-locations. **Could not check** means QCPad could not read part of the pedal's
-sound library; it does not mean the sound is definitely missing.
+If a preset needs sounds that are not on your pedal, QCPad shows a short warning
+and lists the **Missing Captures** and **Missing IRs** by name.
 
-Choose **Cancel import** to add the sounds first. After adding them, use **Check
-sounds again**. To continue without them, tick the acknowledgement and choose
-**Import anyway**. Those blocks may be silent or sound different until you open
-them, choose the matching sounds and save. An imported preset never replaces an
-existing saved preset: you must choose an empty slot.
+Choose **Cancel** to add those sounds first. Or choose **Continue**, then select
+replacement sounds in the affected blocks and turn them on. Blocks with missing
+sounds are bypassed when imported.
 
-Keep the exported **Sounds needed.txt** list with the preset. The list explains
-how to get the matching Captures and original IR WAV files onto another pedal;
-it does not include the sound files themselves.
+Keep **Sounds needed.txt** with the exported preset. It lists the actual sound
+names and explains how to add the Captures and original IR WAVs to another pedal.
+The sound files themselves are not included.
