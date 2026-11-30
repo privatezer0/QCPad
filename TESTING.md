@@ -1,3 +1,29 @@
+## iOS1.0(58) uploaded — November29,2026
+
+Owner designated this iOS release1.0; Android remains beta until its separate
+hardware smoke checks. The current-source App Store archive passed signature,
+landscape, exact shared-web comparison and no-QA-resource validation. Xcode
+reported Upload succeeded; Apple processing/review submission is still pending.
+This is explicitly the PedalBridge-only TestFlight archive while the independent
+USB distribution entitlement is pending. The full native iPad Pro development
+installation remains58/driver10 with USB retained. No runtime code changed for
+the marketing-version update. The real Files transfer and A16 release setup /
+remembered-reconnect checks passed before this upload.
+
+## A16 release setup passed — build58, November29,2026
+
+After the owner approved Apple's UI Automation prompt, the read-only real-release
+setup test passed on the physical A16 iPad. The app connected to the Mac helper
+and loaded the live pedal preset and four-row grid without manual helper choice.
+Normal terminate/relaunch reconnected to the remembered helper with its chooser
+closed. No QA launch flags, fixtures or pedal writes were used. Normal Release58
+was reopened afterward, with foreground screen-awake policy retained. The A16
+uses the bridge-only host because this hardware cannot use iPad USB DriverKit;
+the iPad Pro retains its separate full native58/driver10 installation.
+
+The real Files transfer and A16 acceptance steps are complete. TestFlight58 is
+next, followed by Android rebuild; Android hardware smoke remains tomorrow.
+
 ## A16 install check — current status
 
 Current-source58 bridge-only Release installed successfully on the physical A16
