@@ -52,3 +52,17 @@ TestFlight work. Keep existing features and presets intact; explicitly distingui
 distribution limitations from the owner's installed app. Direct iPad USB is the
 current test priority; establish a real read-only connection before spare-preset
 parameter tests. Local fixtures alone do not qualify pedal editing.
+
+## Protect iOS during Mac and Android work — owner instruction, 2026-11-29
+
+The working full iOS app is the regression baseline, not a disposable build. Keep
+Mac, Android and iOS build outputs separate. Do not remove or replace iOS features,
+USB driver/runtime, bundle identifiers, saved connection choices or preset data to
+make another platform compile. Platform-specific changes belong behind that
+platform's implementation boundary. Shared web/protocol changes require the full
+QCPad browser and Python suites and full iOS bundle validation before delivery.
+Requalify affected iOS USB and PedalBridge paths on spare presets before calling
+the shared change complete; compilation or fixtures do not prove pedal behavior.
+Retain the last validated full iOS installer until its replacement passes. Record
+any remaining hardware checks explicitly. Mac QCPad and Android rollout remains
+separate from the currently authorized Mac PedalBridge helper update.
