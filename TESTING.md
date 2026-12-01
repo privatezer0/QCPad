@@ -1923,3 +1923,28 @@ A16 owner development IPA60 was packaged from the same validated signed app and
 mirrored to both owner Latest Version folders with complete SHA256 readbacks.
 The prior full Pro58 IPA was retained. This does not alter the uploaded public
 TestFlight58 build. Project generation now records the tested iOS build60.
+
+## Full Pro build60 after an independent reflash — November 30
+
+The owner independently flashed the same Pi candidate again. Its new per-install
+identity differed from the earlier flash. Wired settings independently showed
+both pedals online over USB. The Pro was still on QCPad58; its full USB-capable
+build60 was compiled, fully signed/validated, and installed without uninstall or
+reset. Bundle/Keychain identities match58, every current web asset is present,
+and its USB driver executable is byte-identical to the retained tested driver10.
+The complete native runtime/source closure remains present. No reduced A16 build
+was installed on the Pro.
+
+Actual Pro trace reads bridge metadata and opens the editor channel without the
+old teardown. After selecting the current Pi entry, the owner confirmed the live
+grid loads. The separate StadiumPad69 update also works; Android was reported
+working again without an update. A16 was left unchanged on60. No Pi service,
+configuration/image, pedal preset, global setting or firmware was changed here.
+
+Full Pro60 owner development IPA was mirrored to both Latest Version folders with
+complete SHA256 readbacks; old58 was retained privately. Public TestFlight58 is
+unchanged. Both Pro apps remain in opt-in diagnostic mode during the owner's next
+independent flash test; no normal relaunch is claimed during that walkthrough.
+A new fresh-flash cycle across every device is still unqualified, as are the
+original cold-boot USB-unavailable reports. Do not treat changed identity alone
+as proof of every failure or claim a new Pro direct-USB hardware smoke.
