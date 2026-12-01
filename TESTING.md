@@ -1905,8 +1905,9 @@ and Python suites passed for the included chooser UI change. A16 normal build60
 installed over the same bundle without uninstall/data reset. Actual A16 trace
 opens the editor channel and remains free of the old timeout/teardown events;
 owner confirms the live QC grid works. Original saved QC identity is unchanged.
-Normal relaunch removes the opt-in diagnostic argument; remembered reconnect
-confirmation is recorded separately when received.
+Normal relaunch removed the opt-in diagnostic argument. The owner separately
+confirmed that the A16 automatically returned to the live grid without selecting
+the helper again.
 
 Only the A16 installation was updated. Working iPad Pro, Pi/helper configuration,
 Mac installation and all pedal presets/settings were left unchanged. The retained
