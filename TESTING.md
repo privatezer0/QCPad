@@ -1917,3 +1917,8 @@ Troubleshooting builds can be launched with `--bluetooth-diagnostics` to save up
 to120 recent connection-stage records in the local app container. Logging is off
 on normal launch. It excludes helper names, addresses, identities, credentials,
 raw traffic and pedal data. Private owner logs are not repository fixtures.
+
+A16 owner development IPA60 was packaged from the same validated signed app and
+mirrored to both owner Latest Version folders with complete SHA256 readbacks.
+The prior full Pro58 IPA was retained. This does not alter the uploaded public
+TestFlight58 build. Project generation now records the tested iOS build60.
