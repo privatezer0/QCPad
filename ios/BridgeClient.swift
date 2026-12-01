@@ -27,12 +27,13 @@ final class NetworkDiagnostic:@unchecked Sendable {
 actor BridgeClient {
  var pair:Pairing;var deviceIdentity:String?;var bluetoothStream:BluetoothEditorStream?;var connection:NWConnection?;var pending=Data();var cachedState:[String:Any]?;var connectionID=UUID().uuidString;var number=0;var lastFailure:[String:String]=[:];var invalidated=false;var busy=false;var waiters:[CheckedContinuation<Void,Never>]=[]
  let queue=DispatchQueue(label:"QCPad.PedalBridge");let networkReport=NetworkDiagnostic()
+ private var bluetoothOpening:(UUID,Task<BluetoothEditorStream,Error>)?
  let expectedDeviceIdentity:String?
  init(_ pair:Pairing,expectedDevice:String?=nil){self.pair=pair;expectedDeviceIdentity=expectedDevice}
  func acquire()async{if !busy{busy=true;return};await withCheckedContinuation{waiters.append($0)}}
  func release(){if waiters.isEmpty{busy=false}else{waiters.removeFirst().resume()}}
  func diagnostics()->[String:String]{lastFailure}
- func stop()async{invalidated=true;await disconnect()}
+ func stop()async{invalidated=true;bluetoothOpening?.1.cancel();await disconnect()}
  func disconnect()async{connection?.cancel();connection=nil;if let stream=bluetoothStream{await stream.close()};bluetoothStream=nil;pending.removeAll();cachedState=nil}
  func send(_ value:[String:Any])async throws {
   guard !invalidated else{throw CPError("Connection changed. Nothing was resent.")}
@@ -53,7 +54,13 @@ actor BridgeClient {
  }
  func openSocket()async throws {
   guard !invalidated else{throw CPError("Connection changed. Nothing was resent.")}
-  if pair.bluetooth,let id=UUID(uuidString:pair.host){let stream=try await BluetoothEditorHub.shared.open(id,psm:pair.port,pin:pair.pin)
+  if pair.bluetooth,let id=UUID(uuidString:pair.host){
+   try Task.checkCancellation()
+   let key=UUID(),port=pair.port,pin=pair.pin
+   let opening=Task{try await BluetoothEditorHub.shared.open(id,psm:port,pin:pin)}
+   bluetoothOpening=(key,opening)
+   defer{if bluetoothOpening?.0==key{bluetoothOpening=nil}}
+   let stream=try await withTaskCancellationHandler(operation:{try await opening.value},onCancel:{opening.cancel()})
    guard !invalidated else{await stream.close();throw CPError("Connection changed. Nothing was resent.")};bluetoothStream=stream;pending.removeAll();return}
   let tls=NWProtocolTLS.Options();let expected=pair.pin
   sec_protocol_options_set_verify_block(tls.securityProtocolOptions,{_,trust,complete in let value=sec_trust_copy_ref(trust).takeRetainedValue();guard let chain=SecTrustCopyCertificateChain(value) as? [SecCertificate],let cert=chain.first else{complete(false);return};let hash=SHA256.hash(data:SecCertificateCopyData(cert) as Data).map{String(format:"%02x",$0)}.joined();complete(hash==expected)},queue)

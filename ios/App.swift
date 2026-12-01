@@ -23,11 +23,12 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
  var reportedTransport:String?
  var activeCommands=0
  var lastUSBCheck=Date.distantPast
+ var choosingHelper=false
  var helperRecovery:Task<Void,Never>?
  var lastHelperSearch=Date.distantPast
  var connectionChoiceRevision=0
  func findReadyHelperIfAutomatic(){
-  guard mode=="bridge",activeCommands==0,helperRecovery==nil,
+  guard mode=="bridge",activeCommands==0,!choosingHelper,helperRecovery==nil,
    (UserDefaults.standard.string(forKey:"QCPad.TransportPreference") ?? "auto")=="auto",
    Date().timeIntervalSince(lastHelperSearch)>10 else{return}
   lastHelperSearch=Date();let revision=connectionChoiceRevision,preferred=pairing?.pin,expectedDevice=UserDefaults.standard.string(forKey:"QCPad.QCDeviceIdentity")
@@ -37,8 +38,10 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    try? await Task.sleep(nanoseconds:2_000_000_000)
    var choices:[String:Pairing]=[:],available:[AutomaticHelperChoice.Availability]=[]
    for helper in hub.helpers.prefix(4){
+    guard !Task.isCancelled else{return}
     guard connectionChoiceRevision==revision,mode=="bridge",activeCommands==0 else{hub.stopSearch();return}
     guard let info=try? await hub.information(helper.id) else{continue}
+    guard !Task.isCancelled,connectionChoiceRevision==revision,!choosingHelper else{return}
     let p=Pairing(host:helper.id.uuidString,port:info.psm,pin:info.pin,token:String(repeating:"0",count:40))
     let probe=BridgeClient(p)
     if let status=try? await probe.settings([:]),let qc=status["quadCortex"] as? [String:Any]{
@@ -596,11 +599,16 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   case "chooseBluetooth":
    connectionChoiceRevision+=1
    guard let text=body["id"] as? String,let id=UUID(uuidString:text) else{throw CPError("Choose a nearby PedalBridge.")}
+   choosingHelper=true;defer{choosingHelper=false}
+   helperRecovery?.cancel()
+   if let old=bridge{await old.stop()}
+   do {
    let info=try await BluetoothEditorHub.shared.information(id)
    let p=Pairing(host:id.uuidString,port:info.psm,pin:info.pin,token:String(repeating:"0",count:40))
    let client=BridgeClient(p);try await client.refreshToken();let saved=await client.pair;try store(saved)
    if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()}
    pairing=saved;bridge=client;mode="bridge";if (UserDefaults.standard.string(forKey:"QCPad.TransportPreference") ?? "auto") != "auto"{UserDefaults.standard.set("bridge",forKey:"QCPad.TransportPreference")};UserDefaults.standard.set(mode,forKey:"QCPad.Transport");BluetoothEditorHub.shared.stopSearch();return ["ok":true]
+   }catch{bridge=pairing.map{BridgeClient($0)};throw error}
   case "bridgeSettings":
    guard let bridge else{throw CPError("Choose PedalBridge first.")};return try await bridge.settings(body)
   case "discover":return await discovery.search()

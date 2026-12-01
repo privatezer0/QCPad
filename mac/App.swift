@@ -77,11 +77,14 @@ import CryptoKit
    return BluetoothEditorHub.shared.helpers.map{["id":$0.id.uuidString,"name":$0.name]}
   case "chooseBluetooth":
    guard let text=body["id"] as? String,let id=UUID(uuidString:text) else{throw CPError("Choose a nearby PedalBridge.")}
+   if let old=bridge{await old.stop()}
+   do {
    let info=try await BluetoothEditorHub.shared.information(id)
    let p=Pairing(host:id.uuidString,port:info.psm,pin:info.pin,token:String(repeating:"0",count:40))
    let client=BridgeClient(p);try await client.refreshToken();let saved=await client.pair;try store(saved)
    if mode=="usb"{_ = try await native("stop",[:])};if let bridge{await bridge.stop()}
    pairing=saved;bridge=client;mode="bridge";UserDefaults.standard.set("bridge",forKey:"QCPad.TransportPreference");UserDefaults.standard.set(mode,forKey:"QCPad.Transport");BluetoothEditorHub.shared.stopSearch();return ["ok":true]
+   }catch{bridge=pairing.map{BridgeClient($0)};throw error}
   case "bridgeSettings":
    guard let bridge else{throw CPError("Choose PedalBridge first.")};return try await bridge.settings(body)
   case "discover":return await discovery.search()

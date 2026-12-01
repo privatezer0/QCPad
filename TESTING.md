@@ -1878,3 +1878,42 @@ USB. No helper/pedal restart, preset write or app replacement was used to make
 that observation. A16 app relaunch alone did not resolve the reported failure;
 its Bluetooth reset result is still pending. Do not label the transport fixed
 from the UI test.
+
+## A16 connection lifecycle fix — iOS 1.0(60), November 30
+
+The A16 trace showed successful bridge-information reads immediately followed
+by app-initiated teardown; a completed attempt's timeout could also fire during
+a newer attempt. Metadata deadlines now belong to a specific attempt and clear
+when it completes. Identity resolution inspects each candidate once per lookup
+and does not disconnect shared metadata links for another saved identity.
+Stopping a client cancels its pending Bluetooth open; manual selection pauses
+old automatic recovery and stops the old client before connecting the choice.
+Failed selection retains the saved configuration for later recovery. Identity
+verification, the single editor lease and no-replay guards remain in place.
+
+Added `python3 scripts/test_bluetooth_lifecycle.py`: it compiles the real Swift
+client against a CoreBluetooth test double. Cases cover an old deadline versus
+a replacement attempt, a nonmatching lookup versus shared discovery metadata,
+and stopping recovery during a manual choice. The retained pre-fix source fails
+with a Bluetooth timeout after its first metadata request succeeded; all three
+cases pass with the fix. This test uses no radio, network peer or pedal writes.
+
+Validation: full iOS Release compile and current engine/one-driver content check,
+signed A16 Release build, identity/Keychain group comparison with retained58,
+complete current web asset comparison and Mac Swift compilation pass. Browser
+and Python suites passed for the included chooser UI change. A16 normal build60
+installed over the same bundle without uninstall/data reset. Actual A16 trace
+opens the editor channel and remains free of the old timeout/teardown events;
+owner confirms the live QC grid works. Original saved QC identity is unchanged.
+Normal relaunch removes the opt-in diagnostic argument; remembered reconnect
+confirmation is recorded separately when received.
+
+Only the A16 installation was updated. Working iPad Pro, Pi/helper configuration,
+Mac installation and all pedal presets/settings were left unchanged. The retained
+full USB iPad58 installer and public TestFlight58 archive remain separate and
+unchanged; this is not a new TestFlight submission or a new Pro USB qualification.
+
+Troubleshooting builds can be launched with `--bluetooth-diagnostics` to save up
+to120 recent connection-stage records in the local app container. Logging is off
+on normal launch. It excludes helper names, addresses, identities, credentials,
+raw traffic and pedal data. Private owner logs are not repository fixtures.
