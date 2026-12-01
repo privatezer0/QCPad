@@ -1,3 +1,24 @@
+# Public Android beta download — November 30, 2026
+
+The owner authorized the Android beta APK on the website's download page.
+Public release: https://github.com/privatezer0/QCPad/releases/tag/android-0.13.4-beta.1-build10 .
+The existing signed Android0.13.4-beta.1(10) APK was uploaded unchanged, with
+SHA256 d281659492b904aa1ffcadaa01df4b977e732700cfe1c9f25d540249c4318761.
+GitHub's digest matches the accepted owner package; unauthenticated download HEAD
+returned200 and42597491bytes. No Android rebuild or new hardware test is inferred.
+The release is a prerelease and remains beta, not relabeled stable1.0.
+
+Owner-supplied public iPad TestFlight invitation:
+https://testflight.apple.com/join/GzQujG8Y . Build1.0(60) approved as previously
+recorded. The current public iPad build requires PedalBridge until Apple's
+DriverKit distribution approval; future direct iPad USB requires compatible
+M-series hardware. A16 continues through PedalBridge. Development IPAs remain
+private owner backups and were not published for arbitrary sideloading.
+
+Website instructions: https://bedroom-player-studios.earnedmorningglory6.chatgpt.site/#download .
+
+---
+
 # Public platform delivery — November27,2026
 
 Source repository is public; full-history secret scanning found no credentials.
