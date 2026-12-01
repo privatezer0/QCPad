@@ -1842,3 +1842,20 @@ identities. These local tests do not qualify Bluetooth hardware. Actual iPad54
 Mac-without-QC to Pi-with-the-same-QC recovery passed with zero editor writes
 and an independently verified complete native spare fingerprint. See the dated
 iOS smoke ledger for remaining route/release limitations.
+
+## Bluetooth-first Pi setup candidate — November 30
+
+The PedalBridge tab can name a Pi helper, optionally join Wi-Fi with a country
+code, and create an Ethernet SSH login on a blank appliance image. Existing Pi
+owner accounts cannot be reset here. Setup passwords clear after sending; fixed
+native field allowlists are retained. The helper's full display name updates
+when discovery sees its new advertisement; the saved connection identity stays
+unchanged. Mac helpers keep their existing networking behavior.
+
+Validation: complete browser suite, 182 Python tests, new two-size setup fixture,
+Android Java compilation and full iOS Release compilation passed. The compile
+candidate retains the direct Python runtime, one USB driver and current web
+sources; no installed iOS build or release artifact was replaced. Actual Pi
+Bluetooth first-boot/name/reconnect and the affected installed iOS paths still
+need physical qualification before release. No pedal edits were made for this
+setup work.

@@ -90,7 +90,7 @@ actor BridgeClient {
   let client=BridgeClient(pair)
   do {try await client.refreshToken();try await client.openSocket();let p=await client.pair
    var request:[String:Any]=["protocol":1,"channel":"settings","token":p.token,"action":body["action"] as? String ?? "status"]
-   for key in ["ssid","password","enabled"]{if let value=body[key]{request[key]=value}}
+   for key in ["ssid","password","enabled","name","username","sshPassword","country"]{if let value=body[key]{request[key]=value}}
    try await client.send(request);let reply=try await client.line();await client.disconnect()
    guard reply["ok"] as? Bool==true else{throw CPError(reply["error"] as? String ?? "PedalBridge setting failed.")};return reply
   }catch{await client.disconnect();throw error}
