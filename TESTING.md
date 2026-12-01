@@ -1862,3 +1862,19 @@ setup work.
 Mac follow-up: the AppKit host and the same shared Swift Bluetooth/settings
 sources also compile successfully for arm64 macOS. This is a compile check,
 not a newly installed or signed release qualification.
+
+## A16 helper selection investigation — November 30
+
+A helper retry now immediately replaces any earlier error with “Connecting to”
+the selected helper while the native operation is pending. A held-result browser
+test covers failure, immediate retry feedback, a later failure and success, with
+no pedal commands. The complete browser suite, 182 Python tests and full iOS
+Release compilation/current runtime/one-driver bundle content check pass.
+
+This fixes stale chooser feedback only. An owner-reported Bluetooth timeout on
+the A16 remains under investigation. The same new Pi image is owner-reported
+connected from both iPad Pro apps; wired settings report both pedals online over
+USB. No helper/pedal restart, preset write or app replacement was used to make
+that observation. A16 app relaunch alone did not resolve the reported failure;
+its Bluetooth reset result is still pending. Do not label the transport fixed
+from the UI test.
