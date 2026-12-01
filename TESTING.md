@@ -1948,3 +1948,13 @@ independent flash test; no normal relaunch is claimed during that walkthrough.
 A new fresh-flash cycle across every device is still unqualified, as are the
 original cold-boot USB-unavailable reports. Do not treat changed identity alone
 as proof of every failure or claim a new Pro direct-USB hardware smoke.
+
+## Independent fresh-flash connection cycle passed — November 30
+
+After the Pro60/A16 recovery fix, the owner independently reflashed the same Pi
+image, then explicitly confirmed all three test tablets discover the new Pi,
+connect and load the live grid/controls. No client/helper change or card-writing
+assistance was made by the agent during that walkthrough. This replaces the
+previous pending fresh-cycle status for discovery and live connection. It is
+owner-observed acceptance; it is not a new every-operation/write/transport smoke
+or first-time name/Wi-Fi/SSH setup qualification. Installed apps remain unchanged.
