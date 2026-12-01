@@ -1,13 +1,21 @@
 # QCPad — current releases
 
-**iOS 1.0 (58)** is submitted for TestFlight beta review. This TestFlight version
+The owner accepts the M-series iPad 1.0 (60), A16 iPad 1.0 (60), and Android
+0.13.4-beta.1 (10) builds as ready for beta. The final repeated
+Pi flash found the bridge on all three tablets; the preceding independent flash
+connected and loaded live controls on all three tablets. [Beta delivery record](docs/BETA_DELIVERY.md).
+
+
+**iOS 1.0 (60)** is approved in TestFlight and assigned to QCPad Public Beta.
+[Submission details](docs/TESTFLIGHT.md). The TestFlight version
 uses **PedalBridge on a Mac or Raspberry Pi**; direct iPad USB distribution is
 waiting for Apple's DriverKit approval. Direct USB remains available in the full
 development build on supported M-series iPads.
 
 **Android 0.13.4-beta.1 (10)** is built with the current shared editor and pedal
-engine. It remains a beta pending the next physical-device smoke tests. Android
-supports direct USB and PedalBridge. Package validation is not a hardware pass.
+engine. It remains versioned as beta; the owner has accepted it for beta testing after
+the repeated Pi flash passed. Android supports direct USB and PedalBridge.
+Package validation alone is not a hardware pass.
 
 Preset import/export remains experimental. Export includes a text list of the
 Captures and IRs a preset needs; those sounds must be transferred separately.

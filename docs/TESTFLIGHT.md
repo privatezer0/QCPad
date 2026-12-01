@@ -1,3 +1,30 @@
+# QCPad iOS 1.0 (60) — approved November 30, 2026
+
+The final Store60 Release archive and App Store Connect upload succeeded. Apple
+processing completed; the build was added to QCPad Public Beta and submitted with
+automatic tester notification enabled. App Store Connect then displayed **Approved**
+for 1.0 (60), assigned to QCPad Internal and QCPad Public Beta. The preceding 58
+is also approved. No new testers or public-link settings were added or changed.
+
+The archive's shared web resources are byte-identical to the installed, tested
+full Pro60 and A16-60 resources. Strict code-signature validation passed. This is
+the existing App Store-compatible PedalBridge host; the owner's full Pro USB app
+and A16 app were not replaced or relaunched during the manual flash test.
+
+DriverKit status independently checked in Apple's developer account: DriverKit
+USB Transport - VendorID is **Submitted**, requested November 28, 2026. Distribution
+is not assigned yet; the driver identifier retains development-only DriverKit and
+USB Transport. Public iPad USB remains unavailable until Apple grants distribution.
+Users can inspect the identifier's Capability Requests tab and click Submitted to
+view Request History. No approval or timeline is inferred from receipt alone.
+
+The owner separately confirmed a final repeated flash finds the Pi on all three
+tablets. The preceding cycle explicitly connected and loaded live controls on all
+three. Owner accepts the M-series, A16 and Android packages as ready for beta.
+No Android binary was rebuilt during this release.
+
+---
+
 # Upload stopped at owner request — November29,2026
 
 The separate Store57 upload attempt was cancelled (exit130) during App Store
