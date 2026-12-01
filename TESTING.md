@@ -1859,3 +1859,6 @@ sources; no installed iOS build or release artifact was replaced. Actual Pi
 Bluetooth first-boot/name/reconnect and the affected installed iOS paths still
 need physical qualification before release. No pedal edits were made for this
 setup work.
+Mac follow-up: the AppKit host and the same shared Swift Bluetooth/settings
+sources also compile successfully for arm64 macOS. This is a compile check,
+not a newly installed or signed release qualification.
