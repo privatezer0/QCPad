@@ -56,8 +56,10 @@ npm run test:phone
 
 The generated phone project/resources are isolated in `QCPadPhone.xcodeproj` and
 `build/PhoneResources`. The signing identity/bundle ID remains the established
-QCPad identity. This is a development installer for provisioned devices; it has
-not been uploaded to TestFlight or approved for public distribution.
+QCPad identity. The development installer is for provisioned devices. A separate archive of
+1.1 (62) was uploaded to TestFlight and submitted to QCPad Public Beta on
+December 3, 2026. Apple currently shows **Waiting for Review**; external download
+availability is not yet confirmed. See [TestFlight delivery](TESTFLIGHT.md).
 
 Validation includes seven phone viewport sizes, real touch swipe-versus-edit
 checks, parameter edits, explicit moves/cancellation, controls closing/reopening,

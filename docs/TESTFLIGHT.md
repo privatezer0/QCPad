@@ -1,3 +1,32 @@
+# QCPad iPhone 1.1 (62) — submitted December 3, 2026
+
+The isolated phone Release archive, strict signed phone-bundle validation and
+App Store Connect upload succeeded. Apple finished processing the upload and
+App Store Connect visibly shows **Waiting for Review**, assigned to **QCPad
+Internal** and **QCPad Public Beta**. Automatic tester notification is enabled.
+No new testers, invitations or public-link settings were added or changed.
+Approval and external download availability are not yet confirmed.
+
+This is the full shared editor with phone-specific portrait/landscape layouts,
+Grid/Presets/Live/More navigation, scrolling signal paths, focused controls and
+larger Live pads. It uses the existing bundle identity and requires PedalBridge
+on a Mac or Raspberry Pi with Quad Cortex connected to that helper by USB.
+No direct iPhone USB HID or MIDI-only edition is claimed. Phone testing notes,
+beta description and review instructions identify these requirements and retain
+existing experimental/unsupported-feature limits.
+
+The archived app passes identity, version/build, phone-only device family,
+orientation, code-signature, complete shared-resource equality and no-native-driver
+validation. Source/UI behavior is unchanged from the installed, validated build62
+(source c5ddcb3); the previous browser/phone/Python/hardware observations remain
+recorded in TESTING.md. Packaging is not additional pedal-write qualification.
+The working iPad installations, driver/runtime and existing approved 1.0 (60)
+beta were not replaced, expired or removed. Existing development installers
+remain in both Latest Version mirrors; the TestFlight upload is a separate
+Apple distribution artifact, not a replacement sideload installer.
+
+---
+
 # QCPad iOS 1.0 (60) — approved November 30, 2026
 
 The final Store60 Release archive and App Store Connect upload succeeded. Apple

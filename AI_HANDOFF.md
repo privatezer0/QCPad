@@ -1,3 +1,18 @@
+## iPhone TestFlight submitted — December 3, 2026
+
+Owner explicitly requested bundling/pushing the phone version to TestFlight.
+Isolated QCPadPhone Release archive of unchanged installed 1.1 (62) source c5ddcb3
+passed strict phone-bundle validation. Xcode automatic App Store Connect upload
+succeeded, Apple processing completed, and the existing QCPad record visibly shows
+**Waiting for Review**, assigned to QCPad Internal and QCPad Public Beta with
+automatic tester notification enabled. Phone What to Test, beta description and
+review instructions saved. No testers/invitations/public-link settings changed.
+Existing iPad60 beta/installations and full runtime/driver preserved. No new pedal
+writes or service restarts. External availability awaits Apple; do not infer
+approval. Development IPA remains unchanged in both delivery mirrors. See
+[release record](docs/TESTFLIGHT.md); private archive/upload logs are under
+work/PhoneTestFlight62 and build/PhoneTestFlight62, excluded from Git.
+
 ## iPhone installed and connected — final 1.1 (62), December 3, 2026
 
 Signed final build62 is installed on the iPhone15ProMax and independently reported

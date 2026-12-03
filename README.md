@@ -1,5 +1,8 @@
 ## iPhone build — 1.1 (62)
 
+Uploaded to TestFlight and submitted to QCPad Public Beta on December 3, 2026.
+Current Apple status: **Waiting for Review**. [Release record](docs/TESTFLIGHT.md).
+
 QCPad now has a separate iPhone target with the full PedalBridge editor. The phone
 keeps the iPad look and feature set with bottom Grid/Presets/Live/More navigation,
 a swipeable four-row signal chain, focused block controls/model browsing, explicit
