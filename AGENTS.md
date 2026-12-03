@@ -1,3 +1,13 @@
+## iPhone direction — owner instruction, 2026-12-03
+
+Build the full QCPad iOS editor for iPhone with the same visual identity and
+features, using phone-appropriate layouts and PedalBridge. Keep the phone target
+and build resources separate from the tested full iPad app/USB driver/runtime.
+Do not replace or reduce the working iPad installation. USB MIDI control-only is
+a separate future task, explicitly deferred by the owner. Native phone rendering,
+phone gesture regressions and existing tablet/browser/Python checks are required;
+fixtures and packaging do not establish physical pedal editing qualification.
+
 # QCPad
 
 - Work, caches and builds on external Alian. Owner sessions with access must read privatezer0/Handoff before continuing. Public contributors should use the sanitized README, AI_HANDOFF.md and TESTING.md in this repository. Preserve unrelated owner projects and audio settings.

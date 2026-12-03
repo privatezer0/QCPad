@@ -1,3 +1,40 @@
+## iPhone 1.1 (61): implemented and packaged — December 3, 2026
+
+Owner requested the complete iOS QCPad experience optimized for iPhone, with
+PedalBridge for full editing. MIDI-only control is explicitly deferred. Added an
+isolated QCPAD_PHONE/bridge host, retaining the original bundle/Keychain identity,
+all shared editor modules, Files support and foreground idle policy. Native iPad
+USB/driver/runtime and the existing iPad projects/installers are preserved.
+
+Phone UI has Grid/Presets/Live/More thumb navigation, a horizontally pannable
+four-path/eight-position chain, focused parameter and model panels, explicit
+context-guarded block moves, larger performance pads, portrait/landscape and short
+landscape treatment. Phone taps/pans are separate from tablet block dragging.
+Closing controls consumes delayed touch clicks so they cannot open Preferences
+underneath. Direct USB HID is not offered on iPhone; no unsupported transport is
+reported as working. See docs/IPHONE.md.
+
+TESTED: full existing browser suite, seven phone sizes including real touch panning
+without edits, explicit move/context and cancellation, repeat selection, parameter
+edits, search/scroll, scenes/Live/preferences; 183 Python tests; Bluetooth lifecycle
+regressions; signed iPhone Release and complete shared assets; native iPhone
+Simulator layout; full iPad Release and actual one-driver10/native runtime bundle
+validation. Native simulator used the existing isolated local fixture; it did not
+write a real pedal. A generation regression verifies phone builds cannot alter the
+full iPad project/resources even with UI-test generation requested.
+
+PACKAGED: QCPad-iPhone-1.1-build61-development.ipa, 393578 bytes, SHA256
+3993e9f824585283ea916e0d3f062ebff4710dfcb909b1e300e6674f6bc02bf1.
+Both normal Latest Version mirrors fully read back; existing iPad installers are
+unchanged. This is a provisioned development installer, not a TestFlight release.
+PHYSICAL INSTALLATION: signed 1.1 (61) installed on the paired iPhone 15 Pro Max
+through USB Installation Proxy once its intermittent cable connection held.
+Independent installed-app metadata confirms version/build and existing identity.
+CoreDevice network installation had failed; no device/service reset was used.
+Live pedal editing qualification is separate and is not claimed from installation.
+No Mac services, DHCP, helper setup, iPad apps or pedal tones were changed for this
+phone work. Private build/device receipts stay in work/Phone61, never Git.
+
 ## iOS 1.0 submitted; Android 0.13.4-beta.1 packaged
 
 QCPad iOS 1.0 (58) was uploaded and submitted to external TestFlight beta review.

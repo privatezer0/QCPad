@@ -21,3 +21,5 @@ QCPadStore.xcodeproj/
 
 # Generated from the same original master used by iPad and Mac.
 Android/app/src/main/res/drawable-nodpi/qcpad_icon.png
+
+QCPadPhone.xcodeproj/

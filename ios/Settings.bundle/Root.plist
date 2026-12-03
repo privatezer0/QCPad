@@ -6,7 +6,7 @@
 	<array>
 		<dict>
 			<key>FooterText</key>
-			<string>Connect this iPad to PedalBridge over your local network. Quad Cortex connects to the helper by USB.</string>
+			<string>Connect this device to PedalBridge over your local network. Quad Cortex connects to the helper by USB.</string>
 			<key>Title</key>
 			<string>PedalBridge</string>
 			<key>Type</key>

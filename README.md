@@ -1,3 +1,14 @@
+## iPhone build — 1.1 (61)
+
+QCPad now has a separate iPhone target with the full PedalBridge editor. The phone
+keeps the iPad look and feature set with bottom Grid/Presets/Live/More navigation,
+a swipeable four-row signal chain, focused block controls/model browsing, explicit
+block moves and larger performance pads. Portrait and landscape are supported.
+Direct full USB editing remains in the M-series iPad build; the phone uses
+PedalBridge. Existing iPad installations and their full USB runtime are preserved.
+See [iPhone guide and build instructions](docs/IPHONE.md) for operation, validation
+and the distinction between development delivery and physical qualification.
+
 # QCPad — current releases
 
 The owner accepts the M-series iPad 1.0 (60), A16 iPad 1.0 (60), and Android

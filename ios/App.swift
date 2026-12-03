@@ -105,8 +105,9 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    continuation.resume(returning:result)
   }catch{continuation.resume(throwing:error)}}}
  }
- override var supportedInterfaceOrientations:UIInterfaceOrientationMask{.landscape}
- override var prefersStatusBarHidden:Bool{true}
+ override var supportedInterfaceOrientations:UIInterfaceOrientationMask{UIDevice.current.userInterfaceIdiom == .phone ? .allButUpsideDown:.landscape}
+ override var prefersStatusBarHidden:Bool{UIDevice.current.userInterfaceIdiom != .phone}
+ override var preferredStatusBarStyle:UIStatusBarStyle{.lightContent}
  override func viewDidLoad(){
   super.viewDidLoad();
   #if QCPAD_STORE
@@ -117,6 +118,7 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
   #endif
   applyIdlePolicy();view.backgroundColor = .black
   let config=WKWebViewConfiguration();config.userContentController.add(self,name:"cortex")
+  if UIDevice.current.userInterfaceIdiom == .phone {config.userContentController.addUserScript(WKUserScript(source:"window.QCPadPhone=true;document.documentElement?.classList.add(\"qcpad-phone\");",injectionTime:.atDocumentStart,forMainFrameOnly:true))}
   #if DEBUG
   if CommandLine.arguments.contains("--observe-panel") {
    config.userContentController.addUserScript(WKUserScript(source:"window.CortexPanelDiagnostics=true;",injectionTime:.atDocumentStart,forMainFrameOnly:true))
@@ -587,6 +589,9 @@ final class Controller:UIViewController,WKScriptMessageHandler,WKNavigationDeleg
    return ["paired":pairing != nil,"mode":mode,"preference":UserDefaults.standard.string(forKey:"QCPad.TransportPreference") ?? "auto","host":pairing?.host ?? "","helper":pairing.map{"PedalBridge · "+String($0.pin.prefix(4))} ?? ""] as [String:Any]
   #endif
   case "transport":
+   #if QCPAD_PHONE
+   guard body["mode"] as? String != "usb" else{throw CPError("Use PedalBridge for full editing on iPhone.")}
+   #endif
    guard let value=body["mode"] as? String,["auto","usb","bridge"].contains(value) else{throw CPError("Choose USB or PedalBridge.")}
    connectionChoiceRevision+=1
    UserDefaults.standard.set(value,forKey:"QCPad.TransportPreference")

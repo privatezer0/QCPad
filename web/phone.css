@@ -1,0 +1,167 @@
+/* Phone-only presentation. Tablet and desktop geometry remains unchanged. */
+#phone-navigation,#phone-chain-hint,#phone-move-bar,#phone-block-actions,#phone-browser-close{display:none}
+.qcpad-phone{--phone-header:54px;--phone-nav:64px;--phone-accent:#adf05d}
+.qcpad-phone body{font-size:14px;background:#090b0c;overscroll-behavior:none;padding-bottom:var(--phone-nav)}
+.qcpad-phone button,.qcpad-phone input,.qcpad-phone select{min-height:44px}
+.qcpad-phone input,.qcpad-phone select,.qcpad-phone textarea{font-size:16px}
+.qcpad-phone header{height:var(--phone-header);flex:0 0 var(--phone-header);padding:5px 12px;gap:8px;background:#101214}
+.qcpad-phone header>nav,.qcpad-phone #performance-toolbar,.qcpad-phone footer{display:none}
+.qcpad-phone #connection{flex:1;min-width:0;gap:7px;overflow:hidden;flex-wrap:wrap;align-content:center;padding-right:4px;height:44px}
+.qcpad-phone #connection-symbol{font-size:25px;line-height:1;width:22px;flex-shrink:0;grid-row:1/3}
+.qcpad-phone #device-name{font-size:14px;font-weight:650;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qcpad-phone #connection-status{font-size:10px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a5adb3}
+.qcpad-phone .header-actions{gap:3px;flex-shrink:0}
+.qcpad-phone .header-actions>*{display:none}
+.qcpad-phone .header-actions #undo,.qcpad-phone .header-actions #redo{display:flex;min-width:44px;width:44px;height:44px;padding:10px;border:0;border-radius:9px}
+.qcpad-phone .header-actions .history-button span{display:none}
+.qcpad-phone .header-actions .history-button svg{width:22px;height:22px}
+.qcpad-phone #editor,.qcpad-phone #editor.browser-collapsed,.qcpad-phone #directory{display:flex;flex:1;min-height:0;height:auto;padding:8px 8px 0;gap:0;overflow:hidden}
+.qcpad-phone #editor>main{width:100%;min-width:0;flex:1}
+.qcpad-phone .preset-bar{display:grid;grid-template-columns:36px 36px minmax(0,1fr) 44px 38px;grid-template-rows:48px 44px;height:auto;flex:0 0 96px;gap:4px;margin-bottom:4px}
+.qcpad-phone .preset-bar>button{height:44px;min-width:0;padding:4px;border-radius:8px!important;background:#1b1f22}
+.qcpad-phone #preset-name{font-size:19px;line-height:1.2;font-style:normal;font-weight:600;padding:4px 8px;min-width:0}
+.qcpad-phone .preset-title{min-width:0;margin:0;gap:2px}
+.qcpad-phone .preset-slot{font-size:10px}
+.qcpad-phone #scenes{grid-row:2;grid-column:1/-1;margin:0;gap:3px;justify-content:stretch}
+.qcpad-phone #scenes button{width:auto;min-width:0;flex:1;min-height:44px;height:44px;padding:3px;font-size:15px;border-radius:8px;background:#202426}
+.qcpad-phone #scenes button.active{background:#ffdc3d;color:#111}
+.qcpad-phone #phone-chain-hint{display:flex;justify-content:space-between;gap:8px;padding:7px 5px 10px;font-size:11px;color:#9da5aa}
+.qcpad-phone #phone-chain-hint span:first-child{color:#d8dfe2;font-weight:600}
+.qcpad-phone #phone-grid-viewport{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border:1px solid #262d30;border-radius:12px;background:#0d1011;scrollbar-width:thin;scrollbar-color:#465247 transparent;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.qcpad-phone #signal-grid{width:728px;min-width:100%;height:100%;min-height:350px;padding:18px 8px 12px;gap:18px;grid-template-rows:repeat(4,minmax(64px,1fr));flex:none;position:relative}
+.qcpad-phone .grid-row{grid-template-columns:48px repeat(8,minmax(0,1fr)) 48px;gap:5px;min-height:64px}
+.qcpad-phone .cell{min-height:64px;display:flex;flex-direction:column;gap:4px;touch-action:pan-x pan-y;user-select:none}
+.qcpad-phone .cell .block-icon{width:46px;height:44px;min-height:44px;flex-shrink:0;border-radius:11px}
+.qcpad-phone .cell .label{display:block;width:100%;max-width:68px;font-size:9px;line-height:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c6ced2}
+.qcpad-phone .cell:empty:before{width:44px;height:44px;max-height:44px}
+.qcpad-phone .cell:empty:after{font-size:24px}
+.qcpad-phone .route{min-height:48px;height:48px;padding:3px 1px;font-size:10px;line-height:1.2;border-radius:10px}
+.qcpad-phone .route strong{font-size:16px}
+.qcpad-phone .branch-button{min-height:26px;min-width:75px;font-size:8px;top:-15px;padding:2px 6px}
+.qcpad-phone #parameters{display:none;position:fixed;z-index:20;inset:calc(var(--phone-header) + 4px) 8px calc(var(--phone-nav) + 6px);height:auto;max-height:none;margin:0;border:1px solid #40494e;border-radius:16px;background:#171c1f;box-shadow:0 10px 50px #000c;overflow:hidden}
+.qcpad-phone.phone-panel-open #parameters:not([hidden]){display:flex;flex-direction:column}
+.qcpad-phone .parameter-title{height:auto;min-height:96px;flex:0 0 auto;flex-wrap:wrap;padding:4px;background:#111719;gap:2px;align-content:start}
+.qcpad-phone .parameter-title #model-name{font-size:16px;line-height:22px;flex:1 1 calc(100% - 100px);min-width:0;padding:8px 2px}
+.qcpad-phone .parameter-title #close-parameters{order:-1;width:44px}
+.qcpad-phone .parameter-title #bypass{width:44px;margin-left:auto;font-size:24px}
+.qcpad-phone .parameter-title #remove{width:44px}
+.qcpad-phone .parameter-title #bypass-scenes{padding:4px 8px;font-size:12px}
+.qcpad-phone #control-view{margin-left:auto;min-height:44px}
+.qcpad-phone #control-view button{font-size:12px;padding:4px 10px;min-height:38px}
+.qcpad-phone #phone-block-actions{display:flex;gap:6px;padding:8px;flex-shrink:0;border-bottom:1px solid #2f383c}
+.qcpad-phone #phone-block-actions button{flex:1;background:#263035;font-size:12px;border:1px solid #3d494f}
+.qcpad-phone #knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:154px;height:auto;min-height:0;flex:1;overflow:auto;align-content:start}
+.qcpad-phone .parameter{padding:12px;gap:5px;border-bottom:1px solid #293034}
+.qcpad-phone .parameter label{font-size:13px;line-height:18px;overflow:hidden;text-overflow:ellipsis}
+.qcpad-phone .parameter output{font-size:17px;line-height:22px}
+.qcpad-phone .parameter .knob{width:58px;height:58px;min-height:58px;flex:none}
+.qcpad-phone .parameter .knob:before{height:18px;top:3px}
+.qcpad-phone .parameter input[type=range]{min-height:44px;height:44px;flex:0 0 44px}
+.qcpad-phone .parameter-choice,.qcpad-phone .parameter-switch,.qcpad-phone .parameter-tools{min-height:44px;flex-basis:auto;height:auto;font-size:13px}
+.qcpad-phone .parameter-tools button{min-height:36px;font-size:11px}
+.qcpad-phone .parameter-footer{flex:0 0 auto;min-height:92px;height:auto;flex-wrap:wrap;justify-content:center;gap:4px;padding:5px;background:#111719}
+.qcpad-phone .parameter-footer button{min-height:40px;padding:6px 10px;font-size:12px}
+.qcpad-phone #assign{margin-left:0}
+.qcpad-phone #browser{display:none;position:fixed;z-index:25;inset:calc(var(--phone-header) + 4px) 8px calc(var(--phone-nav) + 6px);border:1px solid #40494e;box-shadow:0 10px 50px #000c;border-radius:16px;background:#171c1f;overflow:auto}
+.qcpad-phone.phone-browser-open #browser:not([hidden]){display:block}
+.qcpad-phone .browser-heading{position:sticky;top:0;background:#171c1f;z-index:1;min-height:56px}
+.qcpad-phone .browser-heading h2{flex:1;font-size:14px}
+.qcpad-phone #phone-browser-close{display:block;color:var(--phone-accent);padding:6px 12px}
+.qcpad-phone #browser input{height:44px;font-size:16px}
+.qcpad-phone #categories button,.qcpad-phone #models button{min-height:56px;font-size:15px;padding:12px}
+.qcpad-phone #phone-navigation{display:grid;position:absolute;bottom:0;left:0;right:0;z-index:30;grid-template-columns:repeat(4,1fr);height:var(--phone-nav);gap:0;background:#121719;border-top:1px solid #344039;box-shadow:0 -6px 20px #0005}
+.qcpad-phone #phone-navigation button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:56px;padding:5px;color:#9da8ad;font-size:10px;border:0;background:transparent}
+.qcpad-phone #phone-navigation button[aria-current=page]{color:var(--phone-accent)}
+.qcpad-phone #phone-navigation svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.qcpad-phone dialog{width:calc(100vw - 16px);max-width:none;max-height:calc(100dvh - 16px);padding:18px 14px;border-radius:18px;overscroll-behavior:contain}
+.qcpad-phone dialog h2{font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.qcpad-phone dialog form{position:sticky;top:-18px;padding:8px 0;background:#181818;z-index:2;gap:8px;align-items:center}
+.qcpad-phone dialog .dialog-close{min-width:44px;min-height:44px;border-radius:12px;background:#292f32;flex-shrink:0}
+.qcpad-phone .tabs{overflow-x:auto;gap:4px}
+.qcpad-phone .tabs button{min-width:0;font-size:12px;padding:7px}
+.qcpad-phone #phone-more-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qcpad-phone #phone-more-actions button{min-height:64px;text-align:left;padding:14px;font-size:14px;background:#242b2e;border:1px solid #3c474c}
+.qcpad-phone #directory{flex-direction:column}
+.qcpad-phone #directory aside{flex:none;max-height:146px;border:0;border-radius:0;padding:0;background:none;overflow:auto}
+.qcpad-phone #directory aside h2{display:none}
+.qcpad-phone #search-presets{width:100%;margin:0 0 8px;min-height:44px}
+.qcpad-phone #folders{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.qcpad-phone #folders button{white-space:nowrap;width:auto;flex-shrink:0;border:1px solid #394245;border-radius:9px;padding:7px 13px;font-size:12px}
+.qcpad-phone #directory>main{flex:1;min-height:0}
+.qcpad-phone .library-heading{min-height:55px;gap:6px;align-items:center}
+.qcpad-phone .library-heading h2{min-width:0;flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qcpad-phone #library-tools{font-size:12px;min-height:44px}
+.qcpad-phone #presets button{font-size:15px;min-height:58px;line-height:22px}
+.qcpad-phone #gig-dialog{height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);width:calc(100vw - 16px);padding:12px;overflow:auto}
+.qcpad-phone #gig-dialog form h2{font-size:17px;min-width:0}
+.qcpad-phone #gig-dialog .tabs button{min-height:44px;font-size:12px}
+.qcpad-phone #gig-pads{height:auto;min-height:calc(100% - 130px);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(96px,1fr));gap:9px}
+.qcpad-phone .gig-pad{font-size:18px;min-height:96px;padding:12px!important;border-radius:13px}
+.qcpad-phone .pad-name{font-size:17px;overflow-wrap:anywhere}
+.qcpad-phone .stomp-hardware{height:40px}
+.qcpad-phone .gig-pad small,.qcpad-phone .pad-indicator{font-size:10px}
+.qcpad-phone #device-search{padding:22px 16px;margin:auto 0;max-width:100%}
+.qcpad-phone #device-search h2,.qcpad-phone #usb-editor-notice h2{font-size:22px}
+.qcpad-phone #usb-editor-notice{padding:18px!important;max-width:100%;margin:0!important;font-size:14px}
+.qcpad-phone #toast{bottom:calc(var(--phone-nav) + 10px);max-width:calc(100% - 24px);font-size:13px}
+.qcpad-phone .advanced-actions,.qcpad-phone .advanced-fields{grid-template-columns:1fr!important}
+.qcpad-phone .io-row{grid-template-columns:50px minmax(0,1fr);gap:8px}
+.qcpad-phone .io-row>*{min-width:0}
+.qcpad-phone .block-context-menu{max-width:calc(100vw - 20px)}
+.qcpad-phone #phone-move-bar{display:none;gap:8px;align-items:center;justify-content:space-between;font-size:12px;padding:5px 8px;background:#263326;border:1px solid #63805c;border-radius:8px;margin-bottom:8px}
+.qcpad-phone.phone-moving #phone-move-bar{display:flex}
+@media(orientation:landscape){
+ .qcpad-phone{--phone-header:46px;--phone-nav:52px}
+ .qcpad-phone #connection{flex-wrap:nowrap;height:42px}
+ .qcpad-phone .preset-bar{grid-template-columns:36px 36px minmax(120px,1fr) 44px minmax(250px,1.2fr) 36px;grid-template-rows:44px;flex-basis:48px}
+ .qcpad-phone #scenes{grid-row:1;grid-column:5}
+ .qcpad-phone #edit-scenes{grid-column:6}
+ .qcpad-phone #phone-chain-hint{padding:3px 5px 6px}
+ .qcpad-phone #signal-grid{min-height:330px}
+ .qcpad-phone #parameters{inset:calc(var(--phone-header) + 4px) 8px calc(var(--phone-nav) + 4px)}
+ .qcpad-phone #knobs{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:140px}
+ .qcpad-phone .parameter-title{min-height:48px;flex-wrap:nowrap}
+ .qcpad-phone .parameter-title #model-name{flex:1;font-size:14px}
+ .qcpad-phone #phone-block-actions{padding:4px 8px}
+ .qcpad-phone #phone-block-actions button{min-height:34px}
+ .qcpad-phone .parameter-footer{min-height:44px;flex-wrap:nowrap}
+ .qcpad-phone #gig-pads{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(92px,1fr));min-height:calc(100% - 112px)}
+}
+@media(prefers-reduced-motion:reduce){.qcpad-phone *{scroll-behavior:auto!important}}
+/* Keep the control header's second row reachable at every phone width. */
+.qcpad-phone .parameter-title{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-rows:44px 44px;min-height:96px;align-items:center}
+.qcpad-phone .parameter-title>*{position:static!important;transform:none!important;margin:0!important;max-width:100%;min-width:0}
+.qcpad-phone .parameter-title #close-parameters{grid-column:1;grid-row:1}
+.qcpad-phone .parameter-title #model-name{grid-column:2;grid-row:1;padding:4px;font-size:15px}
+.qcpad-phone .parameter-title #remove{grid-column:3;grid-row:1}
+.qcpad-phone .parameter-title #bypass-scenes{grid-column:1;grid-row:2;padding:2px;font-size:10px;width:44px}
+.qcpad-phone .parameter-title #control-view{grid-column:2;grid-row:2;justify-self:end;width:auto;display:flex}
+.qcpad-phone .parameter-title #bypass{grid-column:3;grid-row:2;justify-self:end}
+.qcpad-phone .preset-title{gap:6px;align-items:baseline;justify-content:flex-start}
+.qcpad-phone .preset-number{font-size:11px;flex:none}
+@media(orientation:landscape){
+ .qcpad-phone .parameter-title{grid-template-columns:40px minmax(100px,1fr) 40px 54px 40px 140px;grid-template-rows:44px;min-height:48px}
+ .qcpad-phone .parameter-title #close-parameters{grid-column:1;grid-row:1}
+ .qcpad-phone .parameter-title #model-name{grid-column:2;grid-row:1}
+ .qcpad-phone .parameter-title #remove{grid-column:3;grid-row:1}
+ .qcpad-phone .parameter-title #bypass-scenes{grid-column:4;grid-row:1}
+ .qcpad-phone .parameter-title #bypass{grid-column:5;grid-row:1}
+ .qcpad-phone .parameter-title #control-view{grid-column:6;grid-row:1}
+}
+.qcpad-phone #preset-name{display:flex;align-items:center;gap:2px}
+.qcpad-phone #preset-name .preset-bank,.qcpad-phone #preset-name .preset-letter{font-size:12px;line-height:18px;flex:none}
+.qcpad-phone #preset-name .preset-title{font-size:17px;line-height:22px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:5px}
+.qcpad-phone #text-content{min-width:0;max-width:100%;overflow-x:auto}
+.qcpad-phone dialog img,.qcpad-phone dialog canvas{max-width:100%}
+@media(orientation:landscape) and (max-height:360px){
+ /* On short phones the focused controls use the whole safe-area viewport. */
+ .qcpad-phone #parameters{inset:4px 8px;z-index:40}
+}
+.qcpad-phone .preset-bar{grid-template-columns:44px 44px minmax(0,1fr) 44px 44px}
+.qcpad-phone #scenes{min-width:0;overflow-x:auto;scrollbar-width:none}
+.qcpad-phone #scenes button{min-width:44px;flex:1 0 44px}
+@media(orientation:landscape){
+ .qcpad-phone .preset-bar{grid-template-columns:44px 44px minmax(80px,1fr) 44px minmax(180px,1.3fr) 44px}
+}
+/* The tablet's drag surface disables panning; phone cells deliberately allow it. */
+.qcpad-phone #signal-grid,.qcpad-phone .cell,.qcpad-phone .cell *{touch-action:pan-x pan-y}
