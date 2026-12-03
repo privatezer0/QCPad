@@ -1,4 +1,4 @@
-## iPhone build — 1.1 (61)
+## iPhone build — 1.1 (62)
 
 QCPad now has a separate iPhone target with the full PedalBridge editor. The phone
 keeps the iPad look and feature set with bottom Grid/Presets/Live/More navigation,

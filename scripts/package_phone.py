@@ -2,7 +2,7 @@
 import argparse,hashlib,pathlib,subprocess,sys,tempfile,zipfile
 p=argparse.ArgumentParser();p.add_argument('--app',type=pathlib.Path,required=True);p.add_argument('--output-dir',type=pathlib.Path,required=True);a=p.parse_args();app=a.app.resolve();out=a.output_dir.resolve();out.mkdir(parents=True,exist_ok=True)
 subprocess.run([sys.executable,str(pathlib.Path(__file__).with_name('validate_phone_bundle.py')),str(app)],check=True)
-ipa=out/'QCPad-iPhone-1.1-build61-development.ipa'
+ipa=out/'QCPad-iPhone-1.1-build62-development.ipa'
 with tempfile.TemporaryDirectory(dir=out) as td:
  payload=pathlib.Path(td)/'Payload';payload.mkdir();subprocess.run(['ditto',str(app),str(payload/app.name)],check=True)
  subprocess.run(['ditto','-c','-k','--norsrc','--keepParent',str(payload),str(ipa)],check=True)

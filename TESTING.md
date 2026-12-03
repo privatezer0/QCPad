@@ -1,3 +1,23 @@
+## iPhone installed and connected — final 1.1 (62), December 3, 2026
+
+Signed final build62 is installed on the iPhone15ProMax and independently reported
+as1.1/62 by Installation Proxy. Normal launch succeeded without QA flags. The
+preceding61 phone session visibly connected over PedalBridge and displayed live QC
+block controls. An observed active Scene-chip/power overlap in actual landscape
+was fixed in62, with a new pairwise header-geometry regression at all seven sizes.
+The full phone suite passes again, including active Scene participation, actual
+finger panning and guarded explicit moves. No agent tone/MIDI/save writes were
+used to qualify the phone. Existing native validation and iPad60/driver10 remain.
+
+Final IPA: QCPad-iPhone-1.1-build62-development.ipa,393670bytes,SHA256
+509a58084e7718b03feae6acd5167a68cb752d0e9b730d00100e7075ad4c31ea.
+Both LatestVersion mirrors fully SHA-read back;61retained privately, retired only
+from affected phone delivery entries. Existing iPad packages/installations are
+unchanged. No TestFlight upload or public distribution claim. Owner explicitly
+keeps any MIDI-only version for a separate later task. USB instability caused
+initial deployment failures; a short device watcher caught the working connection.
+No Mac/helper/DHCP service was restarted to install the phone app.
+
 ## iPhone 1.1 (61): implemented and packaged — December 3, 2026
 
 Owner requested the complete iOS QCPad experience optimized for iPhone, with

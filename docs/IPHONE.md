@@ -1,4 +1,4 @@
-# QCPad for iPhone — 1.1 (61)
+# QCPad for iPhone — 1.1 (62)
 
 The iPhone build uses the complete QCPad editor through PedalBridge. It keeps the
 same dark interface, colored equipment icons, scene colors, preset library and

@@ -165,3 +165,12 @@
 }
 /* The tablet's drag surface disables panning; phone cells deliberately allow it. */
 .qcpad-phone #signal-grid,.qcpad-phone .cell,.qcpad-phone .cell *{touch-action:pan-x pan-y}
+/* Override the tablet's two-ID Scene chip width inside the phone header grid. */
+.qcpad-phone #parameters .parameter-title #bypass-scenes{width:100%;max-width:100%;min-width:0;height:44px;min-height:44px;padding:2px;margin:0!important;font-size:10px;line-height:16px;border-radius:9px}
+.qcpad-phone #parameters .parameter-title #bypass-scenes:before{display:none}
+@media(orientation:landscape){
+ .qcpad-phone .parameter-title{grid-template-columns:40px minmax(100px,1fr) 40px 74px 44px 140px}
+}
+@media(orientation:landscape){
+ .qcpad-phone .parameter-title{grid-template-columns:44px minmax(100px,1fr) 44px 74px 44px 140px}
+}

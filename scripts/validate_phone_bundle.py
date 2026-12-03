@@ -4,7 +4,7 @@ app=pathlib.Path(sys.argv[1]);root=pathlib.Path(__file__).resolve().parents[1]
 info=plistlib.loads((app/'Info.plist').read_bytes())
 assert info['CFBundleIdentifier']=='com.privatezero.cortexpad' and info['CFBundleDisplayName']=='QCPad'
 assert info['UIDeviceFamily']==[1]
-assert info['CFBundleShortVersionString']=='1.1' and info['CFBundleVersion']=='61'
+assert info['CFBundleShortVersionString']=='1.1' and info['CFBundleVersion']=='62'
 assert info['UISupportedInterfaceOrientations']==['UIInterfaceOrientationPortrait','UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight']
 assert info['NSBluetoothAlwaysUsageDescription'] and info['NSLocalNetworkUsageDescription'] and '_pedalbridge._tcp' in info['NSBonjourServices']
 assert info.get('UIFileSharingEnabled') and info.get('LSSupportsOpeningDocumentsInPlace')
@@ -18,4 +18,4 @@ subprocess.run(['codesign','--verify','--deep','--strict',str(app)],check=True)
 profile=plistlib.loads(subprocess.check_output(['security','cms','-D','-i',str(app/'embedded.mobileprovision')],stderr=subprocess.DEVNULL))
 assert profile['Entitlements']['application-identifier'].endswith('.com.privatezero.cortexpad')
 assert profile.get('ProvisionedDevices'),'Development installer must have provisioned devices'
-print('Validated signed full iPhone editor: identity, 1.1(61), portrait/landscape, all shared features/resources, Bluetooth/PedalBridge, Files, no unsupported USB driver.')
+print('Validated signed full iPhone editor: identity, 1.1(62), portrait/landscape, all shared features/resources, Bluetooth/PedalBridge, Files, no unsupported USB driver.')

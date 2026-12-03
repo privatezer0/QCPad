@@ -9,7 +9,7 @@ class PhoneProjectTests(unittest.TestCase):
   subprocess.run([sys.executable,str(ROOT/'scripts/prepare_project.py')],cwd=ROOT,env=dict(os.environ,QCPAD_PHONE='1',QCPAD_UI_TESTS='1'),check=True,capture_output=True)
   for path,data in before.items():self.assertEqual(path.read_bytes(),data,str(path))
   info=plistlib.loads((ROOT/'build/PhoneResources/Info.plist').read_bytes())
-  self.assertEqual(info['CFBundleVersion'],'61');self.assertIn('UIInterfaceOrientationPortrait',info['UISupportedInterfaceOrientations'])
+  self.assertEqual(info['CFBundleVersion'],'62');self.assertIn('UIInterfaceOrientationPortrait',info['UISupportedInterfaceOrientations'])
   project=(ROOT/'QCPadPhone.xcodeproj/project.pbxproj').read_text()
   self.assertIn('QCPAD_PHONE',project);self.assertIn('QCPAD_STORE',project);self.assertIn('TARGETED_DEVICE_FAMILY = "1"',project)
   self.assertIn('ios/StoreNativeEditor.m',project)
