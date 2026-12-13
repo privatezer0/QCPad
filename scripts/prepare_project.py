@@ -14,7 +14,7 @@ if phone:
  info['UISupportedInterfaceOrientations']=['UIInterfaceOrientationPortrait','UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight']
  info['UIStatusBarHidden']=False
 (out/'Info.plist').write_bytes(plistlib.dumps(info))
-if not phone:(root/'ios/CortexPad.entitlements').write_bytes(plistlib.dumps({'com.apple.developer.driverkit.communicates-with-drivers':True,'com.apple.developer.system-extension.install':True}))
+if not phone:(root/'ios/CortexPad.entitlements').write_bytes(plistlib.dumps({'com.apple.developer.driverkit.communicates-with-drivers':True}))
 store=phone or os.environ.get('QCPAD_DISTRIBUTION')=='1'
 objects={}
 def obj(k,v):
