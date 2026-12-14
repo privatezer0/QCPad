@@ -1,3 +1,14 @@
+## Full USB TestFlight66 packaging — December13,2026
+
+Current task supersedes the old pending-DriverKit notes: Apple approval email
+December8 confirms DriverKit/USB VendorID assigned. Full64 was uploaded but Apple
+rejected it for missing `_ssl` and `_hashlib` framework privacy manifests.
+Full66 preserves native editor/runtime/driver10 and fixes privacy packaging before
+framework signing.186 Python tests, signed archive and strict full bundle checks
+pass;16 shared web files match. See docs/TESTFLIGHT.md for verified delivery status.
+No pedal writes, physical route changes, service restarts or owner app replacement.
+All new work is on external Alian; prior internal build64 artifacts left untouched.
+
 ## iPhone TestFlight submitted — December 3, 2026
 
 Owner explicitly requested bundling/pushing the phone version to TestFlight.

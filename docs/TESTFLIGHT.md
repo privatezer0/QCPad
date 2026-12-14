@@ -1,3 +1,38 @@
+# Full USB iPad 1.1 (66) — December 13, 2026
+
+Build64 was rejected with ITMS-91061: the CPython `_ssl.framework` and
+`_hashlib.framework` each lacked a bundled privacy manifest. Apple's separate
+SDK-version warning was not this rejection. Apple assigned DriverKit and USB
+VendorID managed capabilities on December8; the previous pending-approval notes
+below are historical.
+
+Build66 retains the full native Python editor, one scoped driver10, shared editor
+and PedalBridge. The embed step stages OpenSSL privacy sidecars in the copied
+standard library, using the upstream converter's manifest hook before signing.
+It leaves the downloaded runtime and security libraries intact. The framework
+manifests declare no independent tracking or collection; they declare FileTimestamp C617.1.
+App-level behavior remains covered by the host manifest. Bundle validation now
+requires both manifests and rejects the macOS-only extension-install entitlement.
+
+Validation:186 Python tests passed, signed Release archive succeeded, strict
+native bundle/signature/profile/source-closure checks passed, and all16 shared web
+files match current source. No UI/protocol/driver executable changes or new pedal
+writes. Build/export work and private receipts are on Alian in
+`work/TestFlight66` and `build/TestFlight66.xcarchive`.
+
+Reproduce the full iPad project with `CORTEXPAD_TEAM_ID=<team>` and
+`QCPAD_VERSION=1.1 QCPAD_BUILD=66` when running `scripts/prepare_project.py`.
+Do not set QCPAD_DISTRIBUTION: that historical target deliberately excludes USB.
+The archive is uploaded using App Store Connect automatic distribution signing.
+The preliminary65 upload was cancelled before completion during the final
+metadata-API audit;66 adds the C617.1 reason recommended by
+[CPython upstream](https://github.com/python/cpython/issues/132006).
+Upload/Apple processing/review status is recorded below when verified. The existing
+owner development app and previous TestFlight builds remain untouched. Archive
+validation alone is not a TestFlight-installed direct-USB hardware qualification.
+
+---
+
 # QCPad iPhone 1.1 (62) — submitted December 3, 2026
 
 The isolated phone Release archive, strict signed phone-bundle validation and

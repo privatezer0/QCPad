@@ -1,6 +1,7 @@
 """Validate actual iPad packaging, not just the existence of a signed dext."""
 import pathlib,sys,plistlib,subprocess
 from native_runtime import validate_companion_runtime,validate_current_sources
+from python_privacy import validate as validate_python_privacy
 app=pathlib.Path(sys.argv[1]);info=plistlib.loads((app/'Info.plist').read_bytes())
 assert (app/'Frameworks/Python.framework/Python').is_file(),'Linked Python runtime must be embedded'
 assert (app/'engine/entry.py').is_file(),'Direct editor engine is missing'
@@ -40,8 +41,9 @@ assert (expected/'embedded.mobileprovision').is_file()
 assert expected.stem==d['CFBundleIdentifier'],'Driver filename must match its bundle identifier'
 assert (expected/d['CFBundleExecutable']).is_file()
 host=plistlib.loads(subprocess.check_output(['/usr/bin/codesign','--display','--entitlements',':-',str(app)],stderr=subprocess.DEVNULL))
-assert host.get('com.apple.developer.system-extension.install') is True
+assert 'com.apple.developer.system-extension.install' not in host,'macOS extension-install entitlement must not ship on iPad'
 assert host.get('com.apple.developer.driverkit.communicates-with-drivers') is True
+validate_python_privacy(app)
 profile=plistlib.loads(subprocess.check_output(['/usr/bin/security','cms','-D','-i',str(expected/'embedded.mobileprovision')]))
 assert 'iOS' in profile.get('Platform',[]),'Driver profile must support iOS'
 signed=plistlib.loads(subprocess.check_output(['/usr/bin/codesign','--display','--entitlements',':-',str(expected)],stderr=subprocess.DEVNULL))
