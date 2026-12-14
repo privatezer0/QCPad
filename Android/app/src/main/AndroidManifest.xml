@@ -8,7 +8,7 @@
  <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
  <application android:label="QCPad" android:theme="@style/QCPadTheme" android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/icon">
   <provider android:name="androidx.core.content.FileProvider" android:authorities="com.privatezero.qcpad.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_paths"/></provider>
-  <activity android:name=".MainActivity" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize" android:exported="true">
+  <activity android:name=".MainActivity" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize" android:exported="true">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
  </application>

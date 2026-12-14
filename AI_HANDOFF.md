@@ -1,3 +1,21 @@
+## Android phone edition — December 13, 2026
+
+Android 0.14.0-beta.1 (11) adds the iPhone compact UI below 600 dp, native
+portrait/landscape and safe insets while preserving Android tablet layout, USB,
+PedalBridge, app/signing/Keystore identity and the full editor. Android-only staged
+startup/adapter; shared iOS/web/Python/protocol sources unchanged. Native Android15
+phone and tablet emulation, seven phone browser sizes, full existing browser and
+iPhone suites, 186 Python tests, APK source/signature closure and existing signed
+iPhone62/full iPad66-driver10 bundle validation pass. Real emulator Java pinned-TLS
+client read live QC state/catalog via Mac PedalBridge, repeated reads and saved
+pairing reconnect; normal release launch displayed the actual live grid. No pedal
+commands/writes or helper restart. Cortex Control closed normally to free QC.
+USB worker/no-device/stop/preference-relaunch pass; physical Android phone USB and
+Bluetooth radio remain unqualified. No claim that emulator simulation establishes
+those hardware paths. Signed APK delivered on Alian with Desktop Latest Version
+link and complete SHA256 readbacks; build10 retained privately. Details:
+docs/ANDROID_PHONE.md; private work/AndroidPhone11.
+
 ## Full USB TestFlight66 packaging — December13,2026
 
 Current task supersedes the old pending-DriverKit notes: Apple approval email

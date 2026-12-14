@@ -8,6 +8,15 @@ for source,destination in [('companion','build/AndroidPython/companion'),('third
  destination=Path(destination)
  if destination.exists():shutil.rmtree(destination)
  shutil.copytree(source,destination,ignore=shutil.ignore_patterns('__pycache__','*.pyc','app.py','service.py'))
+# Android alone chooses the compact presentation from the native smallest width.
+# Keep shared web/iOS bytes unchanged; the final deferred adapter restores Android
+# USB choices after phone.js applies its iPhone-only connection presentation.
+index=root/'web-assets/web/index.html'
+html=index.read_text()
+html=html.replace('<title>QCPad</title>', '<title>QCPad</title><script>window.QCPadPhone=window.QCPadAndroid.phoneLayout();</script>')
+html=html.replace('<script defer src="app.js"></script>', '<script defer src="app.js"></script><script defer src="android.js"></script>')
+index.write_text(html)
+shutil.copy2(root/'Android/presentation.js',root/'web-assets/web/android.js')
 notices=root/'web-assets/Licenses';notices.mkdir(parents=True,exist_ok=True)
 for source in ['LICENSE','ACKNOWLEDGEMENTS.md','third_party/pyquadcortex/LICENSE','third_party/Chaquopy-LICENSE.txt','third_party/Apache-2.0.txt']:
  path=root/source
