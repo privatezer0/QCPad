@@ -1,3 +1,13 @@
+## Direct USB iPad beta update — December13,2026
+
+Apple has assigned QCPad's DriverKit and USB VendorID capabilities. Full iPad
+1.1(66), retaining the native editor and scoped driver, has uploaded successfully
+and is Processing in App Store Connect. It fixes build64's missing Python OpenSSL
+privacy manifests. Public direct-USB availability and a TestFlight-installed USB
+check are still pending; current public iPad builds use PedalBridge. iPhone1.1(62)
+remains available through the existing TestFlight invitation using PedalBridge.
+See [current TestFlight status](docs/TESTFLIGHT.md).
+
 ## iPhone build — 1.1 (62)
 
 Uploaded to TestFlight and submitted to QCPad Public Beta on December 3, 2026.

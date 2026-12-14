@@ -27,7 +27,10 @@ The archive is uploaded using App Store Connect automatic distribution signing.
 The preliminary65 upload was cancelled before completion during the final
 metadata-API audit;66 adds the C617.1 reason recommended by
 [CPython upstream](https://github.com/python/cpython/issues/132006).
-Upload/Apple processing/review status is recorded below when verified. The existing
+Upload succeeded and App Store Connect shows1.1(66) Processing. External beta
+review submission and a TestFlight-installed USB check are still pending. Xcode
+reported missing upstream Python/driver dSYM upload warnings; these did not block
+upload, but limit symbolicated crash reports for those binaries. The existing
 owner development app and previous TestFlight builds remain untouched. Archive
 validation alone is not a TestFlight-installed direct-USB hardware qualification.
 
