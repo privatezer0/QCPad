@@ -1,3 +1,16 @@
+## Direct Android USB attempted — December 13, 2026
+
+Actual QC152a:880a reached the ARM64 phone emulator via USB passthrough. Adding the
+missing USB-host declaration only in the disposable guest allowed Android
+UsbManager enumeration and normal USB permission. Direct connection still FAILED:
+configuration and normal/forced HID-interface claims return false, including with
+PedalBridge stopped and guest-reset=false. No protocol handshake/live USB grid was
+reached. New opt-in native USB instrumentation records this failure; no mock/bridge
+success substituted. See docs/ANDROID_PHONE.md. Emulator stopped; normal
+PedalBridge restored visibly QC USB connected/Bluetooth ready, identity hashes
+unchanged. No tone edits or release APK change. Physical Android USB remains
+unqualified; the earlier negative/no-forwarding result below is historical.
+
 ## Android phone edition — December 13, 2026
 
 Android 0.14.0-beta.1 (11) adds the iPhone compact UI below 600 dp, native

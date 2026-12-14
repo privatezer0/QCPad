@@ -16,6 +16,8 @@ the keyboard. The screen stays awake while the app is in the foreground.
 
 ## Connections and test boundaries
 
+See the [real USB follow-up](#real-usb-passthrough-attempt--december-13-2026) below.
+
 Android phones retain **Automatic (USB first), Direct USB and PedalBridge**.
 Unlike the iPhone, Android has a USB-host editor implementation. Use an OTG/host
 capable phone and cable and allow the device-specific USB permission. The adapter
@@ -101,3 +103,41 @@ APK signature matches build 10. External Latest Version installer and the Deskto
 link were independently read back in full. The superseded build 10 was retained
 privately outside the delivery folder. No physical tablet installation, public
 APK release, website update or iOS replacement was performed for this increment.
+
+## Real USB passthrough attempt — December 13, 2026
+
+Owner requested actual direct QC USB forwarding rather than the previous no-device
+check. Emulator37.3.10 ARM64 was launched with the exact QC filter
+`-usb-passthrough vendorid=0x152a,productid=0x880a`. The real device reached the
+guest kernel (152a:880a, product Quad Cortex). This AOSP phone image lacks the
+USB-host feature declaration; the disposable userdebug guest received a temporary
+bind-mounted vendor permission XML, followed by an Android-framework restart.
+SELinux remained Enforcing; no host security change or app permission bypass.
+Android UsbManager then enumerated the real composite device and the ordinary
+system USB dialog granted QCPad access.
+
+**Direct editing connection FAILED.** With the Mac PedalBridge service stopped
+through its normal UI, Android still returned false for normal and forced claims
+of HID interface5. Explicit USB configuration also returned false. A standard
+GET_CONFIGURATION read succeeded and reported configuration1, but the guest did
+not instantiate configured interfaces. Repeating with emulator guest-reset=false
+produced the same failure. Thus descriptor validation, protocol handshake and live
+grid reads through Android USB were not reached. The generic app message says
+editor in use; the test establishes claim/configuration failure, not its root cause.
+No successful direct Android USB qualification is claimed.
+
+A new opt-in PhysicalUSBReadOnly instrumentation path records actual UsbManager,
+permission, configuration and interface-claim outcomes separately from fixtures.
+Run the installed test package with `-e readOnlyUSB true` (instead of `phone true`).
+It may perform ordinary USB connection setup/claim probes, but sends no preset,
+scene, parameter, save, MIDI or global/audio commands. It restores local transport
+preferences and closes the USB worker. Successful connection assertions require
+native USB live state, catalog, repeated context-stable reads and reopen.
+
+The emulator was shut down. PedalBridge was restarted through its UI and visibly
+returned to Quad Cortex connected / USB and Bluetooth ready. Its certificate,
+private identity and pairing file hashes were unchanged. Existing presets, app
+release APK and audio settings were not edited. Private diagnostics remain in
+work/AndroidPhone11/usb-*. Original build11 no-device statements below describe
+that earlier run; this follow-up supersedes the statement that USB was never
+forwarded. Physical Android phone USB remains unqualified.
