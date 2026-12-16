@@ -1,3 +1,17 @@
+# Android phone beta download — December 16, 2026
+
+Owner authorized publishing the Android phone download on the existing website.
+Published the unchanged signed0.14.0-beta.1(11) APK as GitHub prerelease
+`android-0.14.0-beta.1-build11`, with SHA256SUMS.txt. Asset42622425bytes and GitHub
+SHA256 match the previously validated delivery:
+`bfd33f07238bce25c3cb7b3aff6d2c7f240ef5f3c5da3f85f13e46dc9947a98d`.
+Public unauthenticated asset HEAD succeeded. Phone/tablet labels and setup guide
+replace the prior build10 link on Bedroom Player Studios. No rebuild or new
+hardware qualification is claimed; physical Android USB/Bluetooth limitations
+below remain.
+
+---
+
 # Android phone edition — 0.14.0-beta.1 (11)
 
 The Android APK now selects the same compact editing presentation as the iPhone

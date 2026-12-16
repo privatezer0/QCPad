@@ -1,3 +1,21 @@
+# Full USB iPad 1.1 (66) — external testing enabled December 16, 2026
+
+Owner requested a live status check and then explicitly authorized external beta
+review submission. Safari/App Store Connect showed build66 **Ready to Submit**,
+only QCPad Internal assigned, and blank What to Test. Upload/processing had
+completed; external submission had not been made.
+
+Added accurate full-USB testing notes and QCPad Public Beta, retained automatic
+tester notification, and clicked Submit for Review. App Store Connect then showed
+**Testing** for1.1(66), both on the iOS build list and inside QCPad Public Beta
+(33 testers/invitations,88days remaining). No waiting/rejection state was shown.
+Existing build62 also remains Testing. No new upload, app replacement, driver or
+helper restart, entitlement/security change, or pedal write occurred. TestFlight
+availability does not qualify direct USB operation; a TestFlight-installed check
+on compatible M-series hardware is still pending.
+
+---
+
 # Full USB iPad 1.1 (66) — December 13, 2026
 
 Build64 was rejected with ITMS-91061: the CPython `_ssl.framework` and
