@@ -36,6 +36,18 @@ Optional `-e bridge true` requires a private `phone-pairing.txt` in the emulator
 app external-files folder; it is consumed/deleted and must target an explicitly
 chosen test helper. Never use this harness on an owner tablet (emulator-only).
 
+## Build12 installer delivery — December16,2026
+
+`QCPad-Android-0.14.1-beta.1-build12.apk`,42622425bytes, SHA256
+`177f8cace97a5975a7e7be810cfcbf1dfbef8f9bd7d899a6155bca8c73ff3b2e`.
+Both owner Latest Version locations independently read back in full (Desktop is
+an external APK link). Inventories/checksums updated; prior build11 retained in
+private external rollback storage before removing superseded delivery entries.
+The public GitHub prerelease uses the unchanged signed APK plus SHA256SUMS.
+The existing website download now targets build12. Install over build11; do not
+uninstall or clear app data. No physical TCL is connected for installation.
+
+
 ---
 
 # Android phone beta download — December 16, 2026
