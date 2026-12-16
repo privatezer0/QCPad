@@ -1,3 +1,43 @@
+# Android wake reconnect — 0.14.1-beta.1 (12), December 16, 2026
+
+Owner reported TCL overnight disconnects requiring a manual helper search and
+requested automatic reconnection to the saved PedalBridge. Android-only change:
+stop retires the active bridge/Bluetooth transport and invalidates queued request
+generations; resume rebuilds the Android editor page after serialized transport
+cleanup. Normal startup reads the saved encrypted pairing and reconnects without
+opening the helper chooser. Returning from a system file picker preserves its
+page and pending file operation. Old lifecycle replies cannot reach reused
+request IDs. Bluetooth receive timeouts now retire the stale physical multiplexer,
+not merely one logical channel. Explicit reconnect does the same.
+
+No pairing schema/key, saved helper identity, application ID, signing identity,
+USB route, shared web assets, iOS source/runtime/driver, helper service or pedal
+presets were changed. Interrupted edits are never replayed. As before, a competing
+editor's lease refusal requires user action rather than automatic takeover.
+
+Validation: signed release build and release instrumentation compile; actual APK
+source closure (16 shared assets, Android adapter,21 Python modules, both ABIs)
+and same signing certificate as build11 pass. Seven phone and five tablet/desktop
+browser layouts, reconnect/no-replay browser regressions and186 Python tests pass.
+Android15 emulator passes three actual stop/resume cycles, unchanged encrypted
+pairing, stale-reply rejection and preserved file-picker page. A separate pinned
+TLS **simulated** read-only helper passes three wake reconnections with fresh
+session IDs and no chooser (7 state reads,5 catalogs,6 sessions including test
+preflight/file round trip,zero commands). This tests real Android/WebView/TLS,
+not physical Bluetooth or Quad Cortex. A real helper preflight reached the saved
+helper but correctly refused because another tablet owned Quad Cortex; that
+connection was left undisturbed. TCL hardware is not attached. Overnight physical
+TCL/Bluetooth wake and direct USB remain to be qualified on-device.
+
+Private logs and isolated TLS test identity stay in work/AndroidWake12 outside Git.
+Reproduce the emulator test with the existing release/test APKs installed:
+`adb shell am instrument -w -e wake true com.privatezero.qcpad.test/com.privatezero.qcpad.NativeAcceptanceInstrumentation`.
+Optional `-e bridge true` requires a private `phone-pairing.txt` in the emulator
+app external-files folder; it is consumed/deleted and must target an explicitly
+chosen test helper. Never use this harness on an owner tablet (emulator-only).
+
+---
+
 # Android phone beta download — December 16, 2026
 
 Owner authorized publishing the Android phone download on the existing website.

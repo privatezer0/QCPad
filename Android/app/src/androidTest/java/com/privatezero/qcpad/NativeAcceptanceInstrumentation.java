@@ -32,6 +32,7 @@ public final class NativeAcceptanceInstrumentation extends Instrumentation {
     }
 
     @Override public void onStart() {
+        if(testArguments!=null&&"true".equals(testArguments.getString("wake"))){WakeAcceptance.run(this,testArguments);return;}
         if(testArguments!=null&&"true".equals(testArguments.getString("readOnlyUSB"))){PhysicalUSBReadOnly.run(this);return;}
         if(testArguments!=null&&"true".equals(testArguments.getString("phone"))){PhoneAcceptance.run(this,testArguments);return;}
         if(testArguments!=null&&"true".equals(testArguments.getString("spareHistory"))){PhysicalHistory.run(this,testArguments);return;}

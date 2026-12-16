@@ -49,7 +49,11 @@ final class BluetoothBridge {
   scanning.startScan(Collections.singletonList(new ScanFilter.Builder().setServiceUuid(new ParcelUuid(SERVICE)).build()),new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),scan);
   try{long deadline=System.nanoTime()+8_000_000_000L;while(System.nanoTime()<deadline){BluetoothDevice device=candidates.poll(500,TimeUnit.MILLISECONDS);if(device==null)continue;Information link=informationLink(activity,device);boolean transferred=false;try{JSONObject info=link.value;if(info.getInt("protocol")==2&&pair.pin.equals(info.getString("pin"))){int psm=info.getInt("psm");if(psm>=128&&psm<=255){transferred=true;return new Endpoint(device,psm,link.gatt);}}}finally{if(!transferred)link.gatt.close();}}throw new IOException("Selected PedalBridge is not nearby. Reconnecting…");}finally{scanning.stopScan(scan);}
  }
- static final Map<String,Mux> links=new HashMap<>();
+ static final Map<String,Mux> links=new ConcurrentHashMap<>();
+ // A logical socket close does not retire the shared Bluetooth link. Sleep,
+ // explicit reconnect and receive timeout must discard that physical link too.
+ static Mux detach(PedalBridge.Pair pair){return pair!=null&&bluetooth(pair)?links.remove(pair.pin):null;}
+ static void invalidate(PedalBridge.Pair pair){Mux old=detach(pair);if(old!=null)old.close();}
  static synchronized Socket socket(PedalBridge.Pair pair)throws Exception {
   if(Build.VERSION.SDK_INT<29)throw new IOException("Bluetooth editor requires Android 10 or later");
   String key=pair.pin;Mux mux=links.get(key);
@@ -75,7 +79,7 @@ final class BluetoothBridge {
   Adapter(Mux mux,int id){this.mux=mux;this.id=id;
    out=new OutputStream(){public void write(int b)throws IOException{write(new byte[]{(byte)b});}public void write(byte[] b,int offset,int length)throws IOException{if(closed)throw new IOException("Bluetooth channel closed");mux.frame(2,id,b,offset,length);}};
    in=new InputStream(){public int read()throws IOException{byte[] one=new byte[1];int n=read(one,0,1);return n<0?-1:one[0]&255;}public synchronized int read(byte[] target,int offset,int length)throws IOException{if(length==0)return 0;
-    if(position==current.length){if(closed&&received.isEmpty())return -1;try{current=timeout==0?received.take():received.poll(timeout,TimeUnit.MILLISECONDS);position=0;}catch(InterruptedException e){Thread.currentThread().interrupt();throw new IOException("Bluetooth receive interrupted");}if(current==null){Adapter.this.close();throw new SocketTimeoutException("Bluetooth receive timed out; nothing was retried");}if(current.length==0)return -1;}
+    if(position==current.length){if(closed&&received.isEmpty())return -1;try{current=timeout==0?received.take():received.poll(timeout,TimeUnit.MILLISECONDS);position=0;}catch(InterruptedException e){Thread.currentThread().interrupt();throw new IOException("Bluetooth receive interrupted");}if(current==null){mux.close();throw new SocketTimeoutException("Bluetooth receive timed out; nothing was retried");}if(current.length==0)return -1;}
     int n=Math.min(length,current.length-position);System.arraycopy(current,position,target,offset,n);position+=n;return n;}
    };
   }
