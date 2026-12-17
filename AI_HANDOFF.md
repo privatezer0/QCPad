@@ -1,3 +1,18 @@
+## Physical TCL installation — December 16, 2026
+
+Owner authorized wireless ADB pairing, in-place build12 installation and wake
+reconnection testing. Paired successfully with the physical TCL9445X (Android16).
+Updated installed QCPad from versionCode8 to versionCode12, version0.14.1-beta.1;
+ADB reported Success and package readback confirmed12. No uninstall/data clear.
+Saved pairing survived: opening QCPad automatically contacted PedalBridge without
+using the helper chooser, but displayed “Another editor is using Quad Cortex.”
+No live grid or successful sleep/wake reconnection was reached. Physical wake
+qualification is BLOCKED until the owner closes the competing editor. No lease
+was stolen and no pedal edits/recalls/saves were sent. Emulator wake evidence
+below remains separate. Private screenshot/logs are in work/TCLWake12 outside Git.
+
+---
+
 # Android wake reconnect — 0.14.1-beta.1 (12), December 16, 2026
 
 Owner reported TCL overnight disconnects requiring a manual helper search and
